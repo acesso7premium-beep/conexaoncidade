@@ -1,0 +1,153 @@
+@import "tailwindcss";
+
+/* Modo escuro por classe (next-themes adiciona .dark no <html>) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+   DESIGN TOKENS — Portal Conexão na Cidade
+   Fonte: mockup aprovado pelo proprietário.
+   Laranja vibrante como cor principal; fundo branco/cinza claro;
+   textos em azul-marinho escuro/grafite.
+   Ver docs/DESIGN-SYSTEM.md — alterar tom somente com validação.
+   ============================================================ */
+:root {
+  /* Marca — laranja */
+  --primary-orange: #f97316;
+  --primary-orange-dark: #c2410c;
+  --primary-orange-darker: #9a3412;
+  --primary-orange-light: #fdba74;
+  --primary-orange-soft: #fff3e6;
+
+  /* Azul-marinho da marca + texto */
+  --navy: #10254e;
+  --navy-soft: #1d3a70;
+  --text-primary: #14213d;
+  --text-secondary: #4d5b73;
+  --text-tertiary: #8491a6;
+
+  /* Superfícies */
+  --background: #ffffff;
+  --surface: #f5f6f8;
+  --surface-strong: #e9ecf1;
+  --border: #dfe3ea;
+
+  /* Estados */
+  --success: #15803d;
+  --warning: #b45309;
+  --danger: #b91c1c;
+  --info: #1d4ed8;
+
+  /* Ao vivo */
+  --live: #ea580c;
+
+  /* Sombras */
+  --shadow-card: 0 1px 2px rgb(16 37 78 / 0.06), 0 1px 3px rgb(16 37 78 / 0.1);
+  --shadow-card-hover: 0 4px 8px rgb(16 37 78 / 0.08), 0 8px 24px rgb(16 37 78 / 0.12);
+}
+
+/* Modo escuro — contraste AA validado em docs/ACCESSIBILITY.md */
+.dark {
+  --primary-orange: #fb923c;
+  --primary-orange-dark: #fdba74;
+  --primary-orange-darker: #fed7aa;
+  --primary-orange-soft: #3a1d07;
+
+  --navy: #274a8f;
+  --navy-soft: #335caf;
+  --text-primary: #e8edf6;
+  --text-secondary: #a9b4c8;
+  --text-tertiary: #74809a;
+
+  --background: #0b1120;
+  --surface: #121a2c;
+  --surface-strong: #1b2540;
+  --border: #273352;
+
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --danger: #f87171;
+  --info: #60a5fa;
+
+  --live: #fb923c;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px rgb(0 0 0 / 0.4);
+  --shadow-card-hover: 0 4px 8px rgb(0 0 0 / 0.35), 0 8px 24px rgb(0 0 0 / 0.45);
+}
+
+/* Mapeamento dos tokens para utilitários Tailwind (v4) */
+@theme inline {
+  --color-primary: var(--primary-orange);
+  --color-primary-dark: var(--primary-orange-dark);
+  --color-primary-darker: var(--primary-orange-darker);
+  --color-primary-light: var(--primary-orange-light);
+  --color-primary-soft: var(--primary-orange-soft);
+
+  --color-navy: var(--navy);
+  --color-navy-soft: var(--navy-soft);
+
+  --color-ink: var(--text-primary);
+  --color-ink-soft: var(--text-secondary);
+  --color-ink-faint: var(--text-tertiary);
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-line: var(--border);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  --color-live: var(--live);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-editorial: var(--font-lora), Georgia, "Times New Roman", serif;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+body {
+  background: var(--background);
+  color: var(--text-primary);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Foco visível — WCAG 2.4.7 */
+:focus-visible {
+  outline: 2px solid var(--primary-orange);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--primary-orange-soft);
+  color: var(--primary-orange-darker);
+}
+
+/* Respeitar usuários sensíveis a movimento */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Scroll horizontal de carrosséis mantém barra fina (acessível) */
+.scroll-x {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+/* Utilidade: números em tabela (horários, rankings) */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

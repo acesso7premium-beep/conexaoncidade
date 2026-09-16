@@ -1,0 +1,45 @@
+import type { ProviderKey, ProviderMap } from "@/lib/providers/interfaces";
+
+/**
+ * REGISTRO DE PROVIDERS.
+ *
+ * Cada integração concreta (S3/MinIO, fornecedor de clima, motor de
+ * busca, IA...) implementa a interface correspondente e é registrada
+ * aqui conforme a configuração de ambiente. O frontend chama apenas
+ * `getProvider(...)` — trocar fornecedor nunca toca componentes.
+ *
+ * Retorna `null` quando o provider não está ativo (ex.: WeatherProvider
+ * ainda não configurado), e as seções falham isoladamente (seção 64).
+ */
+export function getProvider<K extends ProviderKey>(
+  key: K
+): ProviderMap[K] | null {
+  switch (key) {
+    case "storage":
+      // Fase 3: driver "s3" (S3/MinIO compatível) ou "local" (disco).
+      return null;
+    case "email":
+      // Fase 13: provedor transacional (Newsletter, alertas por e-mail).
+      return null;
+    case "push":
+      // Fase 13: Web Push (PWA) e posteriormente app.
+      return null;
+    case "whatsapp":
+      // Fase 13: distribuição de alertas por WhatsApp.
+      return null;
+    case "weather":
+      // Fase 3: fornecedor meteorológico a definir com o proprietário.
+      return null;
+    case "search":
+      // Fase 7: PostgreSQL Full Text Search; Fase 16: busca vetorial.
+      return null;
+    case "ai":
+      // Fase 16: IA/RAG com o acervo do portal ("Pergunte ao Conexão").
+      return null;
+    case "video":
+      // Fase 12: resolução de metadados (YouTube, próprio, streaming).
+      return null;
+    default:
+      return null;
+  }
+}

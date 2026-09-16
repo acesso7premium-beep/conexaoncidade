@@ -1,0 +1,36 @@
+# Infraestrutura local de desenvolvimento do Portal Conexão na Cidade
+# Uso: docker compose up -d
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: conexao-postgres
+    environment:
+      POSTGRES_USER: conexao
+      POSTGRES_PASSWORD: conexao
+      POSTGRES_DB: conexao
+    ports:
+      - "5432:5432"
+    volumes:
+      - conexao_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U conexao -d conexao"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: conexao-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - conexao_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  conexao_pgdata:
+  conexao_redisdata:
