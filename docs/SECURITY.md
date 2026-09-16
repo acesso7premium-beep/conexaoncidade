@@ -10,10 +10,11 @@
 | Rate limiting — por IP/rota em `/api/*` (memória; Redis na Fase 10) | ✅ `lib/api/rate-limit.ts` |
 | CSP — headers moderados (Next injeta scripts inline; nonce estrito na Fase 10) | ✅ next.config.ts |
 | Headers: nosniff, frame, referrer, permissions | ✅ next.config.ts |
-| RBAC — perfis: Administrador, Editor-chefe, Editor, Repórter, Colaborador, Social Media, Comercial, Analista | Matriz em docs/EDITORIAL.md; implementação Fase 8 |
-| Senhas — Argon2/bcrypt (campo `password_hash`); nunca em texto puro | Fase 10 |
-| Sessões — cookies httpOnly + Secure + SameSite; proteção de sessão | Fase 10 |
-| CSRF — tokens em formulários autenticados do CMS/Conexão ID | Fase 8/10 |
+| RBAC — perfis: Administrador, Editor-chefe, Editor, Repórter, Colaborador, Social Media, Comercial, Analista | ✅ `lib/auth/permissions.ts` + testes (repórter cria, editor revisa, editor-chefe publica) |
+| Senhas — scrypt + salt (campo `password_hash`); nunca em texto puro | ✅ `lib/auth/crypto.ts` |
+| Sessões — cookie httpOnly + Secure + SameSite, assinado (HMAC/AUTH_SECRET) | ✅ `lib/auth/session.ts` |
+| CSRF — token derivado da sessão em todas as mutações do CMS | ✅ `lib/auth/csrf.ts` |
+| Login protegido — rate limit por IP + resposta anti-enumeração | ✅ rota de login |
 | Audit log — `audit_logs` em toda ação administrativa | Schema pronto; Fase 8 |
 | Segredos — apenas em variáveis de ambiente; `.env*` no .gitignore | ✅ |
 | LGPD — ver abaixo | Fase 10/13 |

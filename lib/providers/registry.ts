@@ -1,4 +1,5 @@
 import type { ProviderKey, ProviderMap } from "@/lib/providers/interfaces";
+import { localStorageDriver } from "@/lib/storage/local-driver";
 
 /**
  * REGISTRO DE PROVIDERS.
@@ -16,8 +17,10 @@ export function getProvider<K extends ProviderKey>(
 ): ProviderMap[K] | null {
   switch (key) {
     case "storage":
-      // Fase 3: driver "s3" (S3/MinIO compatível) ou "local" (disco).
-      return null;
+      // Driver local (dev) ou S3/MinIO (produção, Fase 3+ do storage).
+      return (
+        process.env.STORAGE_DRIVER === "s3" ? null : localStorageDriver
+      ) as ProviderMap[K];
     case "email":
       // Fase 13: provedor transacional (Newsletter, alertas por e-mail).
       return null;

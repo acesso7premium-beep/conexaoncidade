@@ -133,8 +133,10 @@ Backup e restauração testável em docs/BACKUP.md.
 | 1 | Design System | ✅ Núcleo entregue |
 | 2 | Banco e modelos | ✅ Schema 42 tabelas + seed |
 | 3 | API + dados reais | ✅ API v1, RSS, news sitemap, sanitização, rate limit, CSP |
-| 4 | Home com conteúdo real | ✅ Home consome o banco (falta o CMS publicar — Fase 8) |
-| 5 | Página da notícia + autor | ✅ Template editorial completo com EM RESUMO, SERVIÇO, correções, mapa, linha do tempo e relacionadas |
-| 6 | Cidade/categoria/tema | ✅ Cobertura hiperlocal, editorias com filtros, linha do tempo do tema, /regiao, /cidades, /ultimas |
-| 7 | Busca (Full Text Search) | ⬜ Próxima |
-| 8–19 | CMS, Radar, ID... | ⬜ Planejadas |
+| 4 | Home com conteúdo real | ✅ Home consome o banco |
+| 5 | Página da notícia + autor | ✅ Template editorial completo |
+| 6 | Cidade/categoria/tema | ✅ Cobertura hiperlocal, editorias, linha do tempo, /ultimas |
+| 7 | Busca (Full Text Search) | ⬜ ILIKE atual funciona; FTS dedicada pendente |
+| 8 | Redação Conexão (CMS) | ✅ Login, RBAC, workflow, CRUD, versões, auditoria, mídia |
+| 9 | Radar | ⬜ Próxima |
+| 10–19 | Conexão ID, Serviços, TV, Alertas, Ads, Analytics, IA, Migração | ⬜ Planejadas |

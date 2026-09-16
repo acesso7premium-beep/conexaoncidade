@@ -12,12 +12,14 @@ import {
 import {
   articles,
   articleVersions,
+  auditLogs,
   events,
   jobs,
   liveUpdates,
   services,
   sources,
 } from "@/lib/db/schema/editorial";
+import { users } from "@/lib/db/schema/community";
 import { galleries, galleryItems, media, videos, webstories } from "@/lib/db/schema/media";
 
 /**
@@ -82,4 +84,8 @@ export const videosRelations = relations(videos, ({ one }) => ({
 
 export const webstoriesRelations = relations(webstories, ({ one }) => ({
   article: one(articles, { fields: [webstories.articleId], references: [articles.id] }),
+}));
+
+export const auditLogsRelations = relations(auditLogs, ({ one }) => ({
+  actor: one(users, { fields: [auditLogs.actorId], references: [users.id] }),
 }));

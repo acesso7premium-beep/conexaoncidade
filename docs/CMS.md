@@ -1,18 +1,40 @@
 # CMS — Redação Conexão
 
-> Estado: layout e rota preparados (`/redacao`); implementação na Fase 8.
+> Estado: **Fase 8 implementada** — login, RBAC, dashboard, CRUD de
+> notícias com workflow, autores, categorias, cidades e mídia em `/redacao`.
 
 ## Módulos (seção 33)
 
-Dashboard · Notícias · Pautas · Fontes · Radar · Agenda · Serviços ·
-Empregos · Vídeos · Web Stories · Autores · Cidades · Categorias · Tags ·
-Mídia · Publicidade · Usuários · Analytics · Configurações.
+✅ Dashboard · ✅ Notícias (CRUD + workflow) · ⬜ Pautas · ⬜ Fontes ·
+⬜ Radar (Fase 9) · ⬜ Agenda (Fase 11) · ⬜ Serviços (Fase 11) ·
+⬜ Empregos (Fase 11) · ⬜ Vídeos (Fase 12) · ⬜ Web Stories (Fase 12) ·
+✅ Autores · ✅ Categorias · ✅ Cidades · ✅ Mídia (upload) ·
+⬜ Publicidade (Fase 14) · ⬜ Usuários (Fase 10) · ⬜ Analytics (Fase 15) ·
+⬜ Configurações (Fase 8+).
+
+## Acesso
+
+- Login: `/redacao/login` (e-mail + senha scrypt; sessão httpOnly HMAC).
+- Perfis: administrador, editor_chefe, editor, reporter, colaborador,
+  social_media, comercial, analista (matriz em lib/auth/permissions.ts).
+- Bootstrap: `ADMIN_EMAIL=... ADMIN_PASSWORD=... npm run db:create-admin`.
+
+## Workflow editorial (implementado)
+
+`rascunho → em_apuracao → em_redacao → em_revisao → aprovada → agendada →
+publicada → atualizada → arquivada`
+
+- Repórter/colaborador cria e envia para revisão; editor aprova;
+  editor-chefe publica, agenda e arquiva; republicação exige nota de
+  atualização.
+- Toda escrita gera versão (`article_versions`) e trilha (`audit_logs`).
+- Correções públicas: tabela `corrections` (exibição já na página da
+  notícia; registro no painel em evolução posterior).
 
 ## Dashboard editorial (seção 69)
 
-- Notícias publicadas hoje, rascunhos, aguardando revisão, agendadas.
-- Erros recentes; fontes com problema; fila do Radar.
-- Mais lidas, buscas do portal, alertas ativos.
+Publicadas hoje, rascunhos, em revisão, agendadas, publicadas e atividade
+recente. Radar, mais lidas, buscas e alertas entram com suas fases.
 
 ## Configurável pelo CMS (não hardcoded)
 

@@ -22,6 +22,39 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) +
   Fases 11–16 (Serviços/TV/Alertas/Ads/Analytics/IA) + Fase 17 Migração +
   Fase 18 Testes E2E + Fase 19 Produção.
 
+## [0.5.0] — 2026-09-16
+
+### Adicionado — Fase 8 (Redação Conexão — CMS)
+- **Login** em `/redacao/login` com e-mail + senha (scrypt), cookie httpOnly
+  assinado (HMAC/AUTH_SECRET), rate limit e resposta anti-enumeração.
+- **RBAC** com 8 perfis (administrador, editor-chefe, editor, repórter,
+  colaborador, social media, comercial, analista) — matriz testada:
+  repórter cria, editor revisa/aprova, editor-chefe publica/agenda/arquiva.
+- **Workflow editorial completo** (9 estados) com painel de transições no
+  editor, agendamento com data/hora e nota de atualização obrigatória ao
+  republicar.
+- **CRUD de notícias**: formulário editorial completo (chapéu, subtítulo,
+  editoria, cidade, autor, tema, tags, conteúdo HTML sanitizado na entrada,
+  EM RESUMO 3–5 pontos, SERVIÇO estruturado, coordenadas, multimídia, SEO,
+  destaque, generateWebStory) com sugestão automática de slug.
+- **Versionamento**: toda criação/edição/transição gera versão em
+  `article_versions` (nada é destruído) + trilha em `audit_logs` com
+  histórico visível no editor.
+- **Dashboard editorial** (seção 69): publicadas hoje, rascunhos, em
+  revisão, agendadas, publicadas e atividade recente.
+- **Autores, Categorias e Cidades**: cadastro via painel (editor+).
+- **Biblioteca de mídia**: upload com StorageProvider local, hash
+  anti-duplicidade, alt/legenda/crédito; original sempre preservado.
+- **CSRF derivado da sessão** (sem cookie extra) em todas as mutações;
+  navegação do CMS com sidebar desktop e barra mobile; 11 módulos
+  futuros listados com fases.
+- Bootstrap do administrador: `npm run db:create-admin`.
+
+### Validado (fluxo real via HTTP)
+- Login (erro e sucesso), criação de notícia, publicação, edição com
+  EM RESUMO, renderização pública, versionamento (3 versões) e auditoria;
+  dados de teste removidos após a validação. 37 testes.
+
 ## [0.4.0] — 2026-09-16
 
 ### Adicionado — Fase 6 (Cidade, categoria e tema)
