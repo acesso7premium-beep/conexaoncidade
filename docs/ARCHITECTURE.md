@@ -135,5 +135,6 @@ Backup e restauração testável em docs/BACKUP.md.
 | 3 | API + dados reais | ✅ API v1, RSS, news sitemap, sanitização, rate limit, CSP |
 | 4 | Home com conteúdo real | ✅ Home consome o banco (falta o CMS publicar — Fase 8) |
 | 5 | Página da notícia + autor | ✅ Template editorial completo com EM RESUMO, SERVIÇO, correções, mapa, linha do tempo e relacionadas |
-| 6 | Cidade/categoria/tema | ⬜ Próxima |
-| 7–19 | Busca, CMS, Radar, ID... | ⬜ Planejadas |
+| 6 | Cidade/categoria/tema | ✅ Cobertura hiperlocal, editorias com filtros, linha do tempo do tema, /regiao, /cidades, /ultimas |
+| 7 | Busca (Full Text Search) | ⬜ Próxima |
+| 8–19 | CMS, Radar, ID... | ⬜ Planejadas |

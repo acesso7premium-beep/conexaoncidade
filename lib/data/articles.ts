@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { articles } from "@/lib/db/schema/editorial";
 import { authors, categories, cities, topics } from "@/lib/db/schema/taxonomy";
@@ -24,6 +24,8 @@ export interface ArticleQuery {
   q?: string;
   /** Filtrar por destaque editorial ("manchete", "secundaria"...). */
   destaque?: string;
+  /** Ordenação — linha do tempo do tema usa ascendente. */
+  order?: "published_desc" | "published_asc";
 }
 
 export interface ArticleQueryResult {
@@ -97,7 +99,10 @@ export async function queryArticles(params: ArticleQuery): Promise<ArticleQueryR
     db.query.articles.findMany({
       where,
       with: { category: true, city: true, author: true },
-      orderBy: [desc(articles.publishedAt), desc(articles.createdAt)],
+      orderBy:
+        params.order === "published_asc"
+          ? [asc(articles.publishedAt), asc(articles.createdAt)]
+          : [desc(articles.publishedAt), desc(articles.createdAt)],
       limit,
       offset: (page - 1) * limit,
     }),

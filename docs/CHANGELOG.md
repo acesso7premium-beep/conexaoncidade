@@ -22,6 +22,32 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) +
   Fases 11–16 (Serviços/TV/Alertas/Ads/Analytics/IA) + Fase 17 Migração +
   Fase 18 Testes E2E + Fase 19 Produção.
 
+## [0.4.0] — 2026-09-16
+
+### Adicionado — Fase 6 (Cidade, categoria e tema)
+- **Página da cidade** (`/cotia`): cabeçalho com editorias locais, notícias
+  com paginação, agenda da cidade, serviços, telefones úteis, previsão
+  (quando o WeatherProvider existir) e espaço publicitário identificado.
+- **Editoria na cidade** (`/cotia/saude`).
+- **Página de categoria** (`/categoria/saude`) com filtro por cidade e
+  paginação.
+- **Página de tema** (`/tema/chuvas-em-cotia`) com linha do tempo completa
+  em ordem cronológica + "Acompanhar assunto".
+- **Região** (`/regiao`): agregado metropolitano com cidades e editorias.
+- **Cidades** (`/cidades`): grade de cobertura.
+- **Últimas** (`/ultimas`): feed cronológico real (horário + thumbnail +
+  título + categoria + cidade) com paginação — nova variante `list` do
+  NewsCard.
+- Camada de dados com **fallback resiliente**: cidades/categorias caem
+  para a configuração quando o banco está inacessível (páginas legítimas
+  nunca viram 404 por queda do banco); agenda falha isoladamente.
+- `queryArticles` com ordenação ascendente (linha do tempo do tema).
+
+### Validado
+- Cidade, cidade+editoria, categoria (com filtro positivo/negativo por
+  cidade), tema (ordem cronológica), região, cidades e últimas com dados
+  reais temporários; 404 para slugs inválidos; dados removidos após teste.
+
 ## [0.3.0] — 2026-09-16
 
 ### Adicionado — Fase 5 (Página da notícia)

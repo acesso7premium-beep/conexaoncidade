@@ -8,19 +8,67 @@ import type { ArticleLite } from "@/lib/types/content";
 
 export interface NewsCardProps {
   article: ArticleLite;
-  /** default: vertical com imagem · overlay: texto sobre imagem · compact: linha de feed */
-  variant?: "default" | "overlay" | "compact";
+  /** default: vertical com imagem · overlay: texto sobre imagem · compact: linha de feed · list: com thumbnail */
+  variant?: "default" | "overlay" | "compact" | "list";
   className?: string;
   imageClassName?: string;
 }
 
-/** Card de notícia — hierarquia editorial clara nos três formatos. */
+/** Card de notícia — hierarquia editorial clara nos quatro formatos. */
 export function NewsCard({
   article,
   variant = "default",
   className,
   imageClassName,
 }: NewsCardProps) {
+  if (variant === "list") {
+    return (
+      <article className={cn("group flex gap-3 py-3", className)}>
+        <time
+          dateTime={article.publishedAt}
+          className="w-11 shrink-0 pt-0.5 text-right text-sm font-bold tabular-nums text-primary-dark"
+        >
+          {formatTimePtBR(article.publishedAt)}
+        </time>
+        <Link
+          href={`/noticia/${article.slug}`}
+          tabIndex={-1}
+          aria-hidden
+          className="shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          <NewsImage
+            src={article.image?.url}
+            alt={article.image?.alt ?? ""}
+            className={cn("size-[4.5rem] rounded-lg", imageClassName)}
+            sizes="96px"
+            imgClassName="transition-transform duration-300 group-hover:scale-105"
+          />
+        </Link>
+        <div className="min-w-0">
+          <div className="flex flex-wrap gap-1.5">
+            {article.chapeu && (
+              <Badge variant="category" size="sm">{article.chapeu}</Badge>
+            )}
+            {article.city && (
+              <Badge variant="neutral" size="sm">{article.city.name}</Badge>
+            )}
+          </div>
+          <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-primary-dark">
+            <Link
+              href={`/noticia/${article.slug}`}
+              className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              {article.title}
+            </Link>
+          </h3>
+          <p className="mt-0.5 truncate text-xs text-ink-faint">
+            {article.category?.name}
+          </p>
+        </div>
+      </article>
+    );
+  }
+
   if (variant === "compact") {
     return (
       <article className={cn("group flex gap-3 py-3", className)}>
