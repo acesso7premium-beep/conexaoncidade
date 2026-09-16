@@ -15,8 +15,8 @@ const csp = [
   "img-src 'self' data: https:",
   // HMR do Next em desenvolvimento
   "connect-src 'self'" + (isDev ? " ws: wss:" : ""),
-  // Conexão TV — embeds autorizados (YouTube)
-  "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com",
+  // Conexão TV — embeds autorizados (YouTube) + mapa da notícia (OSM)
+  "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://www.openstreetmap.org",
   "font-src 'self' data:",
   "object-src 'none'",
   "base-uri 'self'",

@@ -24,10 +24,10 @@ Slugs desconhecidos → `notFound()` (404 real), nunca página fantasma.
 
 - `lib/seo.ts` centraliza `buildMetadata`, canonical, OpenGraph e Twitter
   Cards.
-- JSON-LD apenas com schema compatível com o conteúdo real:
-  `NewsMediaOrganization` (no layout), `NewsArticle`, `BreadcrumbList`,
-  `Person` (autor), `VideoObject`, `Event`, `JobPosting` nas fases
-  correspondentes. **Nunca schema enganoso para forçar rich result.**
+- JSON-LD implementado: `NewsMediaOrganization` (layout público),
+  `NewsArticle` + `BreadcrumbList` + `Person` (páginas de notícia e autor);
+  `VideoObject`, `Event` e `JobPosting` entram com as Fases 11/12.
+  **Nunca schema enganoso para forçar rich result.**
 
 ## Sitemaps e feeds
 

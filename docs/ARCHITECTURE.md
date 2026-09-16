@@ -133,5 +133,7 @@ Backup e restauração testável em docs/BACKUP.md.
 | 1 | Design System | ✅ Núcleo entregue |
 | 2 | Banco e modelos | ✅ Schema 42 tabelas + seed |
 | 3 | API + dados reais | ✅ API v1, RSS, news sitemap, sanitização, rate limit, CSP |
-| 4 | Home com conteúdo real | ⬜ Próxima (a home já consome o banco; falta o CMS publicar) |
-| 5–19 | Notícia, CMS, Radar, ID... | ⬜ Planejadas |
+| 4 | Home com conteúdo real | ✅ Home consome o banco (falta o CMS publicar — Fase 8) |
+| 5 | Página da notícia + autor | ✅ Template editorial completo com EM RESUMO, SERVIÇO, correções, mapa, linha do tempo e relacionadas |
+| 6 | Cidade/categoria/tema | ⬜ Próxima |
+| 7–19 | Busca, CMS, Radar, ID... | ⬜ Planejadas |

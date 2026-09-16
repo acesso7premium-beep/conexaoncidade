@@ -22,6 +22,34 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) +
   Fases 11–16 (Serviços/TV/Alertas/Ads/Analytics/IA) + Fase 17 Migração +
   Fase 18 Testes E2E + Fase 19 Produção.
 
+## [0.3.0] — 2026-09-16
+
+### Adicionado — Fase 5 (Página da notícia)
+- **Template editorial completo** em `/noticia/[slug]`: breadcrumb, chapéu,
+  título, subtítulo, autor, data/hora, "Atualizada às", imagem com crédito e
+  legenda, compartilhamento (WhatsApp, Facebook, X, copiar link, nativo,
+  salvar), conteúdo integral (sanitizado na entrada), EM RESUMO, SERVIÇO
+  (com tel:/wa.me/links), correções públicas, mapa da notícia (OSM), tags,
+  fonte + link original, "Entenda o assunto" (linha do tempo) e matérias
+  relacionadas com scoring editorial (cidade+categoria+tema+tags).
+- **Página do autor** em `/autor/[slug]`: foto/iniciais, bio, redes e
+  matérias publicadas.
+- **JSON-LD**: NewsArticle, BreadcrumbList e Person nas páginas; canonical
+  e OpenGraph por matéria.
+- **Tipografia editorial** (`.article-content`) com a allowlist da seção 15.
+- **Relacionamento com testes**: `scoreRelated` puro e testado (24 testes
+  no total).
+- API `/api/v1/articles/{slug}` refatorada para a fonte única
+  `lib/data/article.ts`; filtro `?autor=` na listagem.
+- CSP atualizada para o mapa embutido (OpenStreetMap).
+- Rotas dinâmicas movidas para o grupo `(public)` — todas as páginas agora
+  têm cabeçalho/rodapé consistentes.
+
+### Validado
+- Página da notícia com todos os blocos renderizados (dado de teste real
+  inserido e removido após validação); autor; 404 para slug inexistente;
+  JSON-LD e metadados verificados no HTML.
+
 ## [0.2.0] — 2026-09-16
 
 ### Adicionado — Fase 3 (API e dados reais)

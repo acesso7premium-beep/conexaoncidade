@@ -22,7 +22,6 @@ export interface ArticleRow {
   updatedAt: Date;
   category: { slug: string; name: string } | null;
   city: { slug: string; name: string; state: string | null } | null;
-  author: { slug: string; name: string; photoUrl: string | null; bio: string | null } | null;
 }
 
 export function toCityRef(city: { slug: string; name: string; state: string | null } | null): CityRef | null {
@@ -35,7 +34,9 @@ export function toCategoryRef(category: { slug: string; name: string } | null): 
   return { slug: category.slug, name: category.name };
 }
 
-export function toAuthorSummary(author: ArticleRow["author"]): AuthorSummary | null {
+export function toAuthorSummary(
+  author: { slug: string; name: string; photoUrl: string | null; bio: string | null } | null
+): AuthorSummary | null {
   if (!author) return null;
   return {
     slug: author.slug,

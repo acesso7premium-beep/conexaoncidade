@@ -150,8 +150,11 @@ export interface ArticleDetail extends ArticleLite {
   fonte: string | null;
   originalUrl: string | null;
   author: AuthorSummary | null;
+  topic: CategoryRef | null;
   tags: string[];
   viewsCount: number;
+  seoMetaTitle: string | null;
+  seoMetaDescription: string | null;
 }
 
 export interface WeatherData {

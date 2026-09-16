@@ -7,6 +7,7 @@ import {
   siX,
   siYoutube,
 } from "simple-icons";
+import { BrandIcon } from "@/components/ui/brand-icon";
 import {
   footerCategories,
   footerLinks,
@@ -24,21 +25,6 @@ const SOCIAL_ICONS: Record<string, { path: string }> = {
   RSS: siRss,
 };
 
-function SocialIcon({ name }: { name: string }) {
-  const icon = SOCIAL_ICONS[name];
-  if (!icon) return null;
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className="size-4"
-      aria-hidden
-    >
-      <path d={icon.path} />
-    </svg>
-  );
-}
-
 /** Rodapé institucional — seção 70 do prompt mestre. */
 export function Footer() {
   const year = new Date().getFullYear();
@@ -55,17 +41,21 @@ export function Footer() {
             Informação de qualidade, 24 horas por dia.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            {socialLinks.map((link) => (
-              <a
-                key={link.name}
-                href={link.href}
-                aria-label={link.name}
-                title={link.name}
-                className="flex size-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-              >
-                <SocialIcon name={link.name} />
-              </a>
-            ))}
+            {socialLinks.map((link) => {
+              const icon = SOCIAL_ICONS[link.name];
+              if (!icon) return null;
+              return (
+                <a
+                  key={link.name}
+                  href={link.href}
+                  aria-label={link.name}
+                  title={link.name}
+                  className="flex size-9 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                >
+                  <BrandIcon icon={icon} />
+                </a>
+              );
+            })}
           </div>
         </div>
 

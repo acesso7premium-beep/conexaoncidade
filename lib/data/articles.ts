@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { articles } from "@/lib/db/schema/editorial";
-import { categories, cities, topics } from "@/lib/db/schema/taxonomy";
+import { authors, categories, cities, topics } from "@/lib/db/schema/taxonomy";
 import { toArticleLite } from "@/lib/data/mappers";
 import type { ArticleLite } from "@/lib/types/content";
 
@@ -19,6 +19,7 @@ export interface ArticleQuery {
   citySlug?: string;
   categorySlug?: string;
   topicSlug?: string;
+  authorSlug?: string;
   /** Busca textual simples (ILIKE) — FTS completa na Fase 7. */
   q?: string;
   /** Filtrar por destaque editorial ("manchete", "secundaria"...). */
@@ -67,6 +68,14 @@ export async function queryArticles(params: ArticleQuery): Promise<ArticleQueryR
     });
     if (!topic) return { items: [], total: 0, page, limit, pages: 1 };
     conditions.push(eq(articles.topicId, topic.id));
+  }
+
+  if (params.authorSlug) {
+    const author = await db.query.authors.findFirst({
+      where: eq(authors.slug, params.authorSlug),
+    });
+    if (!author) return { items: [], total: 0, page, limit, pages: 1 };
+    conditions.push(eq(articles.authorId, author.id));
   }
 
   if (params.destaque) {
