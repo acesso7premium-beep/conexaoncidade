@@ -5,7 +5,6 @@ import { Trophy } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Tabs } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/ui/empty-state";
-import { getMostRead } from "@/lib/data/home";
 import type { RankingItem } from "@/lib/types/content";
 
 const PERIODS = [
@@ -19,21 +18,34 @@ type PeriodId = (typeof PERIODS)[number]["id"];
 
 /**
  * MAIS LIDAS — ranking automático do analytics interno (seção 11).
- * Fase 15 conecta a API real; visualizações fraudulentas e refresh
- * repetitivo nunca contam como leitura legítima.
+ * Consulta /api/v1/most-read (Fase 15 conecta a agregação real);
+ * visualizações fraudulentas e refresh repetitivo nunca contam
+ * como leitura legítima.
  */
 export function MaisLidasSection() {
   const [period, setPeriod] = useState<PeriodId>("agora");
   const [items, setItems] = useState<RankingItem[]>([]);
   const [loading, setLoading] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
 
   const selectPeriod = async (id: string) => {
     setPeriod(id as PeriodId);
-    // Fase 15: substituir por chamada à API de analytics.
     setLoading(true);
-    const result = await getMostRead(id as PeriodId);
-    setItems(result.items);
-    setLoading(false);
+    try {
+      const response = await fetch(`/api/v1/most-read?periodo=${id}`);
+      const data = (await response.json()) as {
+        items?: RankingItem[];
+        status?: string;
+        message?: string;
+      };
+      setItems(data.items ?? []);
+      setMessage(data.message ?? null);
+    } catch {
+      setItems([]);
+      setMessage("Não foi possível atualizar esta seção.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -74,7 +86,7 @@ export function MaisLidasSection() {
           <EmptyState
             compact
             icon={Trophy}
-            title="Ranking em preparação"
+            title={message ?? "Ranking em preparação"}
             description="As mais lidas serão calculadas pelo analytics interno do portal (Fase 15)."
           />
         )}

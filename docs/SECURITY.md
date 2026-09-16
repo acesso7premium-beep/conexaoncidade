@@ -4,15 +4,16 @@
 
 | Medida | Status |
 |---|---|
-| XSS — sanitização de HTML editorial na entrada (allowlist `p/h2/blockquote/strong/ul/li`) | Schema pronto; sanitizador na Fase 3. Nunca confiar em HTML recebido |
+| XSS — sanitização de HTML editorial na entrada (allowlist `p/h2/blockquote/strong/ul/li`) | ✅ `lib/editorial/sanitize.ts` + testes |
 | SQL injection — Drizzle ORM (queries parametrizadas) | ✅ por construção |
 | XSS em JSON-LD — conteúdo controlado internamente (`JsonLd`) | ✅ |
+| Rate limiting — por IP/rota em `/api/*` (memória; Redis na Fase 10) | ✅ `lib/api/rate-limit.ts` |
+| CSP — headers moderados (Next injeta scripts inline; nonce estrito na Fase 10) | ✅ next.config.ts |
+| Headers: nosniff, frame, referrer, permissions | ✅ next.config.ts |
 | RBAC — perfis: Administrador, Editor-chefe, Editor, Repórter, Colaborador, Social Media, Comercial, Analista | Matriz em docs/EDITORIAL.md; implementação Fase 8 |
 | Senhas — Argon2/bcrypt (campo `password_hash`); nunca em texto puro | Fase 10 |
 | Sessões — cookies httpOnly + Secure + SameSite; proteção de sessão | Fase 10 |
 | CSRF — tokens em formulários autenticados do CMS/Conexão ID | Fase 8/10 |
-| Rate limiting — por IP/chave em `/api/*` | Fase 3 |
-| CSP — headers com políticas restritas | Fase 3 |
 | Audit log — `audit_logs` em toda ação administrativa | Schema pronto; Fase 8 |
 | Segredos — apenas em variáveis de ambiente; `.env*` no .gitignore | ✅ |
 | LGPD — ver abaixo | Fase 10/13 |

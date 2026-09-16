@@ -16,12 +16,19 @@ PostgreSQL 16 · Drizzle ORM · `lib/db/schema/*`
 ## Comandos
 
 ```bash
-docker compose up -d          # PostgreSQL + Redis
+docker compose up -d          # PostgreSQL (porta 5434 do host) + Redis
 npm run db:generate           # gera migration a partir do schema
 npm run db:migrate            # aplica migrations
 npm run db:seed               # seed editorial (sem notícias fictícias)
 npm run db:studio             # interface visual
 ```
+
+> **Porta 5434:** o container do projeto expõe o PostgreSQL na porta 5434
+> do host porque 5432 e 5433 já são usadas por outros PostgreSQL da
+> máquina. `DATABASE_URL=postgres://conexao:conexao@localhost:5434/conexao`.
+
+As relações entre tabelas ficam em `schema/relations.ts` (arquivo separado
+para evitar ciclos de importação) — habilitam `db.query.*` com `with`.
 
 ## Inventário (42 tabelas)
 

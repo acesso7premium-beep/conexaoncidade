@@ -22,6 +22,33 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) +
   Fases 11–16 (Serviços/TV/Alertas/Ads/Analytics/IA) + Fase 17 Migração +
   Fase 18 Testes E2E + Fase 19 Produção.
 
+## [0.2.0] — 2026-09-16
+
+### Adicionado — Fase 3 (API e dados reais)
+- **API pública `/api/v1/*`**: health, articles (lista + detalhe com EM
+  RESUMO/SERVIÇO/tags), live-updates, cities, categories, services, events,
+  jobs, authors, videos, search (ILIKE), most-read e weather.
+- **Camada de dados conectada ao PostgreSQL**: `lib/data/articles.ts`
+  (fonte única de consulta) + `lib/data/home.ts` — a home renderiza
+  conteúdo real do banco com estados honestos (ok/empty/unconfigured/error).
+- **Drizzle relations** (`lib/db/schema/relations.ts`) — joins tipados
+  via `db.query.*`.
+- **RSS 2.0** (`/rss.xml`) e **News Sitemap** (`/news-sitemap.xml`).
+- **Sanitização editorial** (allowlist `p/h2/blockquote/strong/ul/li`)
+  e **validação do formato JSON** da seção 32, com testes (19 testes).
+- **Rate limiting** em memória por IP/rota + **headers de segurança**
+  (CSP, nosniff, frame, referrer, permissions) via next.config.
+- Seed com a vertical "Conexão Explica" (`categoria: explica`).
+- Validação de ponta a ponta com PostgreSQL real (Docker, porta 5434 —
+  ver docs/DATABASE.md): health, CRUD de leitura, busca, RSS e sitemap
+  testados com dado temporário e removido em seguida.
+
+### Alterado
+- `MaisLidasSection` consulta `/api/v1/most-read` (sem importar o banco
+  no bundle do cliente).
+- PostgreSQL do projeto exposto na porta **5434** do host (5432/5433 já
+  ocupadas por outros PostgreSQL da máquina).
+
 ## [0.1.0] — 2026-09-16
 
 ### Adicionado — Fundação (Fases 0, 1 e 2)

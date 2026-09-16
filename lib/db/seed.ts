@@ -3,10 +3,14 @@
  * Uso: npm run db:seed (após `docker compose up -d` e `npm run db:migrate`).
  */
 
+import { config as loadEnv } from "dotenv";
 import { getDb } from "@/lib/db";
 import { categories, cities, regions } from "@/lib/db/schema/taxonomy";
 import { services } from "@/lib/db/schema/editorial";
 import { newsletters } from "@/lib/db/schema/community";
+
+// Carrega .env.local para scripts fora do runtime do Next.js
+loadEnv({ path: ".env.local" });
 
 async function main() {
   const db = getDb();
@@ -46,7 +50,7 @@ async function main() {
     .values(cityNames.map(([name, slug]) => ({ name, slug, state: "SP" })))
     .onConflictDoNothing({ target: cities.slug });
 
-  // Editorias do menu (seção 4)
+  // Editorias do menu (seção 4) + vertical Conexão Explica (seção 13)
   const categoryNames = [
     ["Política", "politica"],
     ["Segurança", "seguranca"],
@@ -55,6 +59,7 @@ async function main() {
     ["Mobilidade", "mobilidade"],
     ["Esportes", "esportes"],
     ["Cultura", "cultura"],
+    ["Conexão Explica", "explica"],
   ] as const;
 
   await db

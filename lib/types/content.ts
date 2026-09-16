@@ -140,6 +140,20 @@ export interface AuthorSummary {
   bio?: string | null;
 }
 
+/** Matéria completa — resposta de /api/v1/articles/{slug} (Fase 5 usa na página). */
+export interface ArticleDetail extends ArticleLite {
+  content: string | null;
+  summaryPoints: string[] | null;
+  serviceInfo: Record<string, string> | null;
+  latitude: string | null;
+  longitude: string | null;
+  fonte: string | null;
+  originalUrl: string | null;
+  author: AuthorSummary | null;
+  tags: string[];
+  viewsCount: number;
+}
+
 export interface WeatherData {
   city: CityRef;
   temperatureC: number;

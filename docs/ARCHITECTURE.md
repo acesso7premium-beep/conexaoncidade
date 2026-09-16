@@ -132,5 +132,6 @@ Backup e restauração testável em docs/BACKUP.md.
 | 0 | Auditoria | ✅ Concluída (greenfield) |
 | 1 | Design System | ✅ Núcleo entregue |
 | 2 | Banco e modelos | ✅ Schema 42 tabelas + seed |
-| 3 | API + dados reais | ⬜ Próxima |
-| 4–19 | Home real, notícia, CMS, Radar, ID... | ⬜ Planejadas |
+| 3 | API + dados reais | ✅ API v1, RSS, news sitemap, sanitização, rate limit, CSP |
+| 4 | Home com conteúdo real | ⬜ Próxima (a home já consome o banco; falta o CMS publicar) |
+| 5–19 | Notícia, CMS, Radar, ID... | ⬜ Planejadas |

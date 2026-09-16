@@ -7,6 +7,6 @@ export default defineConfig({
   dbCredentials: {
     url:
       process.env.DATABASE_URL ??
-      "postgres://conexao:conexao@localhost:5432/conexao",
+      "postgres://conexao:conexao@localhost:5434/conexao",
   },
 });

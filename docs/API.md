@@ -1,7 +1,27 @@
 # API — Portal Conexão na Cidade
 
-> Estado: contrato definido; implementação na Fase 3.
+> Estado: **implementada na Fase 3** — endpoints públicos em `/api/v1/*`
+> prontos e validados com banco real. Autenticação (Conexão ID) e escrita
+> (CMS) entram nas Fases 8/10.
 > A mesma API alimenta Site, App, WhatsApp, Telegram, TV, Newsletter e Totem.
+
+## Implementado (Fase 3)
+
+| Endpoint | Descrição |
+|---|---|
+| `GET /api/v1/health` | Status do portal (banco verificado) |
+| `GET /api/v1/articles` | Lista com `?cidade=&categoria=&tema=&q=&destaque=&page=&limit=` |
+| `GET /api/v1/articles/{slug}` | Matéria completa: conteúdo, EM RESUMO, SERVIÇO, tags, localização |
+| `GET /api/v1/live-updates` | AO VIVO cronológico (`?limit=`, máx. 30) |
+| `GET /api/v1/cities` · `categories` · `services` · `authors` | Taxonomia ativa |
+| `GET /api/v1/events` | Agenda (`?data=YYYY-MM-DD&a_partir_de=&cidade=`) |
+| `GET /api/v1/jobs` | Empregos (`?cidade=`) |
+| `GET /api/v1/videos` | Conexão TV (`?tipo=`) |
+| `GET /api/v1/search?q=` | Busca ILIKE (título, chapéu, subtítulo, conteúdo) |
+| `GET /api/v1/most-read?periodo=` | Honesto "unconfigured" até a Fase 15 |
+| `GET /api/v1/weather/{cidade}` | 503 honesto até configurar o WeatherProvider |
+| `GET /rss.xml` | RSS 2.0 das últimas notícias |
+| `GET /news-sitemap.xml` | News Sitemap (publicações de 2 dias, até 1000) |
 
 ## Convenções
 
