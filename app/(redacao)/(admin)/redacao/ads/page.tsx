@@ -3,7 +3,7 @@ import Link from "next/link";
 import { desc } from "drizzle-orm";
 import { Megaphone } from "lucide-react";
 import { getDb } from "@/lib/db";
-import { adCampaigns, adEvents, advertisers, adSlots } from "@/lib/db/schema/business";
+import { adCampaigns, adEvents } from "@/lib/db/schema/business";
 
 export const metadata: Metadata = { title: "Conexão Ads — Redação Conexão" };
 

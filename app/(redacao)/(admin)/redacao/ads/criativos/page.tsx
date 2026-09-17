@@ -3,7 +3,7 @@ import { desc } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { adCampaigns, adCreatives } from "@/lib/db/schema/business";
 import { CsrfInput } from "@/components/admin/csrf-input";
-import { Field, SelectInput, TextInput, TextArea } from "@/components/admin/field";
+import { Field, SelectInput, TextInput } from "@/components/admin/field";
 
 export const metadata: Metadata = { title: "Criativos — Conexão Ads" };
 export const dynamic = "force-dynamic";
