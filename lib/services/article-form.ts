@@ -40,6 +40,21 @@ export function serviceInfoFromForm(form: FormData): Record<string, string> | nu
   return Object.keys(service).length > 0 ? service : null;
 }
 
+/** "url | alt | crédito" por linha — converte a galeria do formulário. */
+function galleryFromForm(value: FormDataEntryValue | null): { url: string; alt?: string | null; credit?: string | null }[] | null {
+  const text = value ? String(value).trim() : "";
+  if (!text) return null;
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const [url, alt, credit] = line.split("|").map((part) => part.trim());
+      return { url, alt: alt || null, credit: credit || null };
+    })
+    .filter((item) => item.url);
+}
+
 export function articleInputFromForm(form: FormData): ArticleInput {
   return {
     title: String(form.get("title") ?? ""),
@@ -66,6 +81,7 @@ export function articleInputFromForm(form: FormData): ArticleInput {
     topicId: nullable(form.get("topic_id")),
     latitude: nullable(form.get("latitude")),
     longitude: nullable(form.get("longitude")),
+    galleryImages: galleryFromForm(form.get("gallery_images")),
     tagNames: String(form.get("tags") ?? "")
       .split(",")
       .map((t) => t.trim())

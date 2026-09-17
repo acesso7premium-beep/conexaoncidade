@@ -38,6 +38,9 @@ export interface ArticleInput {
   latitude?: string | null;
   longitude?: string | null;
   tagNames?: string[];
+  /** Data editorial original da fonte (seção 32) — nunca a data técnica. */
+  originalPublishedAt?: string | null;
+  galleryImages?: { url: string; alt?: string | null; credit?: string | null }[] | null;
 }
 
 export type ServiceError = { field: string; message: string };
@@ -175,6 +178,10 @@ function toInsert(input: ArticleInput) {
     topicId: input.topicId ?? null,
     latitude: input.latitude?.trim() || null,
     longitude: input.longitude?.trim() || null,
+    originalPublishedAt: input.originalPublishedAt
+      ? new Date(input.originalPublishedAt)
+      : null,
+    galleryImages: input.galleryImages?.filter((g) => g.url.trim()) ?? null,
   };
 }
 

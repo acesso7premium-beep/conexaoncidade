@@ -4,12 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useNav } from "@/components/layout/nav-context";
 import { Drawer } from "@/components/ui/drawer";
-import { Dropdown } from "@/components/ui/dropdown";
+import { MegaMenu } from "@/components/layout/mega-menu";
 import { SearchBox } from "@/components/ui/search-box";
 import {
+  getActiveShortcuts,
   menuItems,
   NAV_VISIBLE_ITEMS,
-  shortcutItems,
   siteConfig,
   type ShortcutItem,
 } from "@/lib/config";
@@ -65,20 +65,14 @@ export function EditorialNav() {
             </Link>
           ))}
           {overflow.length > 0 && (
-            <div className="flex items-center gap-1 py-3 text-sm font-semibold">
-              <Dropdown
-                triggerLabel="Mais"
-                items={overflow}
-                className="text-ink"
-              />
-            </div>
+            <MegaMenu overflowItems={overflow} />
           )}
         </div>
       </nav>
 
       <div className="hidden border-b border-line bg-surface md:block">
         <div className="scroll-x mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-2">
-          {shortcutItems.map((item) => (
+          {getActiveShortcuts().map((item) => (
             <Link
               key={item.label}
               href={item.href}
@@ -119,7 +113,7 @@ export function EditorialNav() {
               Conexão
             </p>
             <div className="flex flex-wrap gap-2">
-              {shortcutItems.map((item) => (
+              {getActiveShortcuts().map((item) => (
                 <Link
                   key={item.label}
                   href={item.href}

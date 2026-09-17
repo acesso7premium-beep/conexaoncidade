@@ -45,6 +45,12 @@ function iconFor(condition: string) {
   return match ? match[1] : Cloud;
 }
 
+/** Ícone em nível de módulo — nunca criar componentes durante o render. */
+function ConditionIcon({ condition }: { condition: string }) {
+  const Icon = iconFor(condition);
+  return <Icon className="size-12" aria-hidden />;
+}
+
 /** TEMPO POR CIDADE (seções 23/26) — WeatherProvider real (Open-Meteo). */
 export default async function TempoCidadePage({
   params,
@@ -62,8 +68,6 @@ export default async function TempoCidadePage({
   } catch {
     failed = true;
   }
-
-  const Icon = weather ? iconFor(weather.condition) : Cloud;
 
   return (
     <>
@@ -100,7 +104,7 @@ export default async function TempoCidadePage({
                 aria-hidden
                 className="flex size-20 items-center justify-center rounded-2xl bg-primary-soft text-primary-dark"
               >
-                <Icon className="size-12" />
+                <ConditionIcon condition={weather.condition} />
               </span>
             </div>
             <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-4 text-sm">

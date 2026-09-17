@@ -141,6 +141,12 @@ export interface AuthorSummary {
 }
 
 /** Matéria completa — resposta de /api/v1/articles/{slug} (Fase 5 usa na página). */
+export interface GalleryImage {
+  url: string;
+  alt?: string | null;
+  credit?: string | null;
+}
+
 export interface ArticleDetail extends ArticleLite {
   content: string | null;
   summaryPoints: string[] | null;
@@ -155,6 +161,9 @@ export interface ArticleDetail extends ArticleLite {
   viewsCount: number;
   seoMetaTitle: string | null;
   seoMetaDescription: string | null;
+  /** Data editorial da fonte original — nunca substituída pela técnica (seção 32). */
+  originalPublishedAt: string | null;
+  galleryImages: GalleryImage[] | null;
 }
 
 export interface WeatherData {

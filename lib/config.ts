@@ -63,6 +63,10 @@ export interface ShortcutItem {
   label: string;
   href: string;
   color: ShortcutColor;
+  /** Ícone opcional (nome lucide — mapeado no render). */
+  icon?: string;
+  /** Chips inativos somem sem quebrar o layout (seção 26). */
+  active?: boolean;
 }
 
 /**
@@ -71,16 +75,21 @@ export interface ShortcutItem {
  * URLs definitivas de cada vertical (Fase 8).
  */
 export const shortcutItems: ShortcutItem[] = [
-  { label: "Você no Google", href: "/busca?q=Você no Google", color: "blue" },
-  { label: "Brasileirão", href: "/busca?q=Brasileirão", color: "green" },
-  { label: "Censo SP", href: "/busca?q=Censo SP", color: "purple" },
-  { label: "Conexões", href: "/conexoes", color: "orange" },
-  { label: "ENEM", href: "/busca?q=ENEM", color: "teal" },
-  { label: "Fake News", href: "/busca?q=Fake News", color: "red" },
-  { label: "Escolar", href: "/busca?q=Escolar", color: "amber" },
-  { label: "Imóveis", href: "/busca?q=Imóveis", color: "navy" },
-  { label: "Guia Comercial", href: "/busca?q=Guia Comercial", color: "rose" },
+  { label: "Você no Google", href: "/busca?q=Você no Google", color: "blue", active: true },
+  { label: "Brasileirão", href: "/busca?q=Brasileirão", color: "green", active: true },
+  { label: "Censo SP", href: "/busca?q=Censo SP", color: "purple", active: true },
+  { label: "Conexões", href: "/conexoes", color: "orange", active: true },
+  { label: "ENEM", href: "/busca?q=ENEM", color: "teal", active: true },
+  { label: "Fake News", href: "/busca?q=Fake News", color: "red", active: true },
+  { label: "Escolar", href: "/busca?q=Escolar", color: "amber", active: true },
+  { label: "Imóveis", href: "/busca?q=Imóveis", color: "navy", active: true },
+  { label: "Guia Comercial", href: "/busca?q=Guia Comercial", color: "rose", active: true },
 ];
+
+/** Somente chips ativos (seção 26 — dados configuráveis). */
+export function getActiveShortcuts(): ShortcutItem[] {
+  return shortcutItems.filter((item) => item.active !== false);
+}
 
 /** Cidades iniciais de cobertura (Fase 6 — vêm do banco). */
 export const cities: CitySummary[] = [

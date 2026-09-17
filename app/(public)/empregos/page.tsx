@@ -80,13 +80,13 @@ export default async function EmpregosPage({
         </header>
 
         <div className="mt-5 flex flex-wrap gap-2" aria-label="Filtrar por cidade">
-          <a
+          <Link
             href="/empregos"
             aria-current={!cidade ? "page" : undefined}
             className={`rounded-full px-3 py-1 text-xs font-bold ${!cidade ? "bg-primary text-white" : "bg-surface text-ink-soft hover:bg-surface-strong"}`}
           >
             Todas
-          </a>
+          </Link>
           {cities.map((city) => (
             <a
               key={city.slug}

@@ -1,11 +1,11 @@
-import { apiError, ok } from "@/lib/api/response";
+import { getMostRead } from "@/lib/analytics/analytics";
 import { checkRateLimit } from "@/lib/api/rate-limit";
+import { apiError, ok } from "@/lib/api/response";
 
 /**
  * GET /api/v1/most-read?periodo=agora|24h|7d|30d
- * Ranking das mais lidas (seção 11) — calculado pelo analytics interno
- * na Fase 15, com filtro de visualizações fraudulentas e refresh
- * repetitivo. Até lá, responde honestamente "não configurado".
+ * Ranking REAL das mais lidas (seções 11/20) — agregação do analytics
+ * interno, com anti-fraude na coleta.
  */
 export async function GET(request: Request) {
   const rate = checkRateLimit(request, "most-read", { limit: 60, windowMs: 60_000 });
@@ -20,10 +20,10 @@ export async function GET(request: Request) {
     return apiError("invalid_period", "Período inválido. Use: agora, 24h, 7d ou 30d.", 400);
   }
 
+  const items = await getMostRead(periodo as "agora");
   return ok({
     periodo,
-    items: [],
-    status: "unconfigured",
-    message: "O ranking será calculado pelo analytics interno (Fase 15).",
+    items,
+    status: "ok",
   });
 }

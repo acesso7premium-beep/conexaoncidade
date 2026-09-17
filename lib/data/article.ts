@@ -56,6 +56,8 @@ export async function getArticleDetail(slug: string): Promise<ArticleDetail | nu
     viewsCount: row.viewsCount,
     seoMetaTitle: row.seoMetaTitle,
     seoMetaDescription: row.seoMetaDescription,
+    originalPublishedAt: row.originalPublishedAt?.toISOString() ?? null,
+    galleryImages: row.galleryImages ?? null,
   };
 }
 

@@ -60,6 +60,8 @@ export async function importRadarItem(
     imageHero: item.imageUrl,
     imageAlt: item.imageUrl ? `Imagem: ${item.title}` : null,
     summaryPoints: null,
+    // Data original da fonte — nunca substituída pela data técnica (seção 32).
+    originalPublishedAt: item.publishedAt?.toISOString() ?? null,
   });
 
   if (result.errors) {

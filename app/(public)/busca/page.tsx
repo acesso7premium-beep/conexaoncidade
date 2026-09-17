@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SearchBox } from "@/components/ui/search-box";
 import { ArticleGrid } from "@/components/pages/article-grid";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -163,12 +164,12 @@ export default async function BuscaPage({
                   {category.name}
                 </a>
               ))}
-              <a
+              <Link
                 href="/agora"
                 className="rounded-full bg-primary px-3 py-1 text-xs font-bold text-white transition-colors hover:bg-primary-dark"
               >
                 Conexão Agora
-              </a>
+              </Link>
             </div>
           </div>
         )}

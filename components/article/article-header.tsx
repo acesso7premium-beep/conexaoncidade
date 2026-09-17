@@ -66,8 +66,17 @@ export function ArticleHeader({ article, hasUpdates }: ArticleHeaderProps) {
         )}
         <span className="flex items-center gap-1.5" title="Data e hora da publicação">
           <CalendarDays className="size-3.5 text-ink-faint" aria-hidden />
-          <time dateTime={article.publishedAt}>{formatDateTimePtBR(article.publishedAt)}</time>
+          <time dateTime={article.publishedAt}>
+            {formatDateTimePtBR(
+              article.originalPublishedAt ?? article.publishedAt
+            )}
+          </time>
         </span>
+        {article.originalPublishedAt && (
+          <span className="text-ink-faint">
+            Publicada no portal em {formatDatePtBR(article.publishedAt)}
+          </span>
+        )}
         {wasUpdated && updated && (
           <span className="flex items-center gap-1.5 font-semibold text-primary-dark">
             <Clock className="size-3.5" aria-hidden />

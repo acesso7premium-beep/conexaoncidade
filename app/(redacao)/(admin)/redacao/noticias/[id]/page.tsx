@@ -194,6 +194,7 @@ export default async function EditarNoticiaPage({
             topicId: article.topicId,
             latitude: article.latitude,
             longitude: article.longitude,
+            galleryImages: article.galleryImages,
             tagNames: tagRows.map((t) => t.name),
           }}
           categories={options.categories}

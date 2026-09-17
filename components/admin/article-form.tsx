@@ -34,6 +34,7 @@ export interface ArticleFormData {
   latitude?: string | null;
   longitude?: string | null;
   tagNames?: string[];
+  galleryImages?: { url: string; alt?: string | null; credit?: string | null }[] | null;
 }
 
 export interface ArticleFormProps {
@@ -202,6 +203,19 @@ export function ArticleForm({
           </Field>
           <Field label="Crédito da imagem" htmlFor="image_credit">
             <TextInput id="image_credit" name="image_credit" defaultValue={d.imageCredit ?? ""} />
+          </Field>
+          <Field
+            label="Galeria"
+            htmlFor="gallery_images"
+            hint="Uma imagem por linha: url | alt | crédito (ex.: https://…/foto.jpg | Fachada da escola | Divulgação)"
+            className="md:col-span-2"
+          >
+            <TextArea
+              id="gallery_images"
+              name="gallery_images"
+              rows={3}
+              defaultValue={d.galleryImages?.map((g) => [g.url, g.alt, g.credit].filter(Boolean).join(" | ")).join("\n") ?? ""}
+            />
           </Field>
         </div>
       </section>

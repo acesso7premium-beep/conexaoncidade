@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { HeroSection } from "@/components/home/hero-section";
 import { CidadesSection } from "@/components/home/cidades-section";
-import { MinhaCidadeBar } from "@/components/home/minha-cidade-bar";
+import { MinhaCidadeSection } from "@/components/home/minha-cidade-section";
 import { ServicosSection } from "@/components/home/servicos-section";
 import { UltimasSection } from "@/components/home/ultimas-section";
 import { TvSection } from "@/components/home/tv-section";
@@ -18,12 +18,30 @@ export const revalidate = 300;
 
 export const metadata: Metadata = buildMetadata({ path: "/" });
 
-export default function HomePage() {
+export default async function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ newsletter?: string; msg?: string }>;
+}) {
+  const { newsletter, msg } = await searchParams;
   return (
     <div className="space-y-10 md:space-y-14">
+      {newsletter && msg && (
+        <p
+          role={newsletter === "ok" ? "status" : "alert"}
+          className={
+            "rounded-lg border px-4 py-2.5 text-sm font-semibold " +
+            (newsletter === "ok"
+              ? "border-success/40 bg-success/10 text-success"
+              : "border-danger/40 bg-danger/10 text-danger")
+          }
+        >
+          {msg}
+        </p>
+      )}
       <HeroSection />
       <CidadesSection />
-      <MinhaCidadeBar />
+      <MinhaCidadeSection />
       <ServicosSection />
       <UltimasSection />
       <TvSection />

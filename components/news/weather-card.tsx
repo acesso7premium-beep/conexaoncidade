@@ -21,6 +21,12 @@ function iconFor(condition: string) {
   return match ? match[1] : Cloud;
 }
 
+/** Ícone em nível de módulo — nunca criar componentes durante o render. */
+function ConditionIcon({ condition }: { condition: string }) {
+  const Icon = iconFor(condition);
+  return <Icon className="size-7" aria-hidden />;
+}
+
 export interface WeatherCardProps {
   /** null = previsão indisponível — o widget degrada sem derrubar a Home. */
   data: WeatherData | null;
@@ -76,7 +82,7 @@ export function WeatherCard({ data }: WeatherCardProps) {
           aria-hidden
           className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-dark transition-transform group-hover:scale-105"
         >
-          <Icon className="size-7" />
+          <ConditionIcon condition={data.condition} />
         </span>
       </Link>
     </section>

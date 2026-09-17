@@ -11,6 +11,7 @@ import { ArticleMap } from "@/components/article/article-map";
 import { TimelineSection } from "@/components/article/timeline-section";
 import { RelatedSection } from "@/components/article/related-section";
 import { NewsImage } from "@/components/news/news-image";
+import { ViewTracker } from "@/components/article/view-tracker";
 import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/breadcrumb";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Tag } from "@/components/ui/tag";
@@ -141,6 +142,28 @@ export default async function ArticlePage({
           </figure>
         )}
 
+        {/* Galeria da matéria (imagem.galeria do formato editorial) */}
+        {article.galleryImages && article.galleryImages.length > 0 && (
+          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3" aria-label="Galeria da notícia">
+            {article.galleryImages.map((image, index) => (
+              <figure key={index} className="group">
+                <NewsImage
+                  src={image.url}
+                  alt={image.alt ?? `Imagem ${index + 1} da galeria`}
+                  className="aspect-[4/3] rounded-lg"
+                  sizes="(max-width: 640px) 50vw, 33vw"
+                />
+                {(image.credit || image.alt) && (
+                  <figcaption className="mt-1 text-[11px] text-ink-faint">
+                    {image.alt && <span>{image.alt}</span>}
+                    {image.credit && <span> · Crédito: {image.credit}</span>}
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </div>
+        )}
+
         {/* Atualizações ("Atualizada às...") */}
         {updates.length > 0 && <UpdatesList updates={updates} />}
 
@@ -258,6 +281,9 @@ export default async function ArticlePage({
       <div className="mx-auto mt-12 max-w-7xl">
         <RelatedSection articles={related} />
       </div>
+
+      {/* Analytics real: 1 visualização legítima por sessão (seções 11/47). */}
+      <ViewTracker articleId={article.id} />
     </>
   );
 }
