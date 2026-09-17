@@ -30,7 +30,8 @@ export async function getArticleDetail(slug: string): Promise<ArticleDetail | nu
   if (!db) return null;
 
   const row = await db.query.articles.findFirst({
-    where: eq(articles.slug, slug),
+    // Apenas publicadas — rascunhos/revisão nunca vazam pela rota pública.
+    where: and(eq(articles.slug, slug), eq(articles.status, "publicada")),
     with: { category: true, city: true, author: true, topic: true },
   });
   if (!row) return null;
