@@ -3,24 +3,49 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) +
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [Não lançado]
+## [0.8.0] — 2026-09-17
+
+### Adicionado — Conexão Ads (plataforma de publicidade)
+- Motor de veiculação com segmentação por cidade/editoria/dispositivo/
+  faixa de horário, exclusividade por período, rotação ponderada e
+  frequency cap (`lib/ads/engine.ts`).
+- Mapa estável de 17 posições seedado (AD-HOME-01..05, AD-ARTICLE-01..04,
+  AD-CATEGORY-01..03, AD-CITY-01..03, AD-NEWSLETTER-01..02) com tamanhos
+  responsivos por viewport; slots colapsam sem anúncio (zero CLS).
+- 10 produtos comerciais (Impacto Premium, Destaque, Display, Impacto
+  Lateral, Conexão Destaque, Patrocínio de Editoria/Cidade, Conexão TV,
+  Conexão Serviço, Conexão 360) com preços no admin — nunca no frontend.
+- Tokens de clique HMAC opacos, QR codes por campanha, anti-fraude de
+  impressões (bots/referrer/dedup 10 min), relatórios por campanha/
+  criativo/posição/dia, rótulo PUBLICIDADE/PATROCINADO sempre presente.
+- CMS completo em `/redacao/ads/*` (dashboard, anunciantes, campanhas,
+  criativos, posições, produtos, relatórios, pedidos, cupons) + API
+  `/api/v1/admin/ads/*` com CSRF/RBAC.
+- Migração 0004 (tabelas + seeds) + testes do motor, tokens e anti-fraude.
+
+## [0.7.0] — 2026-09-17
+
+### Adicionado — Notícias AI + pipeline editorial unificado
+- Pipeline único para TODAS as entradas (manual, texto, URL, lote, JSON,
+  Radar): detecção → extração (SSRF-safe) → snapshot → normalização →
+  validação → auditoria → deduplicação → fila editorial → publicação.
+- Auditoria editorial automática com APROVADO/ALERTA/ERRO CRÍTICO
+  (fonte, data original, título, lide, tamanho 95–105%, listas, imagem,
+  categoria, tags, SEO, HTML, duplicidade) — nunca inventa dados ausentes.
+- Fila editorial com 12 estados e revisão por painéis (ORIGINAL/VERSÃO
+  CONEXÃO/AUDITORIA/IMAGENS/SEO/HISTÓRICO) em `/redacao/fila`.
+- Três políticas de publicação por fonte (MANUAL/SUPERVISIONADA/
+  AUTOAPROVADA) — publicação automática só com auditoria perfeita e
+  ator de sistema rastreável (`lib/editorial/autoapprove.ts`).
+- Lotes com falhas isoladas e retry individual (máx. 3); `original_
+  published_at` preserva a data da fonte (nunca a data técnica).
+- Migrações 0002/0003 (snapshots, fila, jobs/items, campos editoriais)
+  + testes dos cenários críticos A–E da seção 71.
 
 ### Alterado
 - Domínio de produção definido como **portal.conexaonacidade.com.br**
   (o domínio raiz segue com o site atual até o cutover). Canonicals e
   sitemaps seguem `NEXT_PUBLIC_SITE_URL` por ambiente.
-
-### Próximas fases
-- **Fase 3 — API e dados reais**: `/api/v1/*`, camada de dados conectada ao
-  PostgreSQL, sitemaps de notícias, RSS, WeatherProvider, CSP e rate limit.
-- **Fase 4 — Homepage com conteúdo**: hero, AO VIVO, feeds e ranking reais.
-- **Fase 5 — Página da notícia**: template editorial completo, EM RESUMO,
-  SERVIÇO, mapa, correções, relacionadas, JSON-LD NewsArticle.
-- **Fase 6 — Cidade/categoria/tema**: cobertura hiperlocal e linha do tempo.
-- **Fase 7 — Busca**: PostgreSQL Full Text Search.
-- **Fase 8 — Redação Conexão (CMS)** + Fase 9 Radar + Fase 10 Conexão ID +
-  Fases 11–16 (Serviços/TV/Alertas/Ads/Analytics/IA) + Fase 17 Migração +
-  Fase 18 Testes E2E + Fase 19 Produção.
 
 ## [0.6.0] — 2026-09-16
 
