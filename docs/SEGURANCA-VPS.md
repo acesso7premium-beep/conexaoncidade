@@ -117,6 +117,28 @@ Todas as pendências resolvidas e verificadas no mesmo dia:
   `/etc/shadow` confere com a senha do arquivo (root e athroot).
   Próxima execução do cron (6 em 6 h) volta a publicar.
 
+## 6. Banco valentes — remoção (17/09/2026)
+
+Na auditoria de bancos pós-limpeza, o `valentes-db` (PostgreSQL exposto em
+0.0.0.0:5450) tinha a **única senha fraca real** detectada (18 chars
+contendo "valentes/dev/local"; o valor do compose estava defasado — a
+senha real ficava no env do `valentes-api`). Com autorização do
+proprietário ("apague o banco fraco"):
+
+1. **Backup antes de tudo**: `pg_dump -Fc` de `conexao_valentes` (97
+   objetos, validado com `pg_restore -l`) →
+   `/root/backups/conexao_valentes-20260917.dump` + sha256 registrado.
+2. Consumidores parados (`valentes-api`, `valentes-web` — o site
+   valentes.conexaonacidade.com.br sai do ar, como autorizado).
+3. `DROP DATABASE "conexao_valentes" WITH (FORCE)` — executado; restou
+   apenas o banco `postgres` do cluster.
+4. `valentes-db` parado → **porta 5450 fechada** (exposição da senha
+   fraca encerrada). Contêineres parados, não removidos; compose em
+   `/opt/conexao-valentes` intacto. Reversão: `docker start` + restore
+   do dump.
+5. Chave SSH antiga local (`vps60_contabo_2026`, já revogada) apagada;
+   nova chave revalidada.
+
 ---
 
 *Limpeza e hardening registrados em 17/09/2026. Nenhum dado, senha ou
