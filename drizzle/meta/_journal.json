@@ -15,6 +15,13 @@
       "when": 1789603335266,
       "tag": "0001_clammy_firelord",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1789617347910,
+      "tag": "0002_cynical_clea",
+      "breakpoints": true
     }
   ]
 }

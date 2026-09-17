@@ -86,6 +86,10 @@ export const articles = pgTable(
     generateWebStory: boolean("generate_web_story").notNull().default(false),
 
     status: articleStatus("status").notNull().default("rascunho"),
+    /** Data original da fonte (seção 32) — nunca substituída pela data técnica. */
+    originalPublishedAt: timestamp("original_published_at", { withTimezone: true }),
+    /** Galeria da matéria (formato JSON editorial: imagem.galeria). */
+    galleryImages: jsonb("gallery_images").$type<{ url: string; alt?: string | null; credit?: string | null }[]>(),
     /** SERVIÇO da notícia (seção 17): data, horário, local, endereço, preço, inscrição, prazo, telefone, WhatsApp, site. */
     serviceInfo: jsonb("service_info").$type<Record<string, string>>(),
     latitude: numeric("latitude"),
@@ -106,6 +110,7 @@ export const articles = pgTable(
     index("articles_city_idx").on(t.cityId),
     index("articles_category_idx").on(t.categoryId),
     index("articles_topic_idx").on(t.topicId),
+    index("articles_author_idx").on(t.authorId),
   ]
 );
 

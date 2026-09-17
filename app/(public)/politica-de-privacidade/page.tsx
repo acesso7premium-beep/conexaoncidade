@@ -9,7 +9,6 @@ export default function Page() {
     <PagePlaceholder
       title="Política de Privacidade"
       description="Como tratamos seus dados, em conformidade com a LGPD."
-      phase="Fase 10"
       icon={ShieldCheck}
     />
   );

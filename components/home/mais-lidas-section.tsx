@@ -87,7 +87,7 @@ export function MaisLidasSection() {
             compact
             icon={Trophy}
             title={message ?? "Ranking em preparação"}
-            description="As mais lidas serão calculadas pelo analytics interno do portal (Fase 15)."
+            description="O ranking usa o analytics interno do portal e descarta visualizações repetidas."
           />
         )}
       </div>

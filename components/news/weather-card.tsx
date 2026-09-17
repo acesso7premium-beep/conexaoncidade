@@ -4,22 +4,50 @@ import type { WeatherData } from "@/lib/types/content";
 
 const CONDITION_ICONS: Record<string, typeof Sun> = {
   sol: Sun,
+  "céu limpo": Sun,
   "poucas nuvens": CloudSun,
+  "predominantemente limpo": CloudSun,
+  "parcialmente nublado": CloudSun,
   nublado: Cloud,
   chuva: CloudRain,
+  garoa: CloudRain,
   tempestade: CloudLightning,
+  trovoadas: CloudLightning,
 };
 
+function iconFor(condition: string) {
+  const lower = condition.toLowerCase();
+  const match = Object.entries(CONDITION_ICONS).find(([key]) => lower.includes(key));
+  return match ? match[1] : Cloud;
+}
+
 export interface WeatherCardProps {
-  data: WeatherData;
+  /** null = previsão indisponível — o widget degrada sem derrubar a Home. */
+  data: WeatherData | null;
 }
 
 /**
- * Widget meteorológico — dados sempre vindos do WeatherProvider
- * (lib/providers), nunca acoplado ao fornecedor.
+ * Widget meteorológico — dados sempre do WeatherProvider (Open-Meteo),
+ * nunca acoplado ao fornecedor. Falha isolada (seção 64).
  */
 export function WeatherCard({ data }: WeatherCardProps) {
-  const Icon = CONDITION_ICONS[data.condition.toLowerCase()] ?? Cloud;
+  if (!data) {
+    return (
+      <section
+        aria-label="Previsão do tempo indisponível"
+        className="rounded-xl border border-dashed border-line bg-surface/60 p-4"
+      >
+        <p className="text-xs font-bold uppercase tracking-wide text-ink-soft">
+          Previsão do tempo
+        </p>
+        <p className="mt-1.5 text-xs text-ink-faint">
+          Previsão temporariamente indisponível.
+        </p>
+      </section>
+    );
+  }
+
+  const Icon = iconFor(data.condition);
 
   return (
     <section

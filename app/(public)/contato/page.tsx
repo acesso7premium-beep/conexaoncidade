@@ -9,7 +9,6 @@ export default function Page() {
     <PagePlaceholder
       title="Contato"
       description="Fale com a redação do Portal Conexão na Cidade."
-      phase="Fase 8"
       icon={Mail}
     />
   );

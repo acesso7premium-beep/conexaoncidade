@@ -14,7 +14,6 @@ export default function Page() {
     <PagePlaceholder
       title="Conexão ID"
       description="Entre com e-mail ou Google para acompanhar sua cidade, bairros e assuntos; salvar notícias; receber alertas e newsletters."
-      phase="Fase 10"
       icon={UserRound}
     />
   );

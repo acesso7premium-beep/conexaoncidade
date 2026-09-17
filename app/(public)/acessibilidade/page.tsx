@@ -9,7 +9,6 @@ export default function Page() {
     <PagePlaceholder
       title="Acessibilidade"
       description="Recursos de acessibilidade do portal e compromisso com as diretrizes WCAG 2.2 AA."
-      phase="Fase 1"
       icon={Accessibility}
     />
   );

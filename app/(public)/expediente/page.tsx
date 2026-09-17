@@ -9,7 +9,6 @@ export default function Page() {
     <PagePlaceholder
       title="Expediente"
       description="Equipe editorial, direção e contatos da redação."
-      phase="Fase 8"
       icon={Users}
     />
   );

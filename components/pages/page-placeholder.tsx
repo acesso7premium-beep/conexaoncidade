@@ -4,7 +4,6 @@ import { TriangleAlert, type LucideIcon } from "lucide-react";
 export interface PagePlaceholderProps {
   title: string;
   description: string;
-  phase: string;
   icon?: LucideIcon;
 }
 
@@ -16,7 +15,6 @@ export interface PagePlaceholderProps {
 export function PagePlaceholder({
   title,
   description,
-  phase,
   icon: Icon = TriangleAlert,
 }: PagePlaceholderProps) {
   return (
@@ -44,9 +42,6 @@ export function PagePlaceholder({
         <p className="max-w-lg text-sm leading-relaxed text-ink-soft">
           {description}
         </p>
-        <span className="mt-2 rounded-full bg-surface-strong px-3 py-1 text-xs font-bold text-ink-soft">
-          Previsto na {phase}
-        </span>
         <Link
           href="/"
           className="mt-3 text-sm font-semibold text-primary-dark hover:underline"

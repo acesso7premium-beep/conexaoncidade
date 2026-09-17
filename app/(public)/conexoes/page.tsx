@@ -9,7 +9,6 @@ export default function Page() {
     <PagePlaceholder
       title="Conexões"
       description="Canais, redes e produtos do Portal Conexão na Cidade."
-      phase="Fase 8"
       icon={Share2}
     />
   );

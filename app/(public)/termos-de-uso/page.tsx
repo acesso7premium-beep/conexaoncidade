@@ -9,7 +9,6 @@ export default function Page() {
     <PagePlaceholder
       title="Termos de Uso"
       description="Condições de uso do Portal Conexão na Cidade."
-      phase="Fase 10"
       icon={FileText}
     />
   );

@@ -9,7 +9,6 @@ export default function Page() {
     <PagePlaceholder
       title="Anuncie"
       description="Publicidade regional identificada com transparência — Conexão Ads."
-      phase="Fase 14"
       icon={Megaphone}
     />
   );

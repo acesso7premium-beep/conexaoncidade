@@ -42,7 +42,8 @@ export async function HeroSection() {
 
       <aside className="space-y-5 lg:col-span-1">
         <AoVivoSection items={live.items} status={live.status} message={live.message} />
-        {weather && <WeatherCard data={weather} />}
+        {/* Clima degrada sozinho — nunca derruba a Home (seções 23/64). */}
+        <WeatherCard data={weather} />
         <AdSlot label="Publicidade" className="min-h-[250px]" />
       </aside>
     </section>

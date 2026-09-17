@@ -52,7 +52,7 @@ export function ManchetePrincipal({ items, status, message }: ManchetePrincipalP
         </div>
         {message && (
           <p className="mt-4 text-xs text-ink-faint">
-            {message} — manchete conectada à API editorial na Fase 3.
+            {message} — a redação ainda não publicou manchetes.
           </p>
         )}
       </div>

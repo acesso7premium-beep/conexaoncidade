@@ -9,7 +9,6 @@ export default function Page() {
     <PagePlaceholder
       title="Sobre o portal"
       description="Quem somos, nossa missão jornalística e princípios editoriais."
-      phase="Fase 8"
       icon={Newspaper}
     />
   );

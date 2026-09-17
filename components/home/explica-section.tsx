@@ -40,7 +40,7 @@ export async function ExplicaSection() {
         <EmptyState
           icon={Lightbulb}
           title="Explicações em preparação"
-          description="O Conexão Explica publicará guias como 'Como funciona o Tarifa Zero?' e 'Como solicitar um serviço' (Fase 12)."
+          description="Guias como 'Como funciona o Tarifa Zero?' e 'Como solicitar um serviço' chegam em breve — feitos pela redação."
           className="border-white/20 bg-white/5 [&_p]:text-white/80"
         />
       )}

@@ -1,5 +1,6 @@
 import type { ProviderKey, ProviderMap } from "@/lib/providers/interfaces";
 import { localStorageDriver } from "@/lib/storage/local-driver";
+import { openMeteoWeatherProvider } from "@/lib/providers/open-meteo";
 
 /**
  * REGISTRO DE PROVIDERS.
@@ -31,8 +32,9 @@ export function getProvider<K extends ProviderKey>(
       // Fase 13: distribuição de alertas por WhatsApp.
       return null;
     case "weather":
-      // Fase 3: fornecedor meteorológico a definir com o proprietário.
-      return null;
+      // Open-Meteo: API gratuita e sem credencial (lib/providers/open-meteo.ts).
+      // Trocar o fornecedor = trocar esta linha — o frontend nunca muda.
+      return openMeteoWeatherProvider as ProviderMap[K];
     case "search":
       // Fase 7: PostgreSQL Full Text Search; Fase 16: busca vetorial.
       return null;

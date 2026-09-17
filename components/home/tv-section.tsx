@@ -33,7 +33,7 @@ export async function TvSection() {
         <EmptyState
           icon={MonitorPlay}
           title="Vídeos em preparação"
-          description="A Conexão TV trará ao vivo, reportagens, entrevistas, coberturas e programas (Fase 12)."
+          description="Ao vivo, reportagens, entrevistas, coberturas e programas da região — em breve por aqui."
         />
       )}
     </section>
