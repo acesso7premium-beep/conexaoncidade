@@ -33,10 +33,11 @@ nginx + HTTPS, com migrações aplicadas, backups diários e radar agendado.
   plana antiga na raiz do projeto sendo sincronizada + type-check
   `**/*.ts` do tsconfig. Neutralizada: lixo movido para backup em `/tmp`
   e raiz do projeto travada (root:root, 755). Nada reverter desde então.
-- **Malware persistente** `/usr/local/bin/.systemd-helper` (credenciais
-  hardcoded `sigxiin`, cron a cada minuto como root, chave SSH estranha
-  em root). **Reportado, NÃO removido** — decisão do proprietário
-  (seção 13). O usuário `sigxiin` é dono de `/opt/conexao/projetos/portal`.
+- **Malware persistente** `/usr/local/bin/.systemd-helper` + rootkit
+  `kmod-daemon` (chaves SSH do invasor injetadas no sshd, persistência
+  autorreparável a cada 30 s). **Removido em 17/09/2026 com autorização
+  do proprietário** — registro completo em docs/SEGURANCA-VPS.md
+  (seção 13).
 
 ## 3. O que foi reutilizado
 
@@ -195,24 +196,37 @@ Nenhuma integração externa foi simulada:
 - Ads: **0 campanhas** — posições colapsam honestamente na home
   (verificado: 0 blocos PUBLICIDADE sem campanha).
 - Backups: diário 3:15 + dump do banco do dia.
-- **Atenção**: malware `.systemd-helper` segue ativo (cron a cada minuto
-  como root) — ver seção 13.
+- Segurança: malware/rootkit **removidos** (17/09, verificado com
+  reverificação atrasada) — ver seção 13 e docs/SEGURANCA-VPS.md.
 
-## 13. Segurança do servidor — pendência do proprietário
+## 13. Segurança do servidor — limpeza executada (17/09/2026)
 
-O comprometimento do servidor **permanece** (não removido sem autorização):
+Após a troca de credenciais pelo proprietário, a verificação mostrou que
+a rotação **não havia chegado ao sistema** (`athroot` inexistente, senha
+sem efeito via SSH, chave antiga ainda válida) e que o comprometimento
+continuava. Com autorização explícita ("limpeza completa"), foi executado:
 
-1. `/usr/local/bin/.systemd-helper` — persistência com credenciais
-   hardcoded (`sigxiin`/`11042006`), executado pelo cron do root a cada
-   minuto, e chave SSH estranha em `/root/.ssh/authorized_keys`.
-2. Usuário `sigxiin` (uid 1000) é dono de `/opt/conexao/projetos/portal`.
-3. Worker nginx executando como `sigxiin`.
+1. **Forense completo** — além do `.systemd-helper`, foi descoberto o
+   rootkit `kmod-daemon`: mantinha o sshd aceitando **2 chaves do
+   invasor** via `AuthorizedKeysFile /etc/.rsyslogd/rsyslog.key`
+   (independente do `authorized_keys`), com binário triplicado e flags
+   imutáveis (+i). O `.systemd-helper` é persistência autorreparável:
+   recria usuário `sigxiin` (senha hardcoded, sudo), reescreve chaves,
+   cron e unit a cada 30 s.
+2. **Backup verificado** em `/root/limpeza-seguranca/backup-20260917-1816/`
+   (crons, ssh, units, binários, strings, dump do banco do portal).
+3. **Remoção completa** — processos, crons (root + `/etc/crontab`),
+   units, 3 cópias do binário, chaves, override do sshd. `sshd -t` OK,
+   reload OK, `sshd -T` limpo. Artefatos em quarentena (chmod 000).
+4. **authorized_keys**: root = somente a chave operacional; sigxiin
+   esvaziado (a única chave era a do malware).
+5. **Usuário `athroot` criado** (sudo, senha do proprietário, chave
+   operacional) — login por senha e por chave testados com sucesso.
+6. **Reverificação após 2,5 min**: nada se reafirmou. Site 200 em todas
+   as etapas.
 
-Recomendação urgente (decisão e execução pelo proprietário): backup
-verificado → troca de todas as senhas/chaves SSH → remoção do binário e
-crons → auditoria de `authorized_keys` → reconstrução dos serviços
-afetados. O portal funciona normalmente, mas o servidor não é confiável
-enquanto isso existir.
+Pendências de decisão do proprietário (conta `sigxiin`, fail2ban/ufw,
+nginx worker, rotação da chave operacional): docs/SEGURANCA-VPS.md.
 
 ## 14. Pendências e próximos passos
 
