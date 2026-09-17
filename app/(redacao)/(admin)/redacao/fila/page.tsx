@@ -3,7 +3,7 @@ import Link from "next/link";
 import { desc } from "drizzle-orm";
 import { Inbox } from "lucide-react";
 import { getDb } from "@/lib/db";
-import { editorialQueue, sources } from "@/lib/db/schema/editorial";
+import { editorialQueue } from "@/lib/db/schema/editorial";
 import { formatDateTimePtBR } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Fila Editorial — Redação Conexão" };

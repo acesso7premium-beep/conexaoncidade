@@ -23,7 +23,7 @@ export default async function NoticiasAiPage({
 }: {
   searchParams: Promise<{ erro?: string; ok?: string; entrada?: string; tipo?: string }>;
 }) {
-  const { erro, ok, entrada, tipo } = await searchParams;
+  const { erro, ok, entrada } = await searchParams;
   const session = await getSession();
   const db = getDb();
 

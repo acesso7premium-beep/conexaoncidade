@@ -103,7 +103,11 @@ export default async function CityPage({
           </div>
         </header>
 
-        <div className="mt-8 grid gap-10 lg:grid-cols-3">
+        <div className="mt-8">
+          <AdSlot code="AD-CITY-01" page="city" citySlug={city.slug} className="mb-8" />
+        </div>
+
+        <div className="mt-4 grid gap-10 lg:grid-cols-3">
           <div className="lg:col-span-2">
             <ArticleGrid
               eyebrow="Últimas"
@@ -210,7 +214,7 @@ export default async function CityPage({
               </ul>
             </section>
 
-            <AdSlot label="Publicidade" className="min-h-[250px]" />
+            <AdSlot code="AD-CITY-03" page="city" citySlug={city.slug} className="min-h-[250px]" />
           </aside>
         </div>
       </div>

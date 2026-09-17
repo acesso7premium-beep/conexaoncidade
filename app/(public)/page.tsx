@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HeroSection } from "@/components/home/hero-section";
 import { CidadesSection } from "@/components/home/cidades-section";
 import { MinhaCidadeSection } from "@/components/home/minha-cidade-section";
+import { AdSlot } from "@/components/ui/ad-slot";
 import { ServicosSection } from "@/components/home/servicos-section";
 import { UltimasSection } from "@/components/home/ultimas-section";
 import { TvSection } from "@/components/home/tv-section";
@@ -40,11 +41,13 @@ export default async function HomePage({
         </p>
       )}
       <HeroSection />
+      <AdSlot code="AD-HOME-02" page="home" className="mx-auto max-w-7xl" />
       <CidadesSection />
       <MinhaCidadeSection />
       <ServicosSection />
       <UltimasSection />
       <TvSection />
+      <AdSlot code="AD-HOME-05" page="home" className="mx-auto max-w-7xl" />
       <ExplicaSection />
       <UtilidadeSection />
       <NewsletterCta />

@@ -1,0 +1,5 @@
+# ads.txt — Conexão Ads
+# Mídia programática AINDA NÃO configurada (seção 71):
+# nenhum vendedor desconhecido é listado. Quando o Google Ad Manager
+# for integrado (BLOQUEADO POR CREDENCIAL — seções 65/66), os sellers
+# autorizados serão adicionados aqui com o network code real.

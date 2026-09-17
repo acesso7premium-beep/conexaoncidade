@@ -42,6 +42,7 @@ const MAIN_NAV = [
   { label: "Categorias", href: "/redacao/categorias", icon: FolderOpen },
   { label: "Cidades", href: "/redacao/cidades", icon: MapPin },
   { label: "Mídia", href: "/redacao/midia", icon: Image },
+  { label: "Conexão Ads", href: "/redacao/ads", icon: Megaphone },
 ];
 
 const UPCOMING_NAV = [
@@ -51,7 +52,6 @@ const UPCOMING_NAV = [
   { label: "Empregos", href: "/redacao/empregos", icon: Briefcase, fase: "11" },
   { label: "Vídeos", href: "/redacao/videos", icon: MonitorPlay, fase: "12" },
   { label: "Web Stories", href: "/redacao/webstories", icon: Smartphone, fase: "12" },
-  { label: "Publicidade", href: "/redacao/publicidade", icon: Megaphone, fase: "14" },
   { label: "Usuários", href: "/redacao/usuarios", icon: UserCog, fase: "10" },
   { label: "Analytics", href: "/redacao/analytics", icon: ChartColumn, fase: "15" },
   { label: "Configurações", href: "/redacao/configuracoes", icon: Settings, fase: "8+" },

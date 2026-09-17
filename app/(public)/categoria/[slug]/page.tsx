@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FolderOpen } from "lucide-react";
 import { ArticleGrid } from "@/components/pages/article-grid";
+import { AdSlot } from "@/components/ui/ad-slot";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { Tag } from "@/components/ui/tag";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -99,6 +100,7 @@ export default async function CategoryPage({
         </div>
 
         <div className="mt-6">
+          <AdSlot code="AD-CATEGORY-01" page="category" categorySlug={slug} className="mb-6" />
           <ArticleGrid
             eyebrow="Editoria"
             title={
