@@ -109,11 +109,13 @@ Todas as pendências resolvidas e verificadas no mesmo dia:
 - `sshpass` **não estava instalado** na VPS — o script vinha falhando
   no deploy (`[Errno 2] No such file or directory: 'sshpass'` no log de
   18:00). Instalado.
-- **Atenção**: a senha armazenada deixou de valer após a rotação do
-  painel (teste real → `Permission denied`). Atualizar
-  `.sync_secret` com a senha nova do root — ou, melhor, trocar o
-  deploy do script para autenticação por chave (o `scp` vai para a
-  própria VPS).
+- **Senha atualizada**: com as credenciais novas do proprietário
+  (arquivo VPS60-set26 na pasta TKS), `.sync_secret` foi regravado com
+  a senha atual do root e **testado de verdade** — login por senha e
+  `scp` reais com sucesso (o primeiro teste tinha usado `BatchMode`,
+  que desativa senha no SSH e invalidava a conclusão). O hash do
+  `/etc/shadow` confere com a senha do arquivo (root e athroot).
+  Próxima execução do cron (6 em 6 h) volta a publicar.
 
 ---
 

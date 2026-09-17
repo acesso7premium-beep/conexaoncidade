@@ -233,8 +233,9 @@ continuava. Com autorização explícita ("limpeza completa"), foi executado:
    **chave operacional rotacionada** (nova ed25519 instalada em
    root+athroot e testada; antiga removida e confirmada morta);
    senha hardcoded do `sync_loop.py` movida para arquivo 0600
-   (+ `sshpass` instalado — faltava na VPS; a senha antiga do script
-   não vale mais após a rotação do painel: atualizar `.sync_secret`).
+   (+ `sshpass` instalado — faltava na VPS; `.sync_secret` atualizado
+   com a credencial nova do proprietário e testado: login e scp reais
+   OK, script pronto para o próximo cron).
 
 Registro completo do incidente e do hardening: docs/SEGURANCA-VPS.md.
 
