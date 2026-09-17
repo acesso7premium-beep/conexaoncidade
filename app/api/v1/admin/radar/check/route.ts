@@ -25,5 +25,6 @@ export async function POST(request: Request) {
     ? `${result.checked} fontes verificadas · ${newItems} novas detecções · ${withError.length} com erro`
     : `${result.checked} fontes verificadas · ${newItems} novas detecções`;
 
-  return adminRedirect(request, `/redacao/radar?ok=${encodeURIComponent(message)}`);
+  return adminRedirect(
+`/redacao/radar?ok=${encodeURIComponent(message)}`);
 }

@@ -47,7 +47,9 @@ export async function POST(
   );
 
   if (result.error) {
-    return adminRedirect(request, `/redacao/noticias/${id}?erro=` + encodeURIComponent(result.error));
+    return adminRedirect(
+`/redacao/noticias/${id}?erro=` + encodeURIComponent(result.error));
   }
-  return adminRedirect(request, `/redacao/noticias/${id}?ok=` + encodeURIComponent("Ação executada com sucesso."));
+  return adminRedirect(
+`/redacao/noticias/${id}?ok=` + encodeURIComponent("Ação executada com sucesso."));
 }

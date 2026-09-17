@@ -22,6 +22,21 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) +
   Fases 11–16 (Serviços/TV/Alertas/Ads/Analytics/IA) + Fase 17 Migração +
   Fase 18 Testes E2E + Fase 19 Produção.
 
+## [0.6.0] — 2026-09-16
+
+### Adicionado — Fase 9 (Radar Conexão)
+- Monitoramento de fontes RSS/Atom (parser puro testado) com validação do
+  feed no cadastro, ativação/desativação/remoção e frequência por fonte.
+- Inbox editorial com detecções NOVAS (fonte, título, data, URL, imagem e
+  resumo técnico) e ações ANALISAR · IMPORTAR · IGNORAR — **nunca publica
+  automaticamente**.
+- Importação cria rascunho com fonte e URL original rastreados.
+- Detecção de duplicidade contra o acervo (URL, slug e similaridade de
+  título) com aviso de "possível duplicidade".
+- CLI `npm run radar:run` para agendamento no cron da VPS + botão
+  "Verificar fontes agora" no CMS.
+- Tabela `radar_items` (migração 0001) + 45 testes.
+
 ## [0.5.0] — 2026-09-16
 
 ### Adicionado — Fase 8 (Redação Conexão — CMS)

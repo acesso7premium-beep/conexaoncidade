@@ -35,11 +35,12 @@ export async function POST(
 
   if (action === "toggle") {
     await db.update(sources).set({ isActive: !source.isActive }).where(eq(sources.id, id));
-    return adminRedirect(request, `/redacao/radar?ok=${encodeURIComponent(source.isActive ? "Fonte desativada." : "Fonte ativada.")}`);
+    return adminRedirect(
+`/redacao/radar?ok=${encodeURIComponent(source.isActive ? "Fonte desativada." : "Fonte ativada.")}`);
   }
   if (action === "delete") {
     await db.delete(sources).where(eq(sources.id, id));
-    return adminRedirect(request, "/redacao/radar?ok=" + encodeURIComponent("Fonte removida."));
+    return adminRedirect("/redacao/radar?ok=" + encodeURIComponent("Fonte removida."));
   }
   return apiError("invalid_action", "Ação inválida.", 400);
 }

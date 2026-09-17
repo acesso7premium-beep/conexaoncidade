@@ -24,10 +24,8 @@ export async function POST(request: Request) {
   );
 
   if (result.errors) {
-    return adminRedirect(
-      request,
-      "/redacao/categorias?erro=" + encodeURIComponent(result.errors.map((e) => e.message).join(" "))
+    return adminRedirect("/redacao/categorias?erro=" + encodeURIComponent(result.errors.map((e) => e.message).join(" "))
     );
   }
-  return adminRedirect(request, "/redacao/categorias?criado=1");
+  return adminRedirect("/redacao/categorias?criado=1");
 }

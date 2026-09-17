@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     return apiError("invalid_csrf", "Token de segurança inválido.", 403);
   }
 
-  return adminRedirect(request, "/redacao/login", (response) => {
+  return adminRedirect("/redacao/login", (response) => {
     response.cookies.set(SESSION_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 });
   });
 }

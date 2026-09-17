@@ -10,7 +10,11 @@ import { getDb } from "@/lib/db";
 import { users } from "@/lib/db/schema/community";
 import { hashPassword } from "@/lib/auth/crypto";
 
+// Tenta .env.local; em produção (sem ele) usa .env.production
 loadEnv({ path: ".env.local" });
+if (!process.env.DATABASE_URL) {
+  loadEnv({ path: ".env.production" });
+}
 
 async function main() {
   const email = (process.env.ADMIN_EMAIL ?? "admin@conexaonacidade.com.br")

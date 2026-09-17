@@ -50,17 +50,15 @@ export async function POST(request: Request) {
   const url = String(form.get("url") ?? "").trim();
   const type = String(form.get("type") ?? "rss");
   if (!name || !url) {
-    return adminRedirect(request, "/redacao/radar?erro=" + encodeURIComponent("Informe nome e URL da fonte."));
+    return adminRedirect("/redacao/radar?erro=" + encodeURIComponent("Informe nome e URL da fonte."));
   }
   if (!["rss", "atom", "html", "api"].includes(type)) {
-    return adminRedirect(request, "/redacao/radar?erro=" + encodeURIComponent("Tipo de fonte inválido."));
+    return adminRedirect("/redacao/radar?erro=" + encodeURIComponent("Tipo de fonte inválido."));
   }
 
   // HTML/API: extratores chegam em evolução posterior — não aceitar ainda.
   if (type !== "rss" && type !== "atom") {
-    return adminRedirect(
-      request,
-      "/redacao/radar?erro=" + encodeURIComponent("Tipos HTML/API entram em evolução posterior — cadastre feeds RSS/Atom por enquanto.")
+    return adminRedirect("/redacao/radar?erro=" + encodeURIComponent("Tipos HTML/API entram em evolução posterior — cadastre feeds RSS/Atom por enquanto.")
     );
   }
 
@@ -75,9 +73,7 @@ export async function POST(request: Request) {
     if (feed.items.length === 0) throw new Error("Feed sem itens.");
   } catch (error) {
     const message = error instanceof Error ? error.message : "Falha ao validar o feed.";
-    return adminRedirect(
-      request,
-      "/redacao/radar?erro=" + encodeURIComponent(`Feed inválido: ${message}`)
+    return adminRedirect("/redacao/radar?erro=" + encodeURIComponent(`Feed inválido: ${message}`)
     );
   }
 
@@ -90,7 +86,7 @@ export async function POST(request: Request) {
     frequencyMinutes: Math.min(1440, Math.max(5, Number.parseInt(String(form.get("frequency") ?? "30"), 10) || 30)),
   });
 
-  return adminRedirect(request, "/redacao/radar?fonte=1");
+  return adminRedirect("/redacao/radar?fonte=1");
 }
 
 /** Verifica se uma fonte está ativa — helper exportado para as demais rotas. */

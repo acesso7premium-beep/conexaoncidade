@@ -138,5 +138,5 @@ Backup e restauração testável em docs/BACKUP.md.
 | 6 | Cidade/categoria/tema | ✅ Cobertura hiperlocal, editorias, linha do tempo, /ultimas |
 | 7 | Busca (Full Text Search) | ⬜ ILIKE atual funciona; FTS dedicada pendente |
 | 8 | Redação Conexão (CMS) | ✅ Login, RBAC, workflow, CRUD, versões, auditoria, mídia |
-| 9 | Radar | ⬜ Próxima |
+| 9 | Radar | ✅ Fontes, inbox, detecção de duplicidade e importação como rascunho |
 | 10–19 | Conexão ID, Serviços, TV, Alertas, Ads, Analytics, IA, Migração | ⬜ Planejadas |

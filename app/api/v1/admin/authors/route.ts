@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   );
 
   if (result.errors) {
-    return adminRedirect(request, "/redacao/authors?erro=" + encodeURIComponent(result.errors.map((e) => e.message).join(" ")));
+    return adminRedirect("/redacao/authors?erro=" + encodeURIComponent(result.errors.map((e) => e.message).join(" ")));
   }
-  return adminRedirect(request, "/redacao/authors?criado=1");
+  return adminRedirect("/redacao/authors?criado=1");
 }

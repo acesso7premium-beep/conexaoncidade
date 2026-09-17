@@ -26,13 +26,17 @@ export async function verifyCsrf(formValue: string | null): Promise<boolean> {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
-/** Verifica o cabeçalho Origin/Referer para mitigar CSRF no login. */
+/** Verifica o cabeçalho Origin/Referer para mitigar CSRF no login.
+ *  Compara contra a URL PÚBLICA configurada — atrás de proxy, request.url
+ *  enxerga o endereço interno e nunca deve ser usado para esta checagem. */
 export function isSameOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return request.headers.get("sec-fetch-site") !== "cross-site";
   try {
-    const host = new URL(request.url).host;
-    return new URL(origin).host === host;
+    const expected = new URL(
+      process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"
+    ).host;
+    return new URL(origin).host === expected;
   } catch {
     return false;
   }

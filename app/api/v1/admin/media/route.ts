@@ -55,7 +55,7 @@ export async function POST(request: Request) {
     where: (m, { eq }) => eq(m.hash, hash),
   });
   if (existing) {
-    return adminRedirect(request, "/redacao/midia?duplicada=1");
+    return adminRedirect("/redacao/midia?duplicada=1");
   }
 
   const stored = await storage.put(key, body, file.type);
@@ -70,7 +70,7 @@ export async function POST(request: Request) {
     uploadedBy: session.userId,
   });
 
-  return adminRedirect(request, "/redacao/midia?enviada=1&url=" + encodeURIComponent(stored.url));
+  return adminRedirect("/redacao/midia?enviada=1&url=" + encodeURIComponent(stored.url));
 }
 
 function extensionFor(mime: string, name: string): string {

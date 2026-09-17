@@ -70,9 +70,10 @@ export async function POST(
   if (action === "ignorar") {
     const result = await ignoreRadarItem({ actorId: session.userId }, id);
     if (!result.ok) {
-      return adminRedirect(request, `/redacao/radar/${id}?erro=` + encodeURIComponent(result.error ?? "Falha ao ignorar."));
+      return adminRedirect(
+`/redacao/radar/${id}?erro=` + encodeURIComponent(result.error ?? "Falha ao ignorar."));
     }
-    return adminRedirect(request, "/redacao/radar?ok=" + encodeURIComponent("Detecção ignorada."));
+    return adminRedirect("/redacao/radar?ok=" + encodeURIComponent("Detecção ignorada."));
   }
 
   if (action === "importar") {
@@ -81,11 +82,11 @@ export async function POST(
       id
     );
     if (result.error) {
-      return adminRedirect(request, `/redacao/radar/${id}?erro=` + encodeURIComponent(result.error));
+      return adminRedirect(
+`/redacao/radar/${id}?erro=` + encodeURIComponent(result.error));
     }
     return adminRedirect(
-      request,
-      `/redacao/noticias/${result.article?.id}?criado=1`
+`/redacao/noticias/${result.article?.id}?criado=1`
     );
   }
 

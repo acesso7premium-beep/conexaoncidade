@@ -87,9 +87,9 @@ export async function POST(
 
   if (result.errors) {
     return adminRedirect(
-      request,
-      `/redacao/noticias/${id}?erro=` + encodeURIComponent(result.errors.map((e) => e.message).join(" "))
+`/redacao/noticias/${id}?erro=` + encodeURIComponent(result.errors.map((e) => e.message).join(" "))
     );
   }
-  return adminRedirect(request, `/redacao/noticias/${id}?salvo=1`);
+  return adminRedirect(
+`/redacao/noticias/${id}?salvo=1`);
 }

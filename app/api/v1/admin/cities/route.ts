@@ -24,10 +24,8 @@ export async function POST(request: Request) {
   );
 
   if (result.errors) {
-    return adminRedirect(
-      request,
-      "/redacao/cidades?erro=" + encodeURIComponent(result.errors.map((e) => e.message).join(" "))
+    return adminRedirect("/redacao/cidades?erro=" + encodeURIComponent(result.errors.map((e) => e.message).join(" "))
     );
   }
-  return adminRedirect(request, "/redacao/cidades?criado=1");
+  return adminRedirect("/redacao/cidades?criado=1");
 }

@@ -7,7 +7,11 @@
 import { config as loadEnv } from "dotenv";
 import { checkAllSources } from "@/lib/radar/check";
 
+// Tenta .env.local; em produção (sem ele) usa .env.production
 loadEnv({ path: ".env.local" });
+if (!process.env.DATABASE_URL) {
+  loadEnv({ path: ".env.production" });
+}
 
 async function main() {
   const start = Date.now();
