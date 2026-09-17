@@ -33,6 +33,7 @@ const MAIN_NAV = [
   { label: "Dashboard", href: "/redacao", icon: LayoutDashboard },
   { label: "Notícias", href: "/redacao/noticias", icon: Newspaper },
   { label: "Nova notícia", href: "/redacao/noticias/nova", icon: PlusCircle },
+  { label: "Radar", href: "/redacao/radar", icon: Radar },
   { label: "Autores", href: "/redacao/autores", icon: Users },
   { label: "Categorias", href: "/redacao/categorias", icon: FolderOpen },
   { label: "Cidades", href: "/redacao/cidades", icon: MapPin },
@@ -41,7 +42,6 @@ const MAIN_NAV = [
 
 const UPCOMING_NAV = [
   { label: "Pautas", href: "/redacao/pautas", icon: ClipboardList, fase: "8+" },
-  { label: "Radar", href: "/redacao/radar", icon: Radar, fase: "9" },
   { label: "Agenda", href: "/redacao/agenda", icon: CalendarDays, fase: "11" },
   { label: "Serviços", href: "/redacao/servicos", icon: Shapes, fase: "11" },
   { label: "Empregos", href: "/redacao/empregos", icon: Briefcase, fase: "11" },

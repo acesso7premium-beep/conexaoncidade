@@ -179,6 +179,52 @@ export const sources = pgTable(
   (t) => [index("sources_active_idx").on(t.isActive)]
 );
 
+export const radarItemStatus = pgEnum("radar_item_status", [
+  "novo",
+  "analisando",
+  "importado",
+  "ignorado",
+]);
+
+/**
+ * INBOX DO RADAR (seções 38/39) — detecções de novas publicações.
+ * Nunca publica automaticamente: a redação decide
+ * ANALISAR · IMPORTAR · IGNORAR.
+ */
+export const radarItems = pgTable(
+  "radar_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sourceId: uuid("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    url: text("url").notNull(),
+    excerpt: text("excerpt"),
+    imageUrl: text("image_url"),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    /** Hash de título+url — evita duplicar a mesma detecção. */
+    contentHash: text("content_hash").notNull(),
+    status: radarItemStatus("status").notNull().default("novo"),
+    /** Matéria do portal já existente que corresponde (detecção de duplicidade). */
+    duplicateOfArticleId: uuid("duplicate_of_article_id").references(() => articles.id, {
+      onDelete: "set null",
+    }),
+    duplicateScore: integer("duplicate_score"),
+    importedArticleId: uuid("imported_article_id").references(() => articles.id, {
+      onDelete: "set null",
+    }),
+    payload: jsonb("payload"),
+    detectedAt: timestamp("detected_at", { withTimezone: true }).notNull().defaultNow(),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+  },
+  (t) => [
+    uniqueIndex("radar_items_source_hash_idx").on(t.sourceId, t.contentHash),
+    index("radar_items_status_idx").on(t.status, t.detectedAt),
+  ]
+);
+
 /** Entidades — organizações e pessoas mencionadas nas matérias. */
 export const organizations = pgTable("organizations", {
   id: uuid("id").primaryKey().defaultRandom(),
