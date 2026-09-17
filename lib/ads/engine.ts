@@ -104,8 +104,10 @@ export async function selectAdForSlot(context: AdContext): Promise<SelectedCreat
   if (!slot) return null;
 
   const now = new Date();
-  const startOk = sql`(${adCampaigns.startsAt} IS NULL OR ${adCampaigns.startsAt} <= ${now})`;
-  const endOk = sql`(${adCampaigns.endsAt} IS NULL OR ${adCampaigns.endsAt} >= ${now})`;
+  // postgres.js rejeita Date cru em fragmento sql — enviar ISO string
+  const nowIso = now.toISOString();
+  const startOk = sql`(${adCampaigns.startsAt} IS NULL OR ${adCampaigns.startsAt} <= ${nowIso})`;
+  const endOk = sql`(${adCampaigns.endsAt} IS NULL OR ${adCampaigns.endsAt} >= ${nowIso})`;
 
   const rows = await db
     .select({
