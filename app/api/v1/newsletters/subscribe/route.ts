@@ -1,6 +1,6 @@
 import { subscribeToNewsletter } from "@/lib/newsletter/newsletter";
 import { checkRateLimit } from "@/lib/api/rate-limit";
-import { apiError, ok } from "@/lib/api/response";
+import { apiError } from "@/lib/api/response";
 import { adminRedirect } from "@/lib/api/admin-redirect";
 
 /**

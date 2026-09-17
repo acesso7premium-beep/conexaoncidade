@@ -22,6 +22,13 @@
       "when": 1789617347910,
       "tag": "0002_cynical_clea",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1789618416892,
+      "tag": "0003_real_tattoo",
+      "breakpoints": true
     }
   ]
 }

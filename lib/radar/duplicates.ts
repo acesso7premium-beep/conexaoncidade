@@ -1,6 +1,6 @@
-import { and, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { eq, ilike, or, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { articles, sources } from "@/lib/db/schema/editorial";
+import { articles } from "@/lib/db/schema/editorial";
 import { normalizeTitle } from "@/lib/radar/parser";
 
 /**

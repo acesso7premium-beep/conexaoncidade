@@ -3,7 +3,6 @@ import { desc } from "drizzle-orm";
 import { Radio } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { liveUpdates } from "@/lib/db/schema/editorial";
-import { LiveCard } from "@/components/news/live-card";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { EmptyState } from "@/components/ui/empty-state";
 import { JsonLd } from "@/components/seo/json-ld";

@@ -48,7 +48,8 @@ export default async function RadarPage({
           </h1>
           <p className="mt-1 text-sm text-ink-soft">
             Monitoramento de fontes oficiais — novas publicações entram no inbox
-            para a redação decidir. <strong>Nunca publicamos automaticamente.</strong>
+            com auditoria. Fontes AUTOAPROVADAS só publicam sozinhas com
+            auditoria perfeita (nunca aprovação cega).
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -95,6 +96,7 @@ export default async function RadarPage({
                 <th scope="col" className="px-3 py-2 font-bold">Fonte</th>
                 <th scope="col" className="px-3 py-2 font-bold">URL</th>
                 <th scope="col" className="px-3 py-2 font-bold">Última verificação</th>
+                <th scope="col" className="px-3 py-2 font-bold">Política</th>
                 <th scope="col" className="px-3 py-2 font-bold">Status</th>
                 <th scope="col" className="px-3 py-2 font-bold">Ações</th>
               </tr>
@@ -111,6 +113,17 @@ export default async function RadarPage({
                         ⚠
                       </span>
                     )}
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase ${
+                      source.publicationMode === "autoaprovada"
+                        ? "bg-success/15 text-success"
+                        : source.publicationMode === "supervisionada"
+                          ? "bg-info/15 text-info"
+                          : "bg-surface-strong text-ink-soft"
+                    }`}>
+                      {source.publicationMode}
+                    </span>
                   </td>
                   <td className="px-3 py-2.5">
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${source.isActive ? "bg-success/15 text-success" : "bg-surface-strong text-ink-faint"}`}>
@@ -137,7 +150,7 @@ export default async function RadarPage({
               ))}
               {sourceRows.length === 0 && (
                 <tr>
-                  <td colSpan={5} className="px-3 py-8 text-center text-ink-faint">
+                  <td colSpan={6} className="px-3 py-8 text-center text-ink-faint">
                     Nenhuma fonte cadastrada ainda.
                   </td>
                 </tr>
@@ -149,7 +162,7 @@ export default async function RadarPage({
         <form
           method="post"
           action="/api/v1/admin/radar/sources"
-          className="mt-4 grid gap-3 rounded-lg border border-dashed border-line bg-surface/50 p-4 md:grid-cols-[1fr_2fr_8rem_auto]"
+          className="mt-4 grid gap-3 rounded-lg border border-dashed border-line bg-surface/50 p-4 md:grid-cols-[1fr_2fr_8rem_11rem_auto]"
         >
           <CsrfInput />
           <Field label="Nome" htmlFor="source-name">
@@ -160,6 +173,18 @@ export default async function RadarPage({
           </Field>
           <Field label="Frequência (min)" htmlFor="source-frequency">
             <TextInput id="source-frequency" name="frequency" type="number" min={5} max={1440} defaultValue={30} />
+          </Field>
+          <Field label="Política de publicação" htmlFor="source-mode" hint="AUTOAPROVADA publica sozinha apenas com auditoria perfeita (seções 43-48).">
+            <select
+              id="source-mode"
+              name="publication_mode"
+              defaultValue="manual"
+              className="mt-1 block h-10 w-full rounded-lg border border-line bg-background px-3 text-sm font-semibold text-ink focus:border-primary focus:outline-2 focus:outline-offset-1 focus:outline-primary"
+            >
+              <option value="manual">MANUAL — a redação publica</option>
+              <option value="supervisionada">SUPERVISIONADA — auditoria perfeita pode publicar</option>
+              <option value="autoaprovada">AUTOAPROVADA — fonte oficial com auditoria perfeita</option>
+            </select>
           </Field>
           <div className="flex items-end">
             <button

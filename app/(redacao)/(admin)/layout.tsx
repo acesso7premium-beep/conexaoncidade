@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
   Briefcase,
+  Inbox,
+  Sparkles,
   CalendarDays,
   ChartColumn,
   ClipboardList,
@@ -33,7 +35,9 @@ const MAIN_NAV = [
   { label: "Dashboard", href: "/redacao", icon: LayoutDashboard },
   { label: "Notícias", href: "/redacao/noticias", icon: Newspaper },
   { label: "Nova notícia", href: "/redacao/noticias/nova", icon: PlusCircle },
+  { label: "Notícias AI", href: "/redacao/noticias-ai", icon: Sparkles },
   { label: "Radar", href: "/redacao/radar", icon: Radar },
+  { label: "Fila Editorial", href: "/redacao/fila", icon: Inbox },
   { label: "Autores", href: "/redacao/autores", icon: Users },
   { label: "Categorias", href: "/redacao/categorias", icon: FolderOpen },
   { label: "Cidades", href: "/redacao/cidades", icon: MapPin },

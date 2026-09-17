@@ -79,11 +79,15 @@ export async function POST(request: Request) {
 
   const db = getDb();
   if (!db) return apiError("database_unavailable", "Banco de dados indisponível.", 503);
+  const mode = String(form.get("publication_mode") ?? "manual");
   await db.insert(sources).values({
     name,
     url,
     type: type as "rss" | "atom",
     frequencyMinutes: Math.min(1440, Math.max(5, Number.parseInt(String(form.get("frequency") ?? "30"), 10) || 30)),
+    publicationMode: ["manual", "supervisionada", "autoaprovada"].includes(mode)
+      ? (mode as "manual" | "supervisionada" | "autoaprovada")
+      : "manual",
   });
 
   return adminRedirect("/redacao/radar?fonte=1");

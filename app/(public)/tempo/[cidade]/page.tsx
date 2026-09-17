@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Cloud, CloudLightning, CloudRain, CloudSun, Sun } from "lucide-react";
+import { Cloud, CloudLightning, CloudRain, Sun } from "lucide-react";
 import { getCityBySlugData } from "@/lib/data/cities";
 import { getWeather } from "@/lib/data/home";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
@@ -27,28 +27,20 @@ export async function generateMetadata({
   });
 }
 
-const CONDITION_ICONS: Record<string, typeof Sun> = {
-  sol: Sun,
-  "céu limpo": Sun,
-  "predominantemente limpo": CloudSun,
-  "parcialmente nublado": CloudSun,
-  nublado: Cloud,
-  chuva: CloudRain,
-  garoa: CloudRain,
-  tempestade: CloudLightning,
-  trovoadas: CloudLightning,
-};
-
-function iconFor(condition: string) {
-  const lower = condition.toLowerCase();
-  const match = Object.entries(CONDITION_ICONS).find(([key]) => lower.includes(key));
-  return match ? match[1] : Cloud;
-}
-
-/** Ícone em nível de módulo — nunca criar componentes durante o render. */
+/** Ícone com JSX explícito — sem criar componentes dinamicamente. */
 function ConditionIcon({ condition }: { condition: string }) {
-  const Icon = iconFor(condition);
-  return <Icon className="size-12" aria-hidden />;
+  const lower = condition.toLowerCase();
+  if (lower.includes("chuva") || lower.includes("garoa")) {
+    return <CloudRain className="size-12" aria-hidden />;
+  }
+  if (lower.includes("tempestade") || lower.includes("trovoadas")) {
+    return <CloudLightning className="size-12" aria-hidden />;
+  }
+  if (lower.includes("nublado")) return <Cloud className="size-12" aria-hidden />;
+  if (lower.includes("limpo") || lower.includes("sol")) {
+    return <Sun className="size-12" aria-hidden />;
+  }
+  return <Cloud className="size-12" aria-hidden />;
 }
 
 /** TEMPO POR CIDADE (seções 23/26) — WeatherProvider real (Open-Meteo). */

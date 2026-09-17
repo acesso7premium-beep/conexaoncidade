@@ -9,7 +9,6 @@ import type {
   DataResult,
   HeroArticle,
   LiveUpdate,
-  RankingItem,
   TopicSummary,
   VideoItem,
   WeatherData,
@@ -121,19 +120,6 @@ export async function getLatestArticles(limit = 8): Promise<DataResult<ArticleLi
     };
   }
   return toResult(result.items, "Nenhuma notícia publicada ainda");
-}
-
-export async function getMostRead(
-  period: "agora" | "24h" | "7d" | "30d"
-): Promise<DataResult<RankingItem>> {
-  // Fase 15: agregação de analytics_events com filtro anti-fraude
-  // (visualização legítima ≠ refresh repetitivo — seção 11).
-  void period;
-  return {
-    items: [],
-    status: "unconfigured",
-    message: "Ranking será calculado pelo analytics interno (Fase 15)",
-  };
 }
 
 export async function getFeaturedVideos(): Promise<DataResult<VideoItem>> {

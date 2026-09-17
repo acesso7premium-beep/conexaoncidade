@@ -1,4 +1,4 @@
-import { getMostRead, recordArticleView } from "@/lib/analytics/analytics";
+import { recordArticleView } from "@/lib/analytics/analytics";
 import { checkRateLimit } from "@/lib/api/rate-limit";
 import { apiError, ok } from "@/lib/api/response";
 

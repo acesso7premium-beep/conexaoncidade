@@ -47,6 +47,48 @@ export const sourceType = pgEnum("source_type", ["rss", "atom", "html", "api"]);
 
 export const livePriority = pgEnum("live_priority", ["info", "aviso", "critico"]);
 
+/** Política de publicação por fonte (seções 43-48 do Notícias AI). */
+export const publicationMode = pgEnum("publication_mode", [
+  "manual",
+  "supervisionada",
+  "autoaprovada",
+]);
+
+export const queueEntryType = pgEnum("queue_entry_type", [
+  "manual",
+  "ai_texto",
+  "url",
+  "lote",
+  "json",
+  "radar",
+]);
+
+export const queueStatus = pgEnum("queue_status", [
+  "nova",
+  "capturando",
+  "processando",
+  "auditando",
+  "aguardando_revisao",
+  "bloqueada",
+  "aprovada",
+  "autoaprovada",
+  "agendada",
+  "publicada",
+  "erro",
+  "ignorada",
+]);
+
+export const importJobKind = pgEnum("import_job_kind", ["url", "lote", "json", "texto"]);
+
+export const importItemStatus = pgEnum("import_item_status", [
+  "aguardando",
+  "processando",
+  "extraida",
+  "auditada",
+  "aprovada",
+  "erro",
+]);
+
 export const articles = pgTable(
   "articles",
   {
@@ -176,12 +218,115 @@ export const sources = pgTable(
     type: sourceType("type").notNull().default("rss"),
     isActive: boolean("is_active").notNull().default(true),
     frequencyMinutes: integer("frequency_minutes").notNull().default(15),
+    /** Política de publicação: manual | supervisionada | autoaprovada (seções 43-48). */
+    publicationMode: publicationMode("publication_mode").notNull().default("manual"),
+    domain: text("domain"),
+    mainUrl: text("main_url"),
+    newsUrl: text("news_url"),
     lastCheckedAt: timestamp("last_checked_at", { withTimezone: true }),
+    lastSuccessAt: timestamp("last_success_at", { withTimezone: true }),
+    responseTimeMs: integer("response_time_ms"),
     lastError: text("last_error"),
     config: jsonb("config"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("sources_active_idx").on(t.isActive)]
+);
+
+/**
+ * SNAPSHOT DA FONTE (seção 19 do Notícias AI) — registro do conteúdo
+ * capturado no momento da importação, para auditoria, comparação,
+ * detecção de alterações e rastreabilidade. Nunca é publicado como
+ * notícia.
+ */
+export const articleSnapshots = pgTable(
+  "article_snapshots",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    sourceId: uuid("source_id").references(() => sources.id, { onDelete: "set null" }),
+    radarItemId: uuid("radar_item_id").references(() => radarItems.id, { onDelete: "set null" }),
+    url: text("url").notNull(),
+    capturedAt: timestamp("captured_at", { withTimezone: true }).notNull().defaultNow(),
+    title: text("title"),
+    originalPublishedAt: timestamp("original_published_at", { withTimezone: true }),
+    /** Representação textual do conteúdo capturado (para auditoria interna). */
+    htmlText: text("html_text"),
+    contentHash: text("content_hash"),
+    metadata: jsonb("metadata"),
+    images: jsonb("images").$type<{ url: string; alt?: string | null; credit?: string | null }[]>(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("snapshots_url_hash_idx").on(t.url, t.contentHash),
+    index("snapshots_source_idx").on(t.sourceId),
+  ]
+);
+
+/**
+ * FILA EDITORIAL (seções 33/34) — TUDO converge aqui: manual, texto IA,
+ * URL, lote, JSON e radar. Status claros + auditoria anexada.
+ */
+export const editorialQueue = pgTable(
+  "editorial_queue",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    entryType: queueEntryType("entry_type").notNull().default("manual"),
+    status: queueStatus("status").notNull().default("nova"),
+    sourceId: uuid("source_id").references(() => sources.id, { onDelete: "set null" }),
+    snapshotId: uuid("snapshot_id").references(() => articleSnapshots.id, { onDelete: "set null" }),
+    radarItemId: uuid("radar_item_id").references(() => radarItems.id, { onDelete: "set null" }),
+    articleId: uuid("article_id").references(() => articles.id, { onDelete: "set null" }),
+    title: text("title"),
+    url: text("url"),
+    /** Tipo detectado automaticamente (URL/LOTE/JSON/TEXTO — seção 17). */
+    detectedType: text("detected_type"),
+    /** Versão normalizada pronta para publicação (padrão Conexão). */
+    normalizedInput: jsonb("normalized_input"),
+    auditResult: jsonb("audit_result"),
+    errors: jsonb("errors").$type<{ field: string; message: string }[]>(),
+    inputHash: text("input_hash"),
+    reviewedBy: uuid("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("queue_status_idx").on(t.status, t.createdAt),
+    index("queue_source_idx").on(t.sourceId),
+  ]
+);
+
+/** JOBS de importação (seções 21/59) — processamento assíncrono por lote. */
+export const importJobs = pgTable("import_jobs", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  kind: importJobKind("kind").notNull().default("lote"),
+  status: text("status").notNull().default("processando"),
+  total: integer("total").notNull().default(0),
+  processed: integer("processed").notNull().default(0),
+  failed: integer("failed").notNull().default(0),
+  createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Itens de um job — falha isolada, retry individual (seções 22/60). */
+export const importItems = pgTable(
+  "import_items",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    jobId: uuid("job_id")
+      .notNull()
+      .references(() => importJobs.id, { onDelete: "cascade" }),
+    position: integer("position").notNull().default(0),
+    input: text("input").notNull(),
+    status: importItemStatus("status").notNull().default("aguardando"),
+    queueItemId: uuid("queue_item_id").references(() => editorialQueue.id, {
+      onDelete: "set null",
+    }),
+    error: text("error"),
+    retries: integer("retries").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("import_items_job_idx").on(t.jobId)]
 );
 
 export const radarItemStatus = pgEnum("radar_item_status", [

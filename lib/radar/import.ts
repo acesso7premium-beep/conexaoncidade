@@ -1,17 +1,23 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { articles, radarItems, sources } from "@/lib/db/schema/editorial";
-import { createArticle, slugify } from "@/lib/services/article-service";
+import { radarItems, sources } from "@/lib/db/schema/editorial";
+import { slugify } from "@/lib/services/article-service";
 import { can } from "@/lib/auth/permissions";
+import { auditEditorial } from "@/lib/editorial/audit";
+import { importAndAutoApprove } from "@/lib/editorial/autoapprove";
+import { findDuplicateArticle } from "@/lib/radar/duplicates";
+import type { ArticleInput } from "@/lib/services/article-service";
 
 /**
- * IMPORTAÇÃO DO RADAR (seção 38) — ação IMPORTA da redação.
- * Cria uma matéria como RASCUNHO (nunca publicada automaticamente),
- * registrando a fonte e a URL original para rastreabilidade.
+ * IMPORTAÇÃO DO RADAR (seções 30/38 do Notícias AI) — FLUXO ÚNICO:
+ * a detecção passa por AUDITORIA + DEDUPLICAÇÃO e converge para a
+ * FILA EDITORIAL; só publica sozinha quando a fonte é AUTOAPROVADA
+ * e a auditoria é perfeita (nunca aprovação cega — seção 47).
  */
 
 export interface ImportRadarResult {
   article?: { id: string; slug: string };
+  status?: string;
   error?: string;
 }
 
@@ -38,47 +44,69 @@ export async function importRadarItem(
 
   const source = await db.query.sources.findFirst({ where: eq(sources.id, item.sourceId) });
 
-  // Título truncado vira slug único; colisão gera sufixo numérico.
-  let slug = slugify(item.title).slice(0, 100) || `radar-${Date.now()}`;
-  let attempts = 0;
-  while ((await db.query.articles.findFirst({ where: eq(articles.slug, slug) })) && attempts < 20) {
-    attempts += 1;
-    slug = `${slug}-${attempts}`;
-  }
-
   const content = item.excerpt
     ? `<p>${item.excerpt.replace(/\n+/g, "</p><p>")}</p>`
     : "<p>Conteúdo a ser apurado pela redação.</p>";
 
-  const result = await createArticle(actor, {
+  const duplicate = await findDuplicateArticle({ url: item.url, title: item.title });
+
+  const normalizedInput: ArticleInput = {
     title: item.title,
-    slug,
+    slug: slugify(item.title).slice(0, 100) || `radar-${Date.now()}`,
     content,
     fonte: source?.name ?? null,
     originalUrl: item.url,
+    originalPublishedAt: item.publishedAt?.toISOString() ?? null,
     imageCard: item.imageUrl,
     imageHero: item.imageUrl,
     imageAlt: item.imageUrl ? `Imagem: ${item.title}` : null,
     summaryPoints: null,
-    // Data original da fonte — nunca substituída pela data técnica (seção 32).
+  };
+
+  const audit = auditEditorial({
+    hasSource: Boolean(source),
     originalPublishedAt: item.publishedAt?.toISOString() ?? null,
+    title: item.title,
+    content,
+    imageBelongsToArticle: Boolean(item.imageUrl),
+    hasImage: Boolean(item.imageUrl),
+    categoryValid: true,
+    tags: [],
+    seoMetaDescription: item.excerpt?.slice(0, 200) ?? null,
+    seoMetaTitle: null,
+    htmlHasScript: false,
+    duplicate: Boolean(duplicate),
+    excerpt: item.excerpt,
   });
 
-  if (result.errors) {
-    return { error: result.errors.map((e) => e.message).join(" ") };
+  // Fluxo único: importa e autoaprova somente conforme a política da fonte.
+  const result = await importAndAutoApprove({
+    sourceId: item.sourceId,
+    normalizedInput,
+    title: item.title,
+    url: item.url,
+    audit,
+    actor,
+  });
+
+  if (!result.ok || !result.articleId) {
+    return { error: result.reason ?? "Falha ao importar a detecção." };
   }
 
   await db
     .update(radarItems)
     .set({
       status: "importado",
-      importedArticleId: result.article!.id,
+      importedArticleId: result.articleId,
       reviewedAt: new Date(),
       reviewedBy: actor.actorId,
     })
     .where(eq(radarItems.id, item.id));
 
-  return { article: result.article };
+  return {
+    article: { id: result.articleId, slug: normalizedInput.slug },
+    status: result.status,
+  };
 }
 
 /** Ação IGNORAR — mantém a detecção para histórico. */
