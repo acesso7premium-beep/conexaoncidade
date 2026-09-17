@@ -73,25 +73,50 @@ dado do portal foi afetado.
 6. **Reverificação após 2,5 min**: nenhum processo/cron/unit voltou.
 7. Site verificado no ar (HTTP 200) após cada etapa.
 
-## 4. Pendências — decisão do proprietário
+## 4. Hardening executado em sequência (17/09/2026)
 
-1. **Conta `sigxiin`**: senha `11042006` e sudo estão hardcoded no
-   malware. Se for o desenvolvedor, recomendo trocar senha/chave mesmo
-   assim; se não for, remover do sudo e desativar.
-2. **Senha do root**: trocada pelo painel (cloud-init 17:46).
-   `PasswordAuthentication` efetivamente **habilitado** agora
-   (50-cloud-init.conf) — recomendo fail2ban + ufw.
-3. **nginx**: workers rodando como `sigxiin` apesar de
-   `nginx.conf: user www-data` — investigar.
-4. **Firewall**: ufw inativo e muitos serviços Docker expostos em
-   0.0.0.0 — mapear e restringir.
-5. **Rotação da chave operacional** SSH se houver suspeita sobre o
-   arquivo local.
-6. **Quarentena/backup**: manter em `/root/limpeza-seguranca/` para
-   eventual análise; pode ser removido quando o proprietário decidir.
+Todas as pendências resolvidas e verificadas no mesmo dia:
+
+1. **Conta `sigxiin`** — senha bloqueada (`passwd -l`, hash inicia com
+   `!`) e removida do grupo sudo (grupo agora: `sudo:x:27:athroot`).
+   Conta mantida para não quebrar serviços que rodem com ela. Se for o
+   desenvolvedor, reativar com senha nova.
+2. **Senha por SSH** — `PasswordAuthentication` habilitado (config
+   cloud-init); risco mitigado com **fail2ban** (jail sshd ativo,
+   11 IPs banidos só hoje) e **ufw** (default deny incoming).
+3. **nginx** — investigado: os workers "sigxiin" eram do nginx de um
+   **contêiner** (uid 1000 mapeado para o usuário do host). O nginx do
+   host foi reiniciado por completo: master root, workers **www-data**.
+   Sites verificados 200 após o restart.
+4. **Firewall** — **ufw ativado** com default deny incoming, forward
+   ACCEPT (necessário ao Docker) e regras espelhando exatamente as
+   portas em escuta no momento da ativação — nada que funcionava deixou
+   de funcionar (SSH e sites reverificados).
+5. **Rotação da chave operacional** — nova chave ed25519
+   `VPS60-Conexao-2026` instalada em root e athroot, login testado;
+   chave antiga removida de ambos e confirmada morta
+   (`Permission denied`). Arquivo local antigo mantido como fallback
+   até o proprietário confirmar.
+6. **Quarentena/backup** — mantidos em `/root/limpeza-seguranca/` para
+   eventual análise; podem ser removidos quando o proprietário decidir.
+
+## 5. sync_loop.py (script do proprietário — Athust)
+
+- Senha hardcoded `55FboGf8...` movida para
+  `/var/www/vip.athus.site/.sync_secret` (0600, root:root); script
+  validado (`py_compile` OK); original em backup
+  `/root/limpeza-seguranca/backup-20260917-1816/sync_loop.py.orig`.
+- `sshpass` **não estava instalado** na VPS — o script vinha falhando
+  no deploy (`[Errno 2] No such file or directory: 'sshpass'` no log de
+  18:00). Instalado.
+- **Atenção**: a senha armazenada deixou de valer após a rotação do
+  painel (teste real → `Permission denied`). Atualizar
+  `.sync_secret` com a senha nova do root — ou, melhor, trocar o
+  deploy do script para autenticação por chave (o `scp` vai para a
+  própria VPS).
 
 ---
 
-*Limpeza registrada em 17/09/2026. Nenhum dado, senha ou conteúdo
-jornalístico foi inventado; todas as ações destrutivas foram
+*Limpeza e hardening registrados em 17/09/2026. Nenhum dado, senha ou
+conteúdo jornalístico foi inventado; todas as ações destrutivas foram
 precedidas de backup verificado.*

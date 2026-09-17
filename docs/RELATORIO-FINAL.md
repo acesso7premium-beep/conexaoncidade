@@ -224,9 +224,19 @@ continuava. Com autorização explícita ("limpeza completa"), foi executado:
    operacional) — login por senha e por chave testados com sucesso.
 6. **Reverificação após 2,5 min**: nada se reafirmou. Site 200 em todas
    as etapas.
+7. **Hardening no mesmo dia** (também com autorização do proprietário):
+   conta `sigxiin` com senha bloqueada e removida do sudo;
+   **fail2ban** ativo (jail sshd — 11 IPs de brute-force banidos);
+   **ufw** ativo (default deny incoming, forward ACCEPT p/ Docker,
+   regras espelhando as portas em escuta); nginx do host reiniciado
+   com workers `www-data` (o "sigxiin" era um contêiner);
+   **chave operacional rotacionada** (nova ed25519 instalada em
+   root+athroot e testada; antiga removida e confirmada morta);
+   senha hardcoded do `sync_loop.py` movida para arquivo 0600
+   (+ `sshpass` instalado — faltava na VPS; a senha antiga do script
+   não vale mais após a rotação do painel: atualizar `.sync_secret`).
 
-Pendências de decisão do proprietário (conta `sigxiin`, fail2ban/ufw,
-nginx worker, rotação da chave operacional): docs/SEGURANCA-VPS.md.
+Registro completo do incidente e do hardening: docs/SEGURANCA-VPS.md.
 
 ## 14. Pendências e próximos passos
 
