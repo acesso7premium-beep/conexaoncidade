@@ -88,7 +88,13 @@ function notFoundResponse(): NextResponse {
 </html>`;
   return new NextResponse(html, {
     status: 404,
-    headers: { "content-type": "text/html; charset=utf-8" },
+    headers: {
+      "content-type": "text/html; charset=utf-8",
+      // 404 nunca pode ser cacheado: se a rota voltar a existir
+      // (ou for criada), o navegador precisa revalidar — sem isso,
+      // uma aba antiga segue mostrando "página não encontrada".
+      "cache-control": "no-store",
+    },
   });
 }
 

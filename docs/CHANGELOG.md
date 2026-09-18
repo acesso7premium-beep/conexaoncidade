@@ -11,6 +11,9 @@ Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) +
   e `/news-sitemap.xml` (sitemap do Google News). Ambos adicionados —
   verificado em produção: 200 nas duas rotas, 404 real preservado em
   rota inexistente, home/login 200.
+- Resposta 404 do proxy agora envia `Cache-Control: no-store` — sem
+  isso, navegadores podiam manter o 404 antigo em cache e continuar
+  mostrando "Página não encontrada" mesmo depois de a rota ser corrigida.
 
 ## [0.8.0] — 2026-09-17
 
