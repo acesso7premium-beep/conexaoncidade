@@ -39,6 +39,8 @@ const KNOWN_FIRST_SEGMENTS = new Set([
   "favicon.ico",
   "icon.svg",
   "login",
+  "minha-conexao",
+  "news-sitemap.xml",
   "newsletter",
   "noticia",
   "politica-de-privacidade",

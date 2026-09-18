@@ -3,6 +3,15 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) +
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.8.1] — 2026-09-18
+
+### Corrigido
+- `proxy.ts` devolvia 404 real para rotas existentes que faltavam na
+  lista `KNOWN_FIRST_SEGMENTS`: `/minha-conexao` (placeholder Conexão ID)
+  e `/news-sitemap.xml` (sitemap do Google News). Ambos adicionados —
+  verificado em produção: 200 nas duas rotas, 404 real preservado em
+  rota inexistente, home/login 200.
+
 ## [0.8.0] — 2026-09-17
 
 ### Adicionado — Conexão Ads (plataforma de publicidade)
