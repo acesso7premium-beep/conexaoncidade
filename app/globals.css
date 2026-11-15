@@ -402,3 +402,78 @@ body {
   font-weight: 600;
   text-decoration: underline;
 }
+
+/* ============================================================
+   FLOATING BAR — GLOBAL-101 FASE E (FRENTE 2)
+   CSS-first: o JS (top-bar.tsx) apenas alterna
+   [data-topbar-scrolled] no wrapper — nenhum estilo
+   inline, nenhuma duplicação de barra. No topo: barra em fluxo
+   (relative). Ao rolar: fixed (sticky não bastaria — o <header>
+   pai é baixo e limitaria o stick) + espaçador em fluxo.
+   No topo da página: faixa inteira, h-9 (36px), sem raio —
+   aparência EXATAMENTE preservada (recuperação PRT 015).
+   Ao rolar: permanece visível no topo (sticky), compacta 44px,
+   cantos arredondados 16px (faixa 14-20px), margens laterais
+   10px em mobile (faixa 8-12px; centraliza em telas maiores
+   até 80rem), sombra suave, alvos de toque 44x44.
+   Sem rolagem horizontal (largura = min(100% - 20px, 80rem)).
+   Transições já respeitam prefers-reduced-motion (bloco global).
+   ============================================================ */
+.topbar-sticky {
+  position: relative; /* em fluxo no topo; fixed somente quando flutuante */
+  /* SEM z-index aqui: stacking context no estado do topo alteraria a
+     renderização subpixel do texto (não-pixel-idêntico ao original).
+     z-index entra só no estado flutuante, onde a barra é fixed. */
+  transition:
+    top 0.2s ease,
+    max-width 0.2s ease,
+    margin 0.2s ease,
+    border-radius 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.topbar-sticky[data-topbar-scrolled="true"] {
+  position: fixed; /* sticky não bastaria: o <header> pai é baixo e limitaria o stick */
+  z-index: 40; /* abaixo da gaveta (z-50) e sem conflito com o menu inferior */
+  top: 8px;
+  left: 0;
+  right: 0;
+  max-width: min(calc(100% - 20px), 80rem);
+  margin-inline: auto;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
+}
+
+/* Espaçador em fluxo: quando a barra vira fixed, mantém a altura do
+   header (36px) — zero salto de layout, zero duplicação visível. */
+.topbar-spacer {
+  display: none;
+}
+.topbar-sticky[data-topbar-scrolled="true"] + .topbar-spacer {
+  display: block;
+  height: 2.25rem;
+}
+
+.topbar-sticky .topbar-inner {
+  height: 2.25rem; /* h-9 original — estado do topo */
+  transition: height 0.2s ease;
+}
+
+.topbar-sticky[data-topbar-scrolled="true"] .topbar-inner {
+  height: 2.75rem; /* 44px — faixa 44-52px do spec */
+}
+
+/* Alvos de toque 44x44 no estado flutuante (spec FASE E).
+   Escopo = SOMENTE o estado flutuante; o topo permanece idêntico.
+   Links: :not(.hidden) preserva o `hidden sm:inline` do link
+   Acessibilidade no mobile. Botões já têm caixa inline-block
+   (min-height/min-width bastam). */
+.topbar-sticky[data-topbar-scrolled="true"] .topbar-inner nav a:not(.hidden) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+.topbar-sticky[data-topbar-scrolled="true"] .topbar-inner nav button {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+}
