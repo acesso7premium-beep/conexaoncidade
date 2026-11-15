@@ -28,6 +28,13 @@ export interface ArticleQuery {
   destaque?: string;
   /** Ordenação — linha do tempo do tema usa ascendente. */
   order?: "published_desc" | "published_asc";
+  /**
+   * MÓDULO B: incluir publicações administrativas no resultado.
+   * Padrão false — publicacao_administrativa NUNCA aparece no feed
+   * público automaticamente. Painéis administrativos passam true para
+   * localizar e corrigir itens bloqueados (nada é apagado).
+   */
+  includeAdminPublications?: boolean;
 }
 
 export interface ArticleQueryResult {
@@ -49,6 +56,14 @@ export async function queryArticles(params: ArticleQuery): Promise<ArticleQueryR
   }
 
   const conditions: SQL[] = [inArray(articles.status, PUBLISHED_STATUSES)];
+
+  // MÓDULO B — publicações administrativas ficam fora do feed público por
+  // padrão. Artigos históricos (nature NULL) permanecem incluídos.
+  if (!params.includeAdminPublications) {
+    conditions.push(
+      sql`(${articles.nature} IS DISTINCT FROM 'publicacao_administrativa')`
+    );
+  }
 
   if (params.citySlug) {
     const city = await db.query.cities.findFirst({

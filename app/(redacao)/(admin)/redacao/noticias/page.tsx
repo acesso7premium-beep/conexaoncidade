@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { StatusBadge } from "@/components/admin/status-badge";
+import { NatureBadge } from "@/components/admin/nature-badge";
 import { Pagination } from "@/components/ui/pagination";
 import { listArticlesAdmin } from "@/lib/services/article-service";
 import { formatDatePtBR } from "@/lib/format";
@@ -78,6 +79,7 @@ export default async function NoticiasListPage({
             <tr className="border-b border-line text-[11px] uppercase tracking-wide text-ink-faint">
               <th scope="col" className="px-4 py-3 font-bold">Título</th>
               <th scope="col" className="px-4 py-3 font-bold">Status</th>
+              <th scope="col" className="px-4 py-3 font-bold">Natureza</th>
               <th scope="col" className="px-4 py-3 font-bold">Editoria</th>
               <th scope="col" className="px-4 py-3 font-bold">Cidade</th>
               <th scope="col" className="px-4 py-3 font-bold">Atualizada</th>
@@ -97,6 +99,9 @@ export default async function NoticiasListPage({
                 <td className="px-4 py-3">
                   <StatusBadge status={article.status as ArticleStatus} />
                 </td>
+                <td className="px-4 py-3">
+                  <NatureBadge nature={article.nature} />
+                </td>
                 <td className="px-4 py-3 text-ink-soft">{article.category?.name ?? "—"}</td>
                 <td className="px-4 py-3 text-ink-soft">{article.city?.name ?? "—"}</td>
                 <td className="px-4 py-3 text-xs tabular-nums text-ink-faint">
@@ -106,7 +111,7 @@ export default async function NoticiasListPage({
             ))}
             {result.items.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-10 text-center text-ink-faint">
+                <td colSpan={6} className="px-4 py-10 text-center text-ink-faint">
                   Nenhuma notícia encontrada com os filtros atuais.
                 </td>
               </tr>

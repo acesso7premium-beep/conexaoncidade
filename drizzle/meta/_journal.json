@@ -71,6 +71,13 @@
       "when": 1789000000000,
       "tag": "0008_category_city_translations",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1794755843844,
+      "tag": "0010_editorial_nature",
+      "breakpoints": true
     }
   ]
 }

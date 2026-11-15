@@ -9,6 +9,7 @@ import { findDuplicateArticle } from "@/lib/radar/duplicates";
 import { extractFromHtml } from "@/lib/noticias-ai/extract";
 import { fetchPageSafe } from "@/lib/noticias-ai/pipeline";
 import { classifyArticle } from "@/lib/editorial/classify";
+import { classifyNature } from "@/lib/editorial/classify-nature";
 import { categories, cities } from "@/lib/db/schema/taxonomy";
 import type { ArticleInput } from "@/lib/services/article-service";
 
@@ -145,6 +146,15 @@ export async function importRadarItem(
     excerpt: pageExcerpt ?? item.excerpt,
   });
 
+  // GATE MÓDULO B — natureza editorial decide ANTES de qualquer publicação.
+  const nature = classifyNature({
+    title: item.title,
+    content,
+    sourceName: source?.name ?? null,
+    sourceType: source?.type ?? null,
+    url: item.url,
+  });
+
   // Fluxo único: importa e autoaprova somente conforme a política da fonte.
   const result = await importAndAutoApprove({
     sourceId: item.sourceId,
@@ -153,6 +163,11 @@ export async function importRadarItem(
     url: item.url,
     audit,
     actor,
+    natureGate: {
+      nature: nature.nature,
+      reason: nature.reason,
+      confidence: nature.confidence,
+    },
   });
 
   if (!result.ok || !result.articleId) {

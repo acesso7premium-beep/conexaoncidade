@@ -36,6 +36,18 @@ export const articleStatus = pgEnum("article_status", [
   "arquivada",
 ]);
 
+/**
+ * NATUREZA EDITORIAL (PRT 015 · MÓDULO B) — decidida ANTES de qualquer
+ * publicação (classifier: lib/editorial/classify-nature.ts).
+ * publicacao_administrativa NUNCA entra no feed automaticamente.
+ */
+export const editorialNature = pgEnum("editorial_nature", [
+  "noticia_jornalistica",
+  "publicacao_administrativa",
+  "oportunidade",
+  "revisao_editorial",
+]);
+
 export const articleDestaque = pgEnum("article_destaque", [
   "none",
   "home",
@@ -138,6 +150,11 @@ export const articles = pgTable(
      *  fonte externa (ex.: "portalbsf") e id imutável do artigo de origem. */
     sourceSystem: text("source_system"),
     sourceArticleId: text("source_article_id"),
+    /** Natureza editorial (MÓDULO B) — decidida no gate de importação;
+     *  NULL = histórica/anterior à classificação (permanece no feed). */
+    nature: editorialNature("nature"),
+    /** Motivo da classificação (registro obrigatório para correção manual). */
+    natureReason: text("nature_reason"),
     /** SERVIÇO da notícia (seção 17): data, horário, local, endereço, preço, inscrição, prazo, telefone, WhatsApp, site. */
     serviceInfo: jsonb("service_info").$type<Record<string, string>>(),
     latitude: numeric("latitude"),
@@ -155,6 +172,7 @@ export const articles = pgTable(
   (t) => [
     uniqueIndex("articles_slug_idx").on(t.slug),
     index("articles_status_published_idx").on(t.status, t.publishedAt),
+    index("articles_nature_idx").on(t.nature),
     index("articles_city_idx").on(t.cityId),
     index("articles_category_idx").on(t.categoryId),
     index("articles_topic_idx").on(t.topicId),

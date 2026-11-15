@@ -22,6 +22,7 @@ import { getSystemActor } from "@/lib/editorial/autoapprove";
 import { importAndAutoApprove } from "@/lib/editorial/autoapprove";
 import { auditEditorial } from "@/lib/editorial/audit";
 import { classifyArticle } from "@/lib/editorial/classify";
+import { classifyNature } from "@/lib/editorial/classify-nature";
 import { findDuplicateArticle } from "@/lib/radar/duplicates";
 import { extractFromHtml } from "@/lib/noticias-ai/extract";
 import { fetchPageSafe } from "@/lib/noticias-ai/pipeline";
@@ -56,7 +57,7 @@ async function main() {
 
   console.log(`Importando ${lote.length} URL(s) de ${city.name} — modo: ${publicar ? "publicar" : "rascunho"}`);
 
-  let publicadas = 0, rascunhos = 0, duplicadas = 0, falhas = 0;
+  let publicadas = 0, rascunhos = 0, duplicadas = 0, falhas = 0, naturezaBloqueadas = 0;
 
   for (const item of lote) {
     try {
@@ -118,6 +119,15 @@ async function main() {
         excerpt: ex.excerpt,
       });
 
+      // GATE MÓDULO B — natureza editorial decide ANTES de qualquer publicação.
+      const natureGate = classifyNature({
+        title,
+        content,
+        sourceName: source?.name ?? null,
+        sourceType: source?.type ?? null,
+        url: item.url,
+      });
+
       const result = await importAndAutoApprove({
         sourceId: source?.id ?? null,
         normalizedInput,
@@ -125,6 +135,11 @@ async function main() {
         url: item.url,
         audit,
         actor,
+        natureGate: {
+          nature: natureGate.nature,
+          reason: natureGate.reason,
+          confidence: natureGate.confidence,
+        },
       });
 
       if (!result.ok || !result.articleId) {
@@ -139,8 +154,13 @@ async function main() {
         .where(eq(articles.id, result.articleId));
 
       if (!publicar || result.status !== "aguardando_revisao") {
-        console.log(`• RASCUNHO — ${title.slice(0, 60)}`);
-        rascunhos += 1;
+        if (result.status === "bloqueada" && result.reason?.includes("Natureza editorial")) {
+          console.log(`⛔ ${natureGate.nature.toUpperCase()} — ${title.slice(0, 60)}`);
+          naturezaBloqueadas += 1;
+        } else {
+          console.log(`• RASCUNHO — ${title.slice(0, 60)}`);
+          rascunhos += 1;
+        }
         continue;
       }
 
@@ -188,7 +208,7 @@ async function main() {
     }
   }
 
-  console.log(`RESUMO: ${publicadas} publicadas · ${rascunhos} rascunhos · ${duplicadas} duplicadas · ${falhas} falhas`);
+  console.log(`RESUMO: ${publicadas} publicadas · ${rascunhos} rascunhos · ${naturezaBloqueadas} bloqueadas pela natureza editorial · ${duplicadas} duplicadas · ${falhas} falhas`);
   process.exit(0);
 }
 

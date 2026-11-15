@@ -6,12 +6,14 @@ import { shouldAutoApprove, type AuditResult } from "@/lib/editorial/audit";
 import { findDuplicateArticle } from "@/lib/radar/duplicates";
 import { slugify } from "@/lib/services/article-service";
 import { users as communityUsers } from "@/lib/db/schema/community";
+import type { EditorialNature } from "@/lib/editorial/classify-nature";
 
 /**
  * AUTOAPROVAÇÃO (seções 43-48 do Notícias AI) — NUNCA aprovação cega.
  * Publica automaticamente apenas quando: fonte configurada como
  * autoaprovada (ou supervisionada com auditoria perfeita), auditoria sem
- * erro crítico e sem duplicidade. Qualquer falha → fila editorial.
+ * erro crítico, sem duplicidade e com NATUREZA EDITORIAL jornalística
+ * (MÓDULO B). Qualquer falha → fila editorial.
  */
 
 export interface AutoApproveResult {
@@ -46,9 +48,22 @@ export async function getSystemActor(): Promise<{ actorId: string; actorRole: st
 }
 
 /**
+ * Resultado do classificador de natureza editorial (MÓDULO B).
+ * O item só pode ser autopublicado quando nature === "noticia_jornalistica".
+ */
+export interface NatureGate {
+  nature: EditorialNature;
+  reason: string;
+  confidence?: number;
+}
+
+/**
  * Importa o item normalizado da fila como rascunho e — quando a política
- * da fonte permitir e a auditoria for perfeita — publica imediatamente
- * (AUTOAPROVADA). Caso contrário fica aguardando_revisão/bloqueada.
+ * da fonte permitir, a auditoria for perfeita e a natureza editorial for
+ * jornalística — publica imediatamente (AUTOAPROVADA). Caso contrário fica
+ * aguardando_revisão/bloqueada. Publicações administrativas, oportunidades
+ * e itens em revisão NUNCA são autopublicados: viram rascunho com o motivo
+ * registrado (nada é apagado — a redação corrige manualmente se preciso).
  */
 export async function importAndAutoApprove(params: {
   sourceId: string | null;
@@ -58,6 +73,7 @@ export async function importAndAutoApprove(params: {
   url: string | null;
   audit?: AuditResult;
   actor?: { actorId: string; actorRole: string };
+  natureGate?: NatureGate | null;
 }): Promise<AutoApproveResult> {
   const db = getDb();
   if (!db) return { ok: false, status: "erro", reason: "Banco indisponível." };
@@ -76,7 +92,14 @@ export async function importAndAutoApprove(params: {
   }
 
   const audit = params.audit;
-  const canAuto = audit && shouldAutoApprove(mode, audit);
+  // GATE MÓDULO B: natureza não jornalística bloqueia a autopublicação,
+  // mesmo para fontes autoaprovadas. O item é criado como rascunho com o
+  // motivo — preservado para correção manual, nunca publicado em lote.
+  const natureBlocks =
+    params.natureGate !== null &&
+    params.natureGate !== undefined &&
+    params.natureGate.nature !== "noticia_jornalistica";
+  const canAuto = !natureBlocks && Boolean(audit && shouldAutoApprove(mode, audit));
 
   const actor = params.actor ?? (await getSystemActor());
 
@@ -91,6 +114,8 @@ export async function importAndAutoApprove(params: {
   const created = await createArticle(actor, {
     ...params.normalizedInput,
     slug,
+    nature: params.natureGate?.nature ?? params.normalizedInput.nature ?? null,
+    natureReason: params.natureGate?.reason ?? params.normalizedInput.natureReason ?? null,
   });
   if (created.errors) {
     return {
@@ -107,6 +132,15 @@ export async function importAndAutoApprove(params: {
       return { ok: false, status: "bloqueada", articleId, reason: published.error };
     }
     return { ok: true, status: "publicada", articleId };
+  }
+
+  if (natureBlocks) {
+    return {
+      ok: true,
+      status: "bloqueada",
+      articleId,
+      reason: `Natureza editorial "${params.natureGate!.nature}" — ${params.natureGate!.reason} Criada como rascunho para decisão humana.`,
+    };
   }
 
   return {

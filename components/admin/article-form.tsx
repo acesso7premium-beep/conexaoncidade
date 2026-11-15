@@ -2,6 +2,7 @@ import { CsrfInput } from "@/components/admin/csrf-input";
 import { Field, SelectInput, TextArea, TextInput } from "@/components/admin/field";
 import { SlugField } from "@/components/admin/slug-field";
 import { SERVICE_FIELD_LIST } from "@/lib/services/article-form";
+import { EDITORIAL_NATURES, NATURE_LABELS } from "@/lib/editorial/classify-nature";
 
 export interface ArticleFormOption {
   id: string;
@@ -33,6 +34,9 @@ export interface ArticleFormData {
   topicId?: string | null;
   latitude?: string | null;
   longitude?: string | null;
+  /** MÓDULO B — natureza editorial (correção manual da classificação). */
+  nature?: string | null;
+  natureReason?: string | null;
   tagNames?: string[];
   galleryImages?: { url: string; alt?: string | null; credit?: string | null }[] | null;
 }
@@ -124,6 +128,29 @@ export function ArticleForm({
           </Field>
           <Field label="Tags" htmlFor="tags" hint="Separadas por vírgula (ex.: chuva, raposo-tavares)." className="md:col-span-2">
             <TextInput id="tags" name="tags" defaultValue={d.tagNames?.join(", ") ?? ""} />
+          </Field>
+          <Field
+            label="Natureza editorial"
+            htmlFor="nature"
+            hint="Definida automaticamente no gate de importação (Módulo B). Corrija aqui quando a classificação estiver errada — publicações administrativas ficam fora do feed público."
+            className="md:col-span-2"
+          >
+            <SelectInput id="nature" name="nature" defaultValue={d.nature ?? ""}>
+              <option value="">— Não classificada (histórica) —</option>
+              {EDITORIAL_NATURES.map((n) => (
+                <option key={n} value={n}>
+                  {NATURE_LABELS[n]}
+                </option>
+              ))}
+            </SelectInput>
+          </Field>
+          <Field
+            label="Motivo da classificação"
+            htmlFor="nature_reason"
+            hint="Registro do porquê (gerado pelo classificador; mantenha ao corrigir)."
+            className="md:col-span-2"
+          >
+            <TextInput id="nature_reason" name="nature_reason" defaultValue={d.natureReason ?? ""} maxLength={500} />
           </Field>
         </div>
       </section>

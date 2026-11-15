@@ -82,6 +82,9 @@ export function articleInputFromForm(form: FormData): ArticleInput {
     latitude: nullable(form.get("latitude")),
     longitude: nullable(form.get("longitude")),
     galleryImages: galleryFromForm(form.get("gallery_images")),
+    // MÓDULO B — correção manual da natureza editorial.
+    nature: (form.get("nature") as ArticleInput["nature"]) ?? null,
+    natureReason: nullable(form.get("nature_reason")),
     tagNames: String(form.get("tags") ?? "")
       .split(",")
       .map((t) => t.trim())

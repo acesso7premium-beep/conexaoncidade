@@ -41,6 +41,10 @@ export interface ArticleInput {
   /** Data editorial original da fonte (seção 32) — nunca a data técnica. */
   originalPublishedAt?: string | null;
   galleryImages?: { url: string; alt?: string | null; credit?: string | null }[] | null;
+  /** Natureza editorial (MÓDULO B) — definida no gate de importação. */
+  nature?: "noticia_jornalistica" | "publicacao_administrativa" | "oportunidade" | "revisao_editorial" | null;
+  /** Motivo da classificação (registro para correção manual). */
+  natureReason?: string | null;
 }
 
 export type ServiceError = { field: string; message: string };
@@ -182,6 +186,8 @@ function toInsert(input: ArticleInput) {
       ? new Date(input.originalPublishedAt)
       : null,
     galleryImages: input.galleryImages?.filter((g) => g.url.trim()) ?? null,
+    nature: input.nature ?? null,
+    natureReason: input.natureReason?.trim() || null,
   };
 }
 
@@ -358,7 +364,16 @@ export async function listArticlesAdmin(params: {
   limit?: number;
   status?: string;
   q?: string;
-}): Promise<{ items: (ReturnType<typeof toArticleLite> & { status: ArticleStatus })[]; total: number; page: number; pages: number }> {
+}): Promise<{
+  items: (ReturnType<typeof toArticleLite> & {
+    status: ArticleStatus;
+    nature: "noticia_jornalistica" | "publicacao_administrativa" | "oportunidade" | "revisao_editorial" | null;
+    natureReason: string | null;
+  })[];
+  total: number;
+  page: number;
+  pages: number;
+}> {
   const page = Math.max(1, params.page ?? 1);
   const limit = Math.min(50, Math.max(1, params.limit ?? 20));
   const db = getDb();
@@ -386,7 +401,12 @@ export async function listArticlesAdmin(params: {
   ]);
 
   return {
-    items: rows.map((row) => ({ ...toArticleLite(row), status: row.status })),
+    items: rows.map((row) => ({
+      ...toArticleLite(row),
+      status: row.status,
+      nature: row.nature,
+      natureReason: row.natureReason,
+    })),
     total,
     page,
     pages: Math.max(1, Math.ceil(total / limit)),
