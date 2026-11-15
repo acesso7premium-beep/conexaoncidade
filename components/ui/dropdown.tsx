@@ -57,7 +57,7 @@ export function Dropdown({
         className={cn(
           "flex items-center gap-1 font-semibold transition-colors",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-          open ? "text-primary" : "hover:text-primary"
+          open ? "text-ink" : "hover:text-primary"
         )}
       >
         {triggerLabel}

@@ -6,6 +6,10 @@ import { can } from "@/lib/auth/permissions";
 import { auditEditorial } from "@/lib/editorial/audit";
 import { importAndAutoApprove } from "@/lib/editorial/autoapprove";
 import { findDuplicateArticle } from "@/lib/radar/duplicates";
+import { extractFromHtml } from "@/lib/noticias-ai/extract";
+import { fetchPageSafe } from "@/lib/noticias-ai/pipeline";
+import { classifyArticle } from "@/lib/editorial/classify";
+import { categories, cities } from "@/lib/db/schema/taxonomy";
 import type { ArticleInput } from "@/lib/services/article-service";
 
 /**
@@ -13,12 +17,23 @@ import type { ArticleInput } from "@/lib/services/article-service";
  * a detecção passa por AUDITORIA + DEDUPLICAÇÃO e converge para a
  * FILA EDITORIAL; só publica sozinha quando a fonte é AUTOAPROVADA
  * e a auditoria é perfeita (nunca aprovação cega — seção 47).
+ *
+ * PADRÃO CONEXÃO DE NOTÍCIAS (21/09/2026):
+ *  - Conteúdo INTEGRAL da matéria (95–105% do volume original) — extraído
+ *    da página oficial; o excerpt do feed é usado somente como fallback.
+ *  - Imagens exclusivamente da própria matéria (hero/og/card + galeria),
+ *    com alt acessível e crédito (explícito ou identificação institucional).
  */
 
 export interface ImportRadarResult {
   article?: { id: string; slug: string };
   status?: string;
   error?: string;
+}
+
+/** Lide em negrito: primeiro parágrafo do conteúdo (PADRÃO §9.1). */
+function boldFirstParagraph(content: string): string {
+  return content.replace(/^<p>/, "<p><strong>").replace(/<\/p>/, "</strong></p>");
 }
 
 export async function importRadarItem(
@@ -43,23 +58,74 @@ export async function importRadarItem(
   }
 
   const source = await db.query.sources.findFirst({ where: eq(sources.id, item.sourceId) });
+  const city = source?.cityId
+    ? await db.query.cities.findFirst({ where: eq(cities.id, source.cityId) })
+    : null;
 
-  const content = item.excerpt
-    ? `<p>${item.excerpt.replace(/\n+/g, "</p><p>")}</p>`
-    : "<p>Conteúdo a ser apurado pela redação.</p>";
+  // ── Extração integral da página oficial (PADRÃO §30/§7) ──
+  let fullContent: string | null = null;
+  let extractedImages: { url: string; alt?: string | null; credit?: string | null }[] = [];
+  let heroCredit: string | null = null;
+  let pageExcerpt: string | null = null;
+  let fetchError: string | null = null;
+  try {
+    const html = await fetchPageSafe(item.url);
+    const ex = extractFromHtml(html, item.url);
+    fullContent = ex.contentHtml;
+    extractedImages = ex.images ?? [];
+    heroCredit = ex.heroCredit;
+    pageExcerpt = ex.excerpt;
+  } catch (error) {
+    fetchError = error instanceof Error ? error.message : String(error);
+  }
+
+  // Fallback honesto quando a página não pôde ser extraída
+  const content = fullContent
+    ? boldFirstParagraph(fullContent)
+    : item.excerpt
+      ? `<p>${item.excerpt.replace(/\n+/g, "</p><p>")}</p>`
+      : "<p>Conteúdo a ser apurado pela redação.</p>";
+
+  const heroUrl = extractedImages[0]?.url ?? item.imageUrl ?? null;
+  const heroAlt =
+    extractedImages[0]?.alt ??
+    (heroUrl ? `Imagem: ${item.title}` : null);
+  // PADRÃO §19: crédito explícito quando disponível; senão identificação institucional
+  const imageCredit =
+    heroCredit ?? (heroUrl ? (source?.name ?? null) : null);
 
   const duplicate = await findDuplicateArticle({ url: item.url, title: item.title });
 
+  // ── Classificação editorial (PADRÃO §15/§16: categoria + tags) ──
+  const classification = classifyArticle({
+    title: item.title,
+    content,
+    cityName: city?.name ?? null,
+  });
+  const category = await db.query.categories.findFirst({
+    where: eq(categories.slug, classification.categorySlug),
+  });
+
   const normalizedInput: ArticleInput = {
     title: item.title,
-    slug: slugify(item.title).slice(0, 100) || `radar-${Date.now()}`,
+    slug: slugify(item.title).slice(0, 100).replace(/-+$/, "") || `radar-${Date.now()}`,
     content,
+    subtitle: pageExcerpt?.slice(0, 160) ?? null,
     fonte: source?.name ?? null,
     originalUrl: item.url,
     originalPublishedAt: item.publishedAt?.toISOString() ?? null,
-    imageCard: item.imageUrl,
-    imageHero: item.imageUrl,
-    imageAlt: item.imageUrl ? `Imagem: ${item.title}` : null,
+    imageCard: heroUrl,
+    imageHero: heroUrl,
+    imageOg: heroUrl,
+    imageAlt: heroAlt,
+    imageCredit,
+    galleryImages: extractedImages.slice(1, 12).map((img) => ({
+      url: img.url,
+      alt: img.alt ?? null,
+      credit: img.credit ?? null,
+    })),
+    categoryId: category?.id ?? null,
+    tagNames: classification.tagNames,
     summaryPoints: null,
   };
 
@@ -68,15 +134,15 @@ export async function importRadarItem(
     originalPublishedAt: item.publishedAt?.toISOString() ?? null,
     title: item.title,
     content,
-    imageBelongsToArticle: Boolean(item.imageUrl),
-    hasImage: Boolean(item.imageUrl),
+    imageBelongsToArticle: Boolean(heroUrl),
+    hasImage: Boolean(heroUrl),
     categoryValid: true,
     tags: [],
-    seoMetaDescription: item.excerpt?.slice(0, 200) ?? null,
+    seoMetaDescription: (pageExcerpt ?? item.excerpt)?.slice(0, 200) ?? null,
     seoMetaTitle: null,
     htmlHasScript: false,
     duplicate: Boolean(duplicate),
-    excerpt: item.excerpt,
+    excerpt: pageExcerpt ?? item.excerpt,
   });
 
   // Fluxo único: importa e autoaprova somente conforme a política da fonte.
@@ -91,6 +157,10 @@ export async function importRadarItem(
 
   if (!result.ok || !result.articleId) {
     return { error: result.reason ?? "Falha ao importar a detecção." };
+  }
+
+  if (fetchError && !fullContent) {
+    console.warn(`[radar] extração integral falhou para ${item.url} — usou excerpt (${fetchError})`);
   }
 
   await db

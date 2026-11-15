@@ -13,6 +13,7 @@ module.exports = {
       max_memory_restart: "1G",
       env: {
         NODE_ENV: "production",
+        TZ: "America/Sao_Paulo",
       },
       out_file: "/opt/conexao/logs/portal-conexao-out.log",
       error_file: "/opt/conexao/logs/portal-conexao-err.log",

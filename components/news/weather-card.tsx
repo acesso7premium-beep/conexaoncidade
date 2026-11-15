@@ -69,7 +69,7 @@ export function WeatherCard({ data }: WeatherCardProps) {
         </div>
         <span
           aria-hidden
-          className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-dark transition-transform group-hover:scale-105"
+          className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-ink transition-transform group-hover:scale-105"
         >
           <ConditionIcon condition={data.condition} />
         </span>

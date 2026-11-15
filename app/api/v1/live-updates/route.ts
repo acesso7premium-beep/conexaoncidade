@@ -38,6 +38,7 @@ export async function GET(request: Request) {
       local: row.local,
       category: row.category ? { slug: row.category.slug, name: row.category.name } : null,
       url: row.url,
+      imageUrl: row.imageUrl,
       priority: row.priority,
     })),
   });

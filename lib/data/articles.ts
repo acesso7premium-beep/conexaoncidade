@@ -14,6 +14,8 @@ import type { ArticleLite } from "@/lib/types/content";
 export const PUBLISHED_STATUSES = ["publicada", "atualizada"] as const;
 
 export interface ArticleQuery {
+  /** GLOBAL-101: localiza títulos/excerpts/categorias/cidades (fallback PT). */
+  lang?: import("@/lib/i18n/dictionaries").Lang;
   page?: number;
   limit?: number;
   citySlug?: string;
@@ -22,7 +24,7 @@ export interface ArticleQuery {
   authorSlug?: string;
   /** Busca textual simples (ILIKE) — FTS completa na Fase 7. */
   q?: string;
-  /** Filtrar por destaque editorial ("manchete", "secundaria"...). */
+  /** Filtrar por destaque editorial ("featured", "home", "urgent"...). */
   destaque?: string;
   /** Ordenação — linha do tempo do tema usa ascendente. */
   order?: "published_desc" | "published_asc";
@@ -81,7 +83,7 @@ export async function queryArticles(params: ArticleQuery): Promise<ArticleQueryR
   }
 
   if (params.destaque) {
-    conditions.push(eq(articles.destaque, params.destaque as "manchete" | "secundaria" | "destaque" | "none"));
+    conditions.push(eq(articles.destaque, params.destaque as "featured" | "home" | "urgent" | "none"));
   }
 
   if (params.q?.trim()) {
@@ -99,18 +101,27 @@ export async function queryArticles(params: ArticleQuery): Promise<ArticleQueryR
     db.query.articles.findMany({
       where,
       with: { category: true, city: true, author: true },
+      // PADRÃO §6: a cronologia segue a data ORIGINAL da fonte, nunca a
+      // data de entrada no portal (cadastro posterior não altera a notícia).
       orderBy:
         params.order === "published_asc"
-          ? [asc(articles.publishedAt), asc(articles.createdAt)]
-          : [desc(articles.publishedAt), desc(articles.createdAt)],
+          ? [asc(sql`COALESCE(${articles.originalPublishedAt}, ${articles.publishedAt})`), asc(articles.createdAt)]
+          : [desc(sql`COALESCE(${articles.originalPublishedAt}, ${articles.publishedAt})`), desc(articles.createdAt)],
       limit,
       offset: (page - 1) * limit,
     }),
     db.$count(articles, where),
   ]);
 
+  // GLOBAL-101: tradução PERSISTIDA (nunca IA em runtime) com fallback PT
+  let localized = rows;
+  if (params.lang && params.lang !== "pt-BR") {
+    const { localizeArticles } = await import("@/lib/data/translations");
+    localized = await localizeArticles(rows, params.lang);
+  }
+
   return {
-    items: rows.map(toArticleLite),
+    items: localized.map(toArticleLite),
     total,
     page,
     limit,

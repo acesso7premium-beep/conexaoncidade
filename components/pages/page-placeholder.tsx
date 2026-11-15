@@ -22,7 +22,7 @@ export function PagePlaceholder({
       <nav aria-label="Breadcrumb" className="mb-4 text-xs text-ink-soft">
         <ol className="flex items-center gap-1">
           <li>
-            <Link href="/" className="hover:text-primary-dark hover:underline">
+            <Link href="/" className="hover:text-cnc-red hover:underline">
               Início
             </Link>
           </li>
@@ -33,7 +33,7 @@ export function PagePlaceholder({
         </ol>
       </nav>
       <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-line bg-surface/60 px-6 py-14 text-center">
-        <span className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-dark">
+        <span className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-ink">
           <Icon className="size-7" aria-hidden />
         </span>
         <h1 className="font-editorial text-2xl font-bold text-ink md:text-3xl">
@@ -44,7 +44,7 @@ export function PagePlaceholder({
         </p>
         <Link
           href="/"
-          className="mt-3 text-sm font-semibold text-primary-dark hover:underline"
+          className="mt-3 text-sm font-semibold text-ink hover:underline"
         >
           ← Voltar para a página inicial
         </Link>

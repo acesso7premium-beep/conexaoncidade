@@ -1,17 +1,28 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink, Newspaper } from "lucide-react";
 import { ArticleHeader } from "@/components/article/article-header";
 import { ArticleShare } from "@/components/article/article-share";
+import { ArticleAccessibility } from "@/components/article/article-accessibility";
+import { ArticleAudioPlayer } from "@/components/article/article-audio-player";
+import { ArticleHero } from "@/components/article/article-hero";
+import { ArticleGallery } from "@/components/article/article-gallery";
+import { ArticleLangBridge } from "@/components/article/article-lang-bridge";
+import { Vlibras } from "@/components/article/vlibras";
 import { ResumoBox } from "@/components/article/resumo-box";
 import { ServiceBox } from "@/components/article/service-box";
 import { CorrectionsBox } from "@/components/article/corrections-box";
 import { ArticleMap } from "@/components/article/article-map";
 import { TimelineSection } from "@/components/article/timeline-section";
-import { RelatedSection } from "@/components/article/related-section";
-import { NewsImage } from "@/components/news/news-image";
+import { NewsCard } from "@/components/news/news-card";
 import { ViewTracker } from "@/components/article/view-tracker";
+import { AdSlot } from "@/components/ui/ad-slot";
+import { planArticleAds } from "@/lib/ads/article-insertion";
+import { eq } from "drizzle-orm";
+import { getDb } from "@/lib/db";
+import { articleTranslations } from "@/lib/db/schema/distribution";
 import { Breadcrumb, type BreadcrumbItem } from "@/components/ui/breadcrumb";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Tag } from "@/components/ui/tag";
@@ -20,12 +31,13 @@ import {
   getArticleCorrections,
   getArticleDetail,
   getArticleUpdates,
+  getRecentArticles,
   getRelatedArticles,
   getTopicTimeline,
 } from "@/lib/data/article";
 import { breadcrumbJsonLd, buildMetadata, newsArticleJsonLd, type BreadcrumbItem as BreadcrumbJsonItem } from "@/lib/seo";
 import { siteConfig } from "@/lib/config";
-import { formatDateTimePtBR } from "@/lib/format";
+import { formatDateTimePtBR, stripHtmlForSpeech } from "@/lib/format";
 import type { ArticleUpdateInfo } from "@/lib/data/article";
 
 export const revalidate = 300;
@@ -43,7 +55,17 @@ export async function generateMetadata({
   const updated = article.updatedAt ? new Date(article.updatedAt) : null;
   const wasUpdated = updated && updated.getTime() - published.getTime() > 60_000;
 
-  return buildMetadata({
+  // hreflang real (seções 20/57): alternativas apontam só para traduções publicadas
+  const db = getDb();
+  const translations = db
+    ? await db.query.articleTranslations.findMany({
+        where: eq(articleTranslations.articleId, article.id),
+      })
+    : [];
+  const en = translations.find((t) => t.language === "en" && t.status === "publicada");
+  const es = translations.find((t) => t.language === "es" && t.status === "publicada");
+
+  const metadata = buildMetadata({
     title: article.seoMetaTitle ?? article.title,
     description: article.seoMetaDescription ?? article.subtitle ?? siteConfig.description,
     path: `/noticia/${article.slug}`,
@@ -51,9 +73,26 @@ export async function generateMetadata({
     publishedTime: article.publishedAt,
     modifiedTime: wasUpdated ? updated.toISOString() : undefined,
   });
+
+  return {
+    ...metadata,
+    alternates: {
+      ...metadata.alternates,
+      languages: {
+        "pt-BR": `${siteConfig.url}/noticia/${article.slug}`,
+        ...(en ? { en: `${siteConfig.url}/en/news/${en.slug}` } : {}),
+        ...(es ? { es: `${siteConfig.url}/es/noticia/${es.slug}` } : {}),
+      },
+    },
+  };
 }
 
-/** Página da notícia — template editorial completo (seções 14–21). */
+/**
+ * Página da notícia — layout editorial (referência: Agência Brasil).
+ * Ordem: cabeçalho → acessibilidade/áudio → compartilhamento → hero →
+ * corpo → galeria → fonte → tags → compartilhamento final → leia também
+ * → mais notícias. Uma única implementação para todo o portal.
+ */
 export default async function ArticlePage({
   params,
 }: {
@@ -63,17 +102,38 @@ export default async function ArticlePage({
   const article = await getArticleDetail(slug);
   if (!article) notFound();
 
-  const [corrections, updates, related, timeline] = await Promise.all([
+  const [corrections, updates, related, recent, timeline] = await Promise.all([
     getArticleCorrections(article.id),
     getArticleUpdates(article.id),
     getRelatedArticles(article, 4),
+    getRecentArticles(article.id, article.city?.slug ?? null, 8),
     getTopicTimeline(article.topic?.slug ?? null, article.id),
   ]);
 
   const pageUrl = `${siteConfig.url}/noticia/${article.slug}`;
+
+  // Traduções publicadas — links reais do seletor POR/ENG/ESP (seções 50/51)
+  const db = getDb();
+  const translations = db
+    ? await db.query.articleTranslations.findMany({
+        where: eq(articleTranslations.articleId, article.id),
+      })
+    : [];
+  const enTranslation = translations.find((t) => t.language === "en" && t.status === "publicada");
+  const esTranslation = translations.find((t) => t.language === "es" && t.status === "publicada");
+
   const published = new Date(article.publishedAt);
   const updated = article.updatedAt ? new Date(article.updatedAt) : null;
   const wasUpdated = updated && updated.getTime() - published.getTime() > 60_000;
+
+  // Texto para narração: título + subtítulo + corpo (nunca menus/anúncios)
+  const audioText = [
+    article.title,
+    article.subtitle,
+    stripHtmlForSpeech(article.content ?? ""),
+  ]
+    .filter(Boolean)
+    .join(". ");
 
   const breadcrumbItems: BreadcrumbItem[] = [
     { label: "Início", href: "/" },
@@ -108,61 +168,51 @@ export default async function ArticlePage({
         })}
       />
 
-      <div className="mx-auto max-w-4xl">
+      {/* ID do artigo para eventos de analytics (client-side) */}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `window.__CNC_ARTICLE_ID__ = ${JSON.stringify(article.id)};`,
+        }}
+      />
+
+      <article className="article-shell">
         <Breadcrumb items={breadcrumbItems} />
 
+        {/* Cabeçalho editorial: chapéu, título, linha fina, autoria/data */}
         <div className="mt-4 md:mt-6">
+          <ArticleLangBridge
+            links={{
+              ptUrl: pageUrl,
+              enUrl: enTranslation ? `/en/news/${enTranslation.slug}` : null,
+              esUrl: esTranslation ? `/es/noticia/${esTranslation.slug}` : null,
+              currentLang: "pt-BR",
+            }}
+          />
           <ArticleHeader article={article} hasUpdates={updates.length > 0} />
         </div>
 
+        {/* Barra de acessibilidade + versão em áudio */}
+        <div className="mt-5 flex flex-col gap-3">
+          <ArticleAccessibility />
+          {audioText && <ArticleAudioPlayer slug={article.slug} plainText={audioText} />}
+        </div>
+
+        {/* Compartilhamento (ponto 1) */}
         <ArticleShare
           articleId={article.id}
           articleSlug={article.slug}
           title={article.title}
           url={pageUrl}
-          className="my-4"
+          className="my-5"
         />
 
-        {/* Imagem principal com crédito e legenda (seção 14) */}
-        {article.image && (
-          <figure className="mt-2">
-            <NewsImage
-              src={article.image.url}
-              alt={article.image.alt}
-              priority
-              className="aspect-[16/9] rounded-xl"
-              sizes="(max-width: 896px) 100vw, 896px"
-            />
-            {(article.image.caption || article.image.credit) && (
-              <figcaption className="mt-2 text-xs text-ink-faint">
-                {article.image.caption && <span>{article.image.caption} </span>}
-                {article.image.credit && <span>Crédito: {article.image.credit}</span>}
-              </figcaption>
-            )}
-          </figure>
-        )}
-
-        {/* Galeria da matéria (imagem.galeria do formato editorial) */}
-        {article.galleryImages && article.galleryImages.length > 0 && (
-          <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3" aria-label="Galeria da notícia">
-            {article.galleryImages.map((image, index) => (
-              <figure key={index} className="group">
-                <NewsImage
-                  src={image.url}
-                  alt={image.alt ?? `Imagem ${index + 1} da galeria`}
-                  className="aspect-[4/3] rounded-lg"
-                  sizes="(max-width: 640px) 50vw, 33vw"
-                />
-                {(image.credit || image.alt) && (
-                  <figcaption className="mt-1 text-[11px] text-ink-faint">
-                    {image.alt && <span>{image.alt}</span>}
-                    {image.credit && <span> · Crédito: {image.credit}</span>}
-                  </figcaption>
-                )}
-              </figure>
-            ))}
-          </div>
-        )}
+        {/* Imagem principal com legenda e crédito (imagem.hero) */}
+        <ArticleHero
+          src={article.image?.url}
+          alt={article.image?.alt}
+          caption={article.image?.caption}
+          credit={article.image?.credit}
+        />
 
         {/* Atualizações ("Atualizada às...") */}
         {updates.length > 0 && <UpdatesList updates={updates} />}
@@ -173,14 +223,33 @@ export default async function ArticlePage({
           {article.serviceInfo && <ServiceBox service={article.serviceInfo} />}
         </div>
 
-        {/* Conteúdo integral — sanitizado na entrada, nunca alterado no render (seção 15) */}
-        <div className="mt-6">
+        {/* Corpo editorial — sanitizado na entrada; publicidade inserida em
+            pontos seguros pelo algoritmo (seções 21-24 do Conexão Ads). */}
+        <div className="mt-8">
           {article.content ? (
-            <div
-              className="article-content"
-              // HTML sanitizado na entrada (lib/editorial/sanitize.ts, allowlist seção 15)
-              dangerouslySetInnerHTML={{ __html: article.content }}
-            />
+            <div className="article-content">
+              {(() => {
+                const plan = planArticleAds(article.content);
+                return plan.chunks.map((chunk, index, all) => {
+                  const adCode = plan.adCodes[index];
+                  return (
+                    <Fragment key={index}>
+                      {/* HTML sanitizado na entrada (lib/editorial/sanitize.ts) */}
+                      <div dangerouslySetInnerHTML={{ __html: chunk }} />
+                      {adCode && index < all.length - 1 && (
+                        <AdSlot
+                          code={adCode}
+                          page="noticia"
+                          citySlug={article.city?.slug ?? null}
+                          categorySlug={article.category?.slug ?? null}
+                          className="my-8"
+                        />
+                      )}
+                    </Fragment>
+                  );
+                });
+              })()}
+            </div>
           ) : (
             <EmptyState
               icon={Newspaper}
@@ -190,9 +259,15 @@ export default async function ArticlePage({
           )}
         </div>
 
+        {/* Galeria da matéria (imagem.galeria — nunca repete a hero) */}
+        <ArticleGallery
+          images={article.galleryImages ?? []}
+          heroUrl={article.image?.url ?? null}
+        />
+
         {/* Fonte e link original */}
         {article.fonte && (
-          <p className="mt-8 border-t border-line pt-4 text-xs text-ink-faint">
+          <p className="mt-10 border-t border-line pt-4 text-[13px] text-ink-faint">
             Fonte: <span className="font-semibold text-ink-soft">{article.fonte}</span>
             {article.originalUrl && (
               <>
@@ -202,7 +277,7 @@ export default async function ArticlePage({
                   href={article.originalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-primary-dark hover:underline"
+                  className="inline-flex items-center gap-1 font-semibold text-ink underline hover:text-cnc-red"
                 >
                   Matéria original <ExternalLink className="size-3" aria-hidden />
                 </a>
@@ -245,7 +320,7 @@ export default async function ArticlePage({
 
         {/* Autor (seção 22) */}
         {article.author && (
-          <div className="mt-8 flex items-start gap-4 rounded-xl border border-line bg-surface p-4 md:p-5">
+          <div className="mt-8 flex items-start gap-4 border-t border-line pt-6">
             <Link
               href={`/autor/${article.author.slug}`}
               aria-hidden
@@ -265,7 +340,7 @@ export default async function ArticlePage({
               </p>
               <Link
                 href={`/autor/${article.author.slug}`}
-                className="font-editorial text-lg font-bold text-ink hover:text-primary-dark hover:underline"
+                className="font-editorial text-lg font-bold text-ink hover:text-cnc-red hover:underline"
               >
                 {article.author.name}
               </Link>
@@ -275,12 +350,59 @@ export default async function ArticlePage({
             </div>
           </div>
         )}
-      </div>
 
-      {/* Matérias relacionadas (seção 21) */}
-      <div className="mx-auto mt-12 max-w-7xl">
-        <RelatedSection articles={related} />
-      </div>
+        {/* Compartilhamento (ponto 2 — final da matéria) */}
+        <ArticleShare
+          articleId={article.id}
+          articleSlug={article.slug}
+          title={article.title}
+          url={pageUrl}
+          className="mt-8 border-t border-line pt-6"
+        />
+      </article>
+
+      {/* LEIA TAMBÉM — relacionadas por cidade/categoria/tags/tema */}
+      {related.length > 0 && (
+        <section
+          aria-labelledby="leia-tambem-titulo"
+          className="related-section mx-auto mt-14 max-w-7xl"
+        >
+          <h2
+            id="leia-tambem-titulo"
+            className="border-b-4 border-primary pb-2 font-editorial text-xl font-bold text-ink md:text-2xl"
+          >
+            Leia também
+          </h2>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {related.map((item) => (
+              <NewsCard key={item.id} article={item} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* MAIS NOTÍCIAS — recentes, priorizando a mesma cidade */}
+      {recent.length > 0 && (
+        <section
+          aria-labelledby="mais-noticias-titulo"
+          className="related-section mx-auto mt-12 max-w-7xl"
+        >
+          <h2
+            id="mais-noticias-titulo"
+            className="border-b-4 border-primary pb-2 font-editorial text-xl font-bold text-ink md:text-2xl"
+          >
+            Mais notícias
+          </h2>
+          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {recent.map((item) => (
+              <NewsCard key={item.id} article={item} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* VLibras — nunca sobrepõe conteúdo/anúncios */}
+      <Vlibras />
 
       {/* Analytics real: 1 visualização legítima por sessão (seções 11/47). */}
       <ViewTracker articleId={article.id} />
@@ -290,7 +412,7 @@ export default async function ArticlePage({
 
 function UpdatesList({ updates }: { updates: ArticleUpdateInfo[] }) {
   return (
-    <div className="mt-4 rounded-lg border border-info/40 bg-info/5 px-4 py-3">
+    <div className="mt-4 border-l-2 border-info pl-4">
       <p className="text-xs font-bold uppercase tracking-wide text-info">Atualizações</p>
       <ul className="mt-1.5 space-y-1">
         {updates.map((update) => (

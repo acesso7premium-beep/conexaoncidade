@@ -25,7 +25,7 @@ export function ServiceBox({ service }: ServiceBoxProps) {
   const renderValue = (key: string, value: string) => {
     if (key === "Telefone" && /^[\d\s()-]+$/.test(value)) {
       return (
-        <a href={`tel:${value.replace(/\D/g, "")}`} className="font-semibold text-primary-dark hover:underline">
+        <a href={`tel:${value.replace(/\D/g, "")}`} className="font-semibold text-ink hover:underline">
           {value}
         </a>
       );
@@ -38,7 +38,7 @@ export function ServiceBox({ service }: ServiceBoxProps) {
             href={`https://wa.me/${phone}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-primary-dark hover:underline"
+            className="font-semibold text-ink hover:underline"
           >
             {value}
           </a>
@@ -51,7 +51,7 @@ export function ServiceBox({ service }: ServiceBoxProps) {
           href={value}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-primary-dark hover:underline"
+          className="font-semibold text-ink hover:underline"
         >
           {value.replace(/^https?:\/\//i, "")}
         </a>
@@ -67,7 +67,7 @@ export function ServiceBox({ service }: ServiceBoxProps) {
     >
       <h2
         id="servico-titulo"
-        className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary-dark"
+        className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-ink"
       >
         <ClipboardList className="size-4" aria-hidden />
         Serviço

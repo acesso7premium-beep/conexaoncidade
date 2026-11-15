@@ -18,6 +18,7 @@ export interface ArticleRow {
   imageAlt: string | null;
   imageCredit: string | null;
   publishedAt: Date | null;
+  originalPublishedAt: Date | null;
   createdAt: Date;
   updatedAt: Date;
   category: { slug: string; name: string } | null;
@@ -60,6 +61,7 @@ export function toArticleLite(row: ArticleRow): ArticleLite {
       ? { url: imageUrl, alt: row.imageAlt ?? "", credit: row.imageCredit }
       : null,
     publishedAt: (row.publishedAt ?? row.createdAt).toISOString(),
+    originalPublishedAt: row.originalPublishedAt?.toISOString() ?? null,
     updatedAt: row.updatedAt.toISOString(),
   };
 }

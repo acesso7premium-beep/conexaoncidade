@@ -25,10 +25,10 @@ export function NewsCard({
     return (
       <article className={cn("group flex gap-3 py-3", className)}>
         <time
-          dateTime={article.publishedAt}
-          className="w-11 shrink-0 pt-0.5 text-right text-sm font-bold tabular-nums text-primary-dark"
+          dateTime={article.originalPublishedAt ?? article.publishedAt}
+          className="w-11 shrink-0 pt-0.5 text-right text-sm font-bold tabular-nums text-ink"
         >
-          {formatTimePtBR(article.publishedAt)}
+          {formatTimePtBR(article.originalPublishedAt ?? article.publishedAt)}
         </time>
         <Link
           href={`/noticia/${article.slug}`}
@@ -53,7 +53,7 @@ export function NewsCard({
               <Badge variant="neutral" size="sm">{article.city.name}</Badge>
             )}
           </div>
-          <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-primary-dark">
+          <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-cnc-red">
             <Link
               href={`/noticia/${article.slug}`}
               className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -73,13 +73,13 @@ export function NewsCard({
     return (
       <article className={cn("group flex gap-3 py-3", className)}>
         <time
-          dateTime={article.publishedAt}
-          className="w-11 shrink-0 pt-0.5 text-right text-sm font-bold tabular-nums text-primary-dark"
+          dateTime={article.originalPublishedAt ?? article.publishedAt}
+          className="w-11 shrink-0 pt-0.5 text-right text-sm font-bold tabular-nums text-ink"
         >
-          {formatTimePtBR(article.publishedAt)}
+          {formatTimePtBR(article.originalPublishedAt ?? article.publishedAt)}
         </time>
         <div className="min-w-0">
-          <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-primary-dark">
+          <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-cnc-red">
             <Link href={`/noticia/${article.slug}`} className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
               {article.title}
             </Link>
@@ -133,8 +133,8 @@ export function NewsCard({
           </h3>
           <p className="mt-1 flex items-center gap-1 text-[11px] text-white/80">
             <Clock className="size-3" aria-hidden />
-            <time dateTime={article.publishedAt}>
-              {formatTimePtBR(article.publishedAt)}
+            <time dateTime={article.originalPublishedAt ?? article.publishedAt}>
+              {formatTimePtBR(article.originalPublishedAt ?? article.publishedAt)}
             </time>
           </p>
         </div>
@@ -165,7 +165,7 @@ export function NewsCard({
           <Badge variant="neutral" size="sm">{article.city.name}</Badge>
         )}
       </div>
-      <h3 className="mt-2 line-clamp-3 font-editorial text-base font-bold leading-snug text-ink group-hover:text-primary-dark md:text-lg">
+      <h3 className="mt-2 line-clamp-3 font-editorial text-base font-bold leading-snug text-ink group-hover:text-cnc-red md:text-lg">
         <Link
           href={`/noticia/${article.slug}`}
           className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -175,8 +175,8 @@ export function NewsCard({
       </h3>
       <p className="mt-1.5 flex items-center gap-1 text-[11px] text-ink-faint">
         <Clock className="size-3" aria-hidden />
-        <time dateTime={article.publishedAt}>
-          {formatTimePtBR(article.publishedAt)}
+        <time dateTime={article.originalPublishedAt ?? article.publishedAt}>
+          {formatTimePtBR(article.originalPublishedAt ?? article.publishedAt)}
         </time>
         {article.readingTimeMin && (
           <span aria-hidden>· {article.readingTimeMin} min de leitura</span>

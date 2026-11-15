@@ -7,6 +7,37 @@
 export const TIME_ZONE = "America/Sao_Paulo";
 
 /** "16 de setembro de 2026" */
+/**
+ * TEMPO DE LEITURA (seção 9) — média de leitura em pt-BR: 200 palavras/min.
+ * Exclui HTML/menus/publicidade por construção (recebe apenas o texto
+ * editorial). Mínimo de 1 minuto; calculado em runtime, nunca gravado.
+ */
+export function readingTimeMinutes(contentHtml: string): number {
+  const plain = contentHtml
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&[a-z#0-9]+;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const words = plain ? plain.split(" ").length : 0;
+  return Math.max(1, Math.round(words / 200));
+}
+
+/**
+ * TEXTO PARA NARRAÇÃO (seção 18) — remove HTML/entidades preservando
+ * a pontuação (pausas naturais). Nunca narra menus, publicidade ou
+ * elementos técnicos: recebe apenas título + subtítulo + corpo.
+ */
+export function stripHtmlForSpeech(html: string): string {
+  return html
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#8211;/g, "–")
+    .replace(/&#8212;/g, "—")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&[a-z#0-9]+;/gi, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function formatDatePtBR(input: string | Date): string {
   const date = toDate(input);
   return new Intl.DateTimeFormat("pt-BR", {

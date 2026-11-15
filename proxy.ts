@@ -2,6 +2,8 @@ import { and, eq } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/lib/db";
 import { articles } from "@/lib/db/schema/editorial";
+import { articleTranslations } from "@/lib/db/schema/distribution";
+import { webstories } from "@/lib/db/schema/media";
 import { cities } from "@/lib/db/schema/taxonomy";
 
 /**
@@ -22,6 +24,8 @@ const KNOWN_FIRST_SEGMENTS = new Set([
   "_next",
   "acessibilidade",
   "ads",
+  "ads.txt",
+  "brand",
   "agenda",
   "agora",
   "anuncie",
@@ -35,14 +39,20 @@ const KNOWN_FIRST_SEGMENTS = new Set([
   "contato",
   "empregos",
   "expediente",
+  "en",
+  "es",
   "explica",
+  "webstories",
   "favicon.ico",
   "icon.svg",
   "login",
+  "manifest.webmanifest",
+  "icon.png",
   "minha-conexao",
   "news-sitemap.xml",
   "newsletter",
   "noticia",
+  "perto",
   "politica-de-privacidade",
   "redacao",
   "regiao",
@@ -50,6 +60,7 @@ const KNOWN_FIRST_SEGMENTS = new Set([
   "rss.xml",
   "servicos",
   "sitemap.xml",
+  "sitemap-webstories.xml",
   "sobre",
   "tema",
   "tempo",
@@ -68,12 +79,12 @@ function notFoundResponse(): NextResponse {
 <meta name="robots" content="noindex"/>
 <title>Página não encontrada | Conexão na Cidade</title>
 <style>
-  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f8fafc;color:#10254e;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:16px}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#fffdf5;color:#000000;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:16px}
   main{max-width:32rem;text-align:center}
-  .code{font-size:4rem;font-weight:800;color:#f97316;line-height:1;margin:0}
+  .code{font-size:4rem;font-weight:800;color:#FFC20A;line-height:1;margin:0;text-shadow:1px 1px 0 #000}
   h1{font-size:1.5rem;margin:12px 0 8px}
-  p{color:#475569;font-size:.9rem;line-height:1.5}
-  a{display:inline-block;margin-top:12px;background:#f97316;color:#fff;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:700;font-size:.9rem}
+  p{color:#3f3f3f;font-size:.9rem;line-height:1.5}
+  a{display:inline-block;margin-top:12px;background:#FFC20A;color:#000;text-decoration:none;padding:12px 24px;border-radius:8px;font-weight:700;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -115,6 +126,48 @@ export default async function proxy(request: NextRequest) {
         columns: { id: true },
       });
       if (!found) return notFoundResponse();
+    }
+    return NextResponse.next();
+  }
+
+  // /en/news/<slug> e /es/noticia/<slug> — tradução publicada precisa
+  // existir (e a matéria-mãe continuar existindo). Sem isso o notFound()
+  // interno viraria soft-404 (status 200) por causa dos Cache Components.
+  if (
+    (segments[0] === "en" && segments[1] === "news") ||
+    (segments[0] === "es" && segments[1] === "noticia")
+  ) {
+    const slug = segments[2];
+    if (!slug) return notFoundResponse();
+    if (db) {
+      const row = await db.query.articleTranslations.findFirst({
+        where: and(
+          eq(articleTranslations.language, segments[0]),
+          eq(articleTranslations.slug, slug),
+          eq(articleTranslations.status, "publicada")
+        ),
+        columns: { articleId: true },
+      });
+      if (!row) return notFoundResponse();
+      const parent = await db.query.articles.findFirst({
+        where: eq(articles.id, row.articleId),
+        columns: { id: true },
+      });
+      if (!parent) return notFoundResponse();
+    }
+    return NextResponse.next();
+  }
+
+  // /webstories/<slug> — story publicada precisa existir (mesmo motivo).
+  if (segments[0] === "webstories") {
+    const slug = segments[1];
+    if (!slug) return notFoundResponse();
+    if (db) {
+      const story = await db.query.webstories.findFirst({
+        where: and(eq(webstories.slug, slug), eq(webstories.status, "publicada")),
+        columns: { id: true },
+      });
+      if (!story) return notFoundResponse();
     }
     return NextResponse.next();
   }

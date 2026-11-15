@@ -36,6 +36,41 @@
       "when": 1789619530629,
       "tag": "0004_typical_edwin_jarvis",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1789750000000,
+      "tag": "0005_calm_blue_harbor",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1789992000000,
+      "tag": "0006_slim_iron_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1789840000000,
+      "tag": "0006_nice_little_storm",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1766088000000,
+      "tag": "0007_sync_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1789000000000,
+      "tag": "0008_category_city_translations",
+      "breakpoints": true
     }
   ]
 }

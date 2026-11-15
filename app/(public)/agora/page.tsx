@@ -36,6 +36,7 @@ export default async function AgoraPage() {
     time: row.time.toISOString(),
     title: row.title,
     description: row.description,
+    imageUrl: row.imageUrl,
     city: row.city
       ? { slug: row.city.slug, name: row.city.name, state: row.city.state ?? undefined }
       : null,

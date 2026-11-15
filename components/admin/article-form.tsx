@@ -241,12 +241,12 @@ export function ArticleForm({
       <section className="space-y-4 rounded-xl border border-line bg-background p-5 shadow-card">
         <SectionTitle>Publicação</SectionTitle>
         <div className="grid gap-4 md:grid-cols-2">
-          <Field label="Destaque" htmlFor="destaque" hint="Manchete: exibida no topo da home.">
+          <Field label="Destaque" htmlFor="destaque" hint="Featured: exibido no topo da home (hero).">
             <SelectInput id="destaque" name="destaque" defaultValue={d.destaque ?? "none"}>
               <option value="none">Nenhum</option>
-              <option value="manchete">Manchete principal</option>
-              <option value="secundaria">Secundária</option>
-              <option value="destaque">Destaque</option>
+              <option value="home">Home (secundárias)</option>
+              <option value="featured">Destaque principal (hero)</option>
+              <option value="urgent">Urgente</option>
             </SelectInput>
           </Field>
           <div className="flex items-end pb-2">

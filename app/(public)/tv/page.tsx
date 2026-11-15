@@ -4,6 +4,7 @@ import { MonitorPlay } from "lucide-react";
 import { getDb } from "@/lib/db";
 import { videos } from "@/lib/db/schema/media";
 import { VideoCard } from "@/components/news/video-card";
+import { AdSlot } from "@/components/ui/ad-slot";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { EmptyState } from "@/components/ui/empty-state";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -99,7 +100,7 @@ export default async function TvPage({
           <div className="flex items-center gap-3">
             <span
               aria-hidden
-              className="flex size-12 items-center justify-center rounded-xl bg-primary text-white"
+              className="flex size-12 items-center justify-center rounded-xl bg-primary text-black"
             >
               <MonitorPlay className="size-6" />
             </span>
@@ -122,7 +123,7 @@ export default async function TvPage({
               aria-current={tipo === group.value || (!tipo && !group.value) ? "page" : undefined}
               className={`rounded-full px-3 py-1 text-xs font-bold transition-colors ${
                 tipo === group.value || (!tipo && !group.value)
-                  ? "bg-primary text-white"
+                  ? "bg-primary text-black"
                   : "bg-surface text-ink-soft hover:bg-surface-strong"
               }`}
             >
@@ -135,6 +136,8 @@ export default async function TvPage({
           <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             <div className="md:col-span-2">
               <VideoCard video={featured} featured />
+              {/* Banner do player — Conexão TV (seção 28) */}
+              <AdSlot code="AD-TV-01" page="tv" className="mt-6" />
             </div>
             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1">
               {rest.slice(0, 2).map((video) => (

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Trophy } from "lucide-react";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { Tabs } from "@/components/ui/tabs";
@@ -27,6 +27,11 @@ export function MaisLidasSection() {
   const [items, setItems] = useState<RankingItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    void selectPeriod("agora");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const selectPeriod = async (id: string) => {
     setPeriod(id as PeriodId);
@@ -66,7 +71,7 @@ export function MaisLidasSection() {
           <ol>
             {items.map((item) => (
               <li key={item.article.id} className="flex items-start gap-3 py-2.5">
-                <span className="w-6 shrink-0 text-right font-editorial text-lg font-bold text-primary">
+                <span className="w-6 shrink-0 text-right font-editorial text-lg font-bold text-cnc-red">
                   {item.position}
                 </span>
                 <div>

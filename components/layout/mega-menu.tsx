@@ -47,7 +47,7 @@ export function MegaMenu({ overflowItems }: MegaMenuProps) {
         className={cn(
           "flex items-center gap-1 py-3 text-sm font-semibold transition-colors",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-          open ? "text-primary" : "text-ink hover:text-primary"
+          open ? "text-ink" : "text-ink hover:text-primary"
         )}
       >
         Mais
@@ -62,7 +62,7 @@ export function MegaMenu({ overflowItems }: MegaMenuProps) {
         >
           <div className="grid grid-cols-3 gap-6">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink">
                 Editorias
               </p>
               <ul className="mt-2 space-y-1.5">
@@ -72,7 +72,7 @@ export function MegaMenu({ overflowItems }: MegaMenuProps) {
                       href={item.href}
                       role="menuitem"
                       onClick={close}
-                      className="flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-primary-dark"
+                      className="flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-cnc-red"
                     >
                       <FolderOpen className="size-3.5" aria-hidden />
                       {item.label}
@@ -83,7 +83,7 @@ export function MegaMenu({ overflowItems }: MegaMenuProps) {
             </div>
 
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink">
                 Cidades
               </p>
               <ul className="mt-2 space-y-1.5">
@@ -93,7 +93,7 @@ export function MegaMenu({ overflowItems }: MegaMenuProps) {
                       href={`/${city.slug}`}
                       role="menuitem"
                       onClick={close}
-                      className="flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-primary-dark"
+                      className="flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-cnc-red"
                     >
                       <MapPin className="size-3.5" aria-hidden />
                       {city.name}
@@ -101,7 +101,7 @@ export function MegaMenu({ overflowItems }: MegaMenuProps) {
                   </li>
                 ))}
                 <li>
-                  <Link href="/cidades" role="menuitem" onClick={close} className="text-xs font-bold text-primary-dark hover:underline">
+                  <Link href="/cidades" role="menuitem" onClick={close} className="text-xs font-bold text-ink hover:underline">
                     Todas as cidades →
                   </Link>
                 </li>
@@ -109,7 +109,7 @@ export function MegaMenu({ overflowItems }: MegaMenuProps) {
             </div>
 
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
+              <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-ink">
                 Serviços e verticais
               </p>
               <ul className="mt-2 space-y-1.5">
@@ -119,7 +119,7 @@ export function MegaMenu({ overflowItems }: MegaMenuProps) {
                       href={service.href}
                       role="menuitem"
                       onClick={close}
-                      className="flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-primary-dark"
+                      className="flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-cnc-red"
                     >
                       <Shapes className="size-3.5" aria-hidden />
                       {service.name}
@@ -127,22 +127,22 @@ export function MegaMenu({ overflowItems }: MegaMenuProps) {
                   </li>
                 ))}
                 <li>
-                  <Link href="/tv" role="menuitem" onClick={close} className="flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-primary-dark">
+                  <Link href="/tv" role="menuitem" onClick={close} className="flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-cnc-red">
                     <MonitorPlay className="size-3.5" aria-hidden /> Conexão TV
                   </Link>
                 </li>
                 <li>
-                  <Link href="/explica" role="menuitem" onClick={close} className="flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-primary-dark">
+                  <Link href="/explica" role="menuitem" onClick={close} className="flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-cnc-red">
                     <Lightbulb className="size-3.5" aria-hidden /> Conexão Explica
                   </Link>
                 </li>
                 <li>
-                  <Link href="/agenda" role="menuitem" onClick={close} className="flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-primary-dark">
+                  <Link href="/agenda" role="menuitem" onClick={close} className="flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-cnc-red">
                     <CalendarDays className="size-3.5" aria-hidden /> Agenda
                   </Link>
                 </li>
                 <li>
-                  <Link href="/empregos" role="menuitem" onClick={close} className="flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-primary-dark">
+                  <Link href="/empregos" role="menuitem" onClick={close} className="flex items-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-cnc-red">
                     <Briefcase className="size-3.5" aria-hidden /> Empregos
                   </Link>
                 </li>

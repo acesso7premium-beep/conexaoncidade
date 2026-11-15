@@ -71,14 +71,14 @@ export function MinhaCidadeBar({ cities }: MinhaCidadeBarProps) {
         <div className="flex items-center gap-3">
           <span
             aria-hidden
-            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white"
+            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-black"
           >
             <MapPin className="size-5" />
           </span>
           <div>
             <h2 id="minha-cidade-titulo" className="text-sm font-bold text-ink">
               Minha cidade
-              {current && <span className="text-primary-dark">: {current.name}</span>}
+              {current && <span className="text-ink">: {current.name}</span>}
             </h2>
             <p className="text-xs text-ink-soft">
               Priorizamos o conteúdo da sua cidade na página inicial.
@@ -103,7 +103,7 @@ export function MinhaCidadeBar({ cities }: MinhaCidadeBarProps) {
           </select>
           <p className="text-[11px] text-ink-faint">
             Preferência salva neste dispositivo.{" "}
-            <Link href="/minha-conexao" className="font-semibold text-primary-dark hover:underline">
+            <Link href="/minha-conexao" className="font-semibold text-ink hover:underline">
               Crie sua Conexão ID
             </Link>{" "}
             para sincronizar e escolher bairros.
@@ -117,7 +117,7 @@ export function MinhaCidadeBar({ cities }: MinhaCidadeBarProps) {
             <Link
               key={link.href + link.label}
               href={link.href}
-              className="flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-background px-3 py-1.5 text-xs font-semibold text-ink-soft transition-colors hover:border-primary hover:text-primary-dark"
+              className="flex shrink-0 items-center gap-1.5 rounded-full border border-line bg-background px-3 py-1.5 text-xs font-semibold text-ink-soft transition-colors hover:border-primary hover:text-ink"
             >
               <link.icon className="size-3.5" aria-hidden />
               {link.label}

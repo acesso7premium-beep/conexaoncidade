@@ -5,26 +5,38 @@ import { usePathname } from "next/navigation";
 import { useNav } from "@/components/layout/nav-context";
 import { Drawer } from "@/components/ui/drawer";
 import { MegaMenu } from "@/components/layout/mega-menu";
-import { SearchBox } from "@/components/ui/search-box";
+import { MobileMenuContent } from "@/components/layout/mobile-menu-content";
 import {
   getActiveShortcuts,
   menuItems,
   NAV_VISIBLE_ITEMS,
-  siteConfig,
   type ShortcutItem,
 } from "@/lib/config";
 import { cn } from "@/lib/utils";
+import { useLang } from "@/lib/i18n/client";
+import { DICTIONARIES, DEFAULT_LANG } from "@/lib/i18n/dictionaries";
 
+function labelKey(label: string): string {
+  return "label." + label.toLowerCase().trim().replace(/[^a-z0-9]+/g, "_");
+}
+function trLabel(lang: string, label: string): string {
+  const key = labelKey(label);
+  return DICTIONARIES[lang as keyof typeof DICTIONARIES]?.[key]
+    ?? DICTIONARIES[DEFAULT_LANG][key] ?? label;
+}
+
+
+/** Paleta V3: amarelo/preto/vermelho + neutros — sem arco-íris. */
 const SHORTCUT_COLORS: Record<ShortcutItem["color"], string> = {
-  orange: "bg-primary",
-  navy: "bg-navy",
-  green: "bg-emerald-600",
-  blue: "bg-info",
-  red: "bg-danger",
-  purple: "bg-purple-700",
-  teal: "bg-teal-600",
-  amber: "bg-amber-600",
-  rose: "bg-rose-600",
+  orange: "bg-primary text-black",
+  navy: "bg-navy text-white",
+  green: "bg-surface-strong text-ink",
+  blue: "bg-surface-strong text-ink",
+  red: "bg-danger text-white",
+  purple: "bg-surface-strong text-ink",
+  teal: "bg-surface-strong text-ink",
+  amber: "bg-surface-strong text-ink",
+  rose: "bg-surface-strong text-ink",
 };
 
 function isActive(pathname: string, href: string): boolean {
@@ -33,10 +45,12 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 /**
- * CAMADA 3 (menu editorial) + CAMADA 4 (atalhos) + gaveta mobile.
- * Menu administrável pelo CMS na Fase 8 (hoje: defaults de lib/config).
+ * CAMADA 3 (menu editorial desktop) + CAMADA 4 (atalhos) + gaveta mobile.
+ * O conteúdo da gaveta vive em MobileMenuContent (busca universal, atalhos,
+ * editorias compactadas, REDE CONEXÃO e Área de Membros — Fase 1 do redesign).
  */
 export function EditorialNav() {
+  const { t, lang } = useLang();
   const { menuOpen, setMenuOpen } = useNav();
   const pathname = usePathname();
 
@@ -48,8 +62,8 @@ export function EditorialNav() {
       "whitespace-nowrap py-3 text-sm font-semibold transition-colors",
       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
       isActive(pathname, href)
-        ? "text-primary"
-        : "text-ink hover:text-primary"
+        ? "text-ink shadow-[inset_0_-2px_0_0_var(--primary-orange)]"
+        : "text-ink-soft hover:text-ink"
     );
 
   return (
@@ -61,7 +75,7 @@ export function EditorialNav() {
         <div className="mx-auto flex max-w-7xl items-center gap-5 overflow-x-auto px-4">
           {visible.map((item) => (
             <Link key={item.href} href={item.href} className={linkClasses(item.href)}>
-              {item.label}
+              {trLabel(lang, item.label)}
             </Link>
           ))}
           {overflow.length > 0 && (
@@ -74,73 +88,22 @@ export function EditorialNav() {
         <div className="scroll-x mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-2">
           {getActiveShortcuts().map((item) => (
             <Link
-              key={item.label}
+              key={trLabel(lang, item.label)}
               href={item.href}
               className={cn(
-                "shrink-0 rounded-full px-3 py-1 text-xs font-bold text-white transition-opacity hover:opacity-85",
+                "shrink-0 rounded-full px-3 py-1 text-xs font-bold transition-opacity hover:opacity-85",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                 SHORTCUT_COLORS[item.color]
               )}
             >
-              {item.label}
+              {trLabel(lang, item.label)}
             </Link>
           ))}
         </div>
       </div>
 
       <Drawer open={menuOpen} onClose={() => setMenuOpen(false)} title="Menu">
-        <div className="space-y-5">
-          <SearchBox />
-          <nav aria-label="Menu mobile" className="flex flex-col">
-            {menuItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className={cn(
-                  "rounded-lg px-3 py-2.5 text-sm font-semibold",
-                  isActive(pathname, item.href)
-                    ? "bg-primary-soft text-primary-dark"
-                    : "text-ink hover:bg-surface"
-                )}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-ink-faint">
-              Conexão
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {getActiveShortcuts().map((item) => (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  className={cn(
-                    "rounded-full px-3 py-1 text-xs font-bold text-white",
-                    SHORTCUT_COLORS[item.color]
-                  )}
-                >
-                  {item.label}
-                </Link>
-              ))}
-            </div>
-          </div>
-          <div className="border-t border-line pt-4">
-            <Link
-              href="/minha-conexao"
-              onClick={() => setMenuOpen(false)}
-              className="block rounded-lg bg-primary px-3 py-2.5 text-center text-sm font-bold text-white hover:bg-primary-dark"
-            >
-              Entrar na sua Conexão
-            </Link>
-            <p className="mt-2 text-center text-[11px] text-ink-faint">
-              {siteConfig.slogan}
-            </p>
-          </div>
-        </div>
+        <MobileMenuContent onNavigate={() => setMenuOpen(false)} />
       </Drawer>
     </>
   );

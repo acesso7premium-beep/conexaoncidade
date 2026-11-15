@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { t } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { siteConfig } from "@/lib/config";
 
@@ -6,7 +7,7 @@ import { siteConfig } from "@/lib/config";
  * Newsletter (seções 40/45) — inscrição real com consentimento LGPD,
  * anti-duplicidade e unsubscribe por token. A seção nunca derruba a Home.
  */
-export function NewsletterCta() {
+export async function NewsletterCta() {
   return (
     <section
       aria-labelledby="newsletter-titulo"
@@ -14,11 +15,10 @@ export function NewsletterCta() {
     >
       <div>
         <h2 id="newsletter-titulo" className="font-editorial text-xl font-bold text-ink md:text-2xl">
-          Receba o resumo da sua cidade
+          {await t("newsletter.titulo")}
         </h2>
         <p className="mt-1 max-w-xl text-sm text-ink-soft">
-          As principais notícias de Cotia e região, direto no seu e-mail — ou
-          crie sua Conexão ID para alertas personalizados.
+          {await t("newsletter.descricao")}
         </p>
       </div>
       <form
@@ -29,18 +29,18 @@ export function NewsletterCta() {
         <input type="hidden" name="newsletter" value="geral" />
         <div className="flex gap-2">
           <label htmlFor="newsletter-email" className="sr-only">
-            Seu e-mail
+            {await t("newsletter.email")}
           </label>
           <input
             id="newsletter-email"
             type="email"
             name="email"
             required
-            placeholder="Seu e-mail"
+            placeholder={await t("newsletter.email")}
             className="h-11 min-w-0 flex-1 rounded-lg border border-line bg-background px-4 text-sm text-ink placeholder:text-ink-faint focus:border-primary focus:outline-2 focus:outline-offset-1 focus:outline-primary"
           />
           <Button type="submit" size="lg" className="h-11 shrink-0">
-            Assinar
+            {await t("newsletter.assinar")}
           </Button>
         </div>
         <label className="flex items-start gap-2 text-[11px] leading-snug text-ink-soft">
@@ -48,18 +48,18 @@ export function NewsletterCta() {
             type="checkbox"
             name="consent"
             required
-            className="mt-0.5 size-3.5 accent-[#f97316]"
+            className="mt-0.5 size-3.5 accent-[#FFC20A]"
           />
           <span>
-            Aceito receber e-mails e concordo com a{" "}
-            <Link href="/politica-de-privacidade" className="font-semibold text-primary-dark hover:underline">
-              Política de Privacidade
+            {await t("newsletter.consent")}{" "}
+            <Link href="/politica-de-privacidade" className="font-semibold text-ink underline hover:text-cnc-red">
+              {await t("label.politica_de_privacidade")}
             </Link>{" "}
-            (LGPD).
+            {await t("newsletter.lgpd")}
           </span>
         </label>
       </form>
-      <p className="text-[11px] leading-relaxed text-ink-faint md:hidden">
+      <p className="text-[11px] leading-relaxed text-ink-soft md:hidden">
         Ao assinar você concorda com a política de privacidade do {siteConfig.name}.
       </p>
     </section>

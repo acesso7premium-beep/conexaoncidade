@@ -16,7 +16,7 @@ export interface ValidationResult {
   errors: ValidationError[];
 }
 
-export type NewsItemDestaque = "none" | "manchete" | "secundaria" | "destaque";
+export type NewsItemDestaque = "none" | "home" | "featured" | "urgent";
 
 export interface NewsItemInput {
   categoria?: unknown;
@@ -35,7 +35,7 @@ export interface NewsItemInput {
 }
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const VALID_DESTAQUES: NewsItemDestaque[] = ["none", "manchete", "secundaria", "destaque"];
+const VALID_DESTAQUES: NewsItemDestaque[] = ["none", "home", "featured", "urgent"];
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);

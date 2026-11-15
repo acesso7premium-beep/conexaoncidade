@@ -9,7 +9,7 @@ const variants = {
   warning: "bg-warning/10 text-warning dark:bg-warning/20",
   danger: "bg-danger/10 text-danger dark:bg-danger/20",
   info: "bg-info/10 text-info dark:bg-info/20",
-  live: "bg-primary text-white",
+  live: "bg-primary text-black",
 } as const;
 
 const sizes = {
@@ -44,8 +44,8 @@ export function Badge({
     >
       {pulse && (
         <span className="relative flex size-1.5" aria-hidden>
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-75" />
-          <span className="relative inline-flex size-1.5 rounded-full bg-white" />
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-black opacity-75" />
+          <span className="relative inline-flex size-1.5 rounded-full bg-black" />
         </span>
       )}
       {children}

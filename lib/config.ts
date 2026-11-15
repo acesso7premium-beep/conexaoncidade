@@ -16,12 +16,14 @@ export const siteConfig = {
   name: "Conexão na Cidade",
   shortName: "Conexão",
   /** Produção: portal.conexaonacidade.com.br (o domínio raiz segue com o site atual até o cutover). */
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://portal.conexaonacidade.com.br",
-  slogan: "Tudo que acontece. Onde acontece. E como isso afeta você.",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://conexaonacidade.com.br",
+  slogan: "Tudo o que acontece na sua cidade, pertinho de você.",
   description:
     "Seu portal de notícias da região metropolitana. Informação de qualidade, 24 horas por dia.",
   defaultCity: { name: "Cotia", state: "SP" },
   searchPlaceholder: "Buscar notícias, serviços, eventos...",
+  /** Placeholder da busca dentro do menu mobile (Fase 1 do redesign). */
+  menuSearchPlaceholder: "O que você procura em Cotia?",
 } as const;
 
 export interface MenuItem {
@@ -75,20 +77,71 @@ export interface ShortcutItem {
  * URLs definitivas de cada vertical (Fase 8).
  */
 export const shortcutItems: ShortcutItem[] = [
-  { label: "Você no Google", href: "/busca?q=Você no Google", color: "blue", active: true },
-  { label: "Brasileirão", href: "/busca?q=Brasileirão", color: "green", active: true },
-  { label: "Censo SP", href: "/busca?q=Censo SP", color: "purple", active: true },
+  { label: "Você no Google", href: "/busca?q=Você no Google", color: "blue", active: false },
+  { label: "Brasileirão", href: "/busca?q=Brasileirão", color: "green", active: false },
+  { label: "Censo SP", href: "/busca?q=Censo SP", color: "purple", active: false },
   { label: "Conexões", href: "/conexoes", color: "orange", active: true },
-  { label: "ENEM", href: "/busca?q=ENEM", color: "teal", active: true },
-  { label: "Fake News", href: "/busca?q=Fake News", color: "red", active: true },
-  { label: "Escolar", href: "/busca?q=Escolar", color: "amber", active: true },
-  { label: "Imóveis", href: "/busca?q=Imóveis", color: "navy", active: true },
-  { label: "Guia Comercial", href: "/busca?q=Guia Comercial", color: "rose", active: true },
+  { label: "ENEM", href: "/busca?q=ENEM", color: "teal", active: false },
+  { label: "Fake News", href: "/busca?q=Fake News", color: "red", active: false },
+  { label: "Escolar", href: "/busca?q=Escolar", color: "amber", active: false },
+  { label: "Imóveis", href: "/busca?q=Imóveis", color: "navy", active: false },
+  { label: "Guia Comercial", href: "/busca?q=Guia Comercial", color: "rose", active: false },
 ];
 
 /** Somente chips ativos (seção 26 — dados configuráveis). */
 export function getActiveShortcuts(): ShortcutItem[] {
   return shortcutItems.filter((item) => item.active !== false);
+}
+
+/** Atalhos principais do menu mobile (grid 2x2 — seção 6 do prompt). */
+export interface MenuShortcut {
+  label: string;
+  description: string;
+  href: string;
+  icon: string;
+}
+
+export const menuShortcuts: MenuShortcut[] = [
+  { label: "Notícias", description: "Fique bem informado", href: "/ultimas", icon: "Newspaper" },
+  // Geoposicionamento só após consentimento — ver /perto (Fase 5).
+  { label: "Perto de mim", description: "Serviços e empresas próximas", href: "/perto", icon: "MapPin" },
+  { label: "Empresas", description: "Compre em Cotia", href: "/busca?q=Compre em Cotia", icon: "Store" },
+  { label: "Eventos", description: "O que está acontecendo", href: "/agenda", icon: "CalendarDays" },
+];
+
+/**
+ * REDE CONEXÃO (seção 8 do prompt) — cards do menu mobile.
+ * Estrutura dinâmica: novos produtos entram por aqui (nome, ícone,
+ * descrição, URL, cor, ordem, status e público) sem redesenhar o menu.
+ * URLs honestas: sem página dedicada, o card aponta para a busca real.
+ */
+export interface NetworkService {
+  slug: string;
+  name: string;
+  description: string;
+  href: string;
+  icon: string;
+  color: ShortcutColor;
+  /** Público-alvo futuro: "todos" | "membro" | "empresa" (permissão/perfil). */
+  audience?: "todos" | "membro" | "empresa";
+  /** Inativos somem sem quebrar o layout (mesmo padrão dos chips). */
+  active?: boolean;
+}
+
+export const networkServices: NetworkService[] = [
+  { slug: "conexao-premiada", name: "Conexão Premiada", description: "Participe e ganhe", href: "/busca?q=Conexão Premiada", icon: "Trophy", color: "orange", audience: "todos", active: true },
+  { slug: "compre-em-cotia", name: "Compre em Cotia", description: "Valorize o comércio local", href: "/busca?q=Compre em Cotia", icon: "ShoppingBag", color: "green", audience: "todos", active: true },
+  { slug: "voce-no-google", name: "Você no Google", description: "Sua empresa em destaque", href: "/anuncie", icon: "Search", color: "blue", audience: "empresa", active: true },
+  { slug: "conexao-id", name: "Conexão ID", description: "Sua conta no Conexão", href: "/minha-conexao", icon: "UserRound", color: "navy", audience: "todos", active: true },
+  { slug: "conexoes", name: "Conexões", description: "Pessoas e oportunidades", href: "/conexoes", icon: "Users", color: "purple", audience: "todos", active: true },
+  { slug: "escolar", name: "Escolar / Educa", description: "Educação em Cotia", href: "/servicos/educacao", icon: "GraduationCap", color: "amber", audience: "todos", active: true },
+  { slug: "imoveis", name: "Imóveis", description: "Comprar, alugar, investir", href: "/busca?q=Imóveis", icon: "Building2", color: "teal", audience: "todos", active: true },
+  { slug: "enem", name: "ENEM", description: "Estudo e oportunidades", href: "/busca?q=ENEM", icon: "BookOpen", color: "rose", audience: "todos", active: true },
+  { slug: "guia-comercial", name: "Guia Comercial", description: "Empresas e serviços", href: "/busca?q=Guia Comercial", icon: "Store", color: "red", audience: "todos", active: true },
+];
+
+export function getActiveNetworkServices(): NetworkService[] {
+  return networkServices.filter((item) => item.active !== false);
 }
 
 /** Cidades iniciais de cobertura (Fase 6 — vêm do banco). */

@@ -104,6 +104,7 @@ export default async function CityPage({
         </header>
 
         <div className="mt-8">
+          <AdSlot code="AD-CITY-01" page="city" citySlug={city.slug} className="mb-8" sponsorship />
           <AdSlot code="AD-CITY-01" page="city" citySlug={city.slug} className="mb-8" />
         </div>
 

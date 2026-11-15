@@ -65,7 +65,7 @@ export function VideoCard({ video, featured = false, className }: VideoCardProps
       </Link>
       <h3
         className={cn(
-          "mt-2 line-clamp-2 font-editorial font-bold leading-snug text-ink group-hover:text-primary-dark",
+          "mt-2 line-clamp-2 font-editorial font-bold leading-snug text-ink group-hover:text-cnc-red",
           featured ? "text-lg md:text-xl" : "text-sm md:text-base"
         )}
       >

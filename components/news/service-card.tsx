@@ -35,11 +35,11 @@ export function ServiceCard({ service }: { service: ServiceItem }) {
     >
       <span
         aria-hidden
-        className="flex size-11 items-center justify-center rounded-xl bg-primary-soft text-primary-dark transition-colors group-hover:bg-primary group-hover:text-white md:size-12"
+        className="flex size-11 items-center justify-center rounded-xl bg-primary-soft text-ink transition-colors group-hover:bg-primary group-hover:text-black md:size-12"
       >
         <Icon className="size-5 md:size-6" />
       </span>
-      <span className="text-xs font-semibold leading-tight text-ink group-hover:text-primary-dark md:text-sm">
+      <span className="text-xs font-semibold leading-tight text-ink group-hover:text-ink md:text-sm">
         {service.name}
       </span>
     </Link>

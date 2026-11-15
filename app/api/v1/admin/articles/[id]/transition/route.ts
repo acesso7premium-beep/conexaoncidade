@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { verifyCsrf } from "@/lib/auth/csrf";
 import { guardAdminApi } from "@/lib/auth/route-guard";
 import { apiError } from "@/lib/api/response";
@@ -49,6 +50,10 @@ export async function POST(
   if (result.error) {
     return adminRedirect(
 `/redacao/noticias/${id}?erro=` + encodeURIComponent(result.error));
+  }
+  // HOME-02: publicacao revalida a Home imediatamente (ISR 300s preservado)
+  if (action === "publicar" || action === "atualizar") {
+    revalidatePath("/");
   }
   return adminRedirect(
 `/redacao/noticias/${id}?ok=` + encodeURIComponent("Ação executada com sucesso."));

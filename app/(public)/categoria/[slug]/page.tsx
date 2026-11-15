@@ -1,5 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getLang } from "@/lib/i18n";
+import { DICTIONARIES, DEFAULT_LANG } from "@/lib/i18n/dictionaries";
+
+/** Traduz labels do config por chave derivada (fallback PT). */
+function labelKey(label: string): string {
+  return "label." + label.toLowerCase().trim().replace(/[^a-z0-9]+/g, "_");
+}
+export function trLabel(lang: string, label: string): string {
+  const key = labelKey(label);
+  return DICTIONARIES[lang as keyof typeof DICTIONARIES]?.[key]
+    ?? DICTIONARIES[DEFAULT_LANG][key] ?? label;
+}
+
 import { notFound } from "next/navigation";
 import { FolderOpen } from "lucide-react";
 import { ArticleGrid } from "@/components/pages/article-grid";
@@ -21,6 +34,7 @@ export async function generateMetadata({
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
+  const lang = await getLang();
   const { slug } = await params;
   const category = await getCategoryBySlugData(slug);
   if (!category) return { title: "Editoria não encontrada" };
@@ -28,7 +42,7 @@ export async function generateMetadata({
     title: category.name,
     description:
       category.description ??
-      `Notícias da editoria ${category.name} em Cotia e região metropolitana.`,
+      `Notícias da editoria ${trLabel(lang, category.name)} em Cotia e região metropolitana.`,
     path: `/categoria/${category.slug}`,
   });
 }
@@ -41,6 +55,7 @@ export default async function CategoryPage({
   params: Promise<{ slug: string }>;
   searchParams: Promise<{ page?: string; cidade?: string }>;
 }) {
+  const lang = await getLang();
   const { slug } = await params;
   const { page: pageParam, cidade } = await searchParams;
   const category = await getCategoryBySlugData(slug);
@@ -81,7 +96,7 @@ export default async function CategoryPage({
               Editoria
             </p>
             <h1 className="font-editorial text-2xl font-bold text-ink md:text-3xl">
-              {category.name}
+              {trLabel(lang, category.name)}
             </h1>
           </div>
         </header>
@@ -100,12 +115,13 @@ export default async function CategoryPage({
         </div>
 
         <div className="mt-6">
+          <AdSlot code="AD-CATEGORY-01" page="category" categorySlug={slug} className="mb-6" sponsorship />
           <AdSlot code="AD-CATEGORY-01" page="category" categorySlug={slug} className="mb-6" />
           <ArticleGrid
             eyebrow="Editoria"
             title={
               cidade
-                ? `${category.name} em ${cities.find((c) => c.slug === cidade)?.name ?? cidade}`
+                ? `${trLabel(lang, category.name)} em ${cities.find((c) => c.slug === cidade)?.name ?? cidade}`
                 : category.name
             }
             items={result.items}
@@ -114,7 +130,7 @@ export default async function CategoryPage({
             hrefBuilder={(p) =>
               `/categoria/${slug}?page=${p}${cidade ? `&cidade=${cidade}` : ""}`
             }
-            emptyMessage={`Nenhuma notícia publicada em ${category.name} ainda`}
+            emptyMessage={`Nenhuma notícia publicada em ${trLabel(lang, category.name)} ainda`}
           />
         </div>
 

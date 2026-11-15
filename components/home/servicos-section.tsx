@@ -20,15 +20,15 @@ export function ServicosSection() {
         ))}
         <Link
           href="/servicos"
-          className="group flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-primary/50 bg-primary-soft p-4 text-center transition-colors hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          className="group flex flex-col items-center justify-center gap-2 rounded-xl border border-primary bg-primary p-4 text-center transition-colors hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           <span
             aria-hidden
-            className="flex size-11 items-center justify-center rounded-xl bg-primary text-white md:size-12"
+            className="flex size-11 items-center justify-center rounded-xl bg-black/10 text-black md:size-12"
           >
             <ArrowRight className="size-5 md:size-6" />
           </span>
-          <span className="text-xs font-bold leading-tight text-primary-dark group-hover:text-white md:text-sm">
+          <span className="text-xs font-bold leading-tight text-black md:text-sm">
             Todos os serviços
           </span>
         </Link>

@@ -81,7 +81,7 @@ export async function importAndAutoApprove(params: {
   const actor = params.actor ?? (await getSystemActor());
 
   // Cria como rascunho — a matéria nunca nasce publicada sem auditoria.
-  let slug = slugify(params.normalizedInput.title).slice(0, 100) || `importado-${Date.now()}`;
+  let slug = slugify(params.normalizedInput.title).slice(0, 100).replace(/-+$/, "") || `importado-${Date.now()}`;
   let attempts = 0;
   while ((await db.query.articles.findFirst({ where: eq(articlesTable.slug, slug) })) && attempts < 20) {
     attempts += 1;

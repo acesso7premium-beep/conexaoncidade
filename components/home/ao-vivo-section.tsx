@@ -27,7 +27,7 @@ export function AoVivoSection({ items, status, message }: AoVivoSectionProps) {
         </h2>
         <Link
           href="/agora"
-          className="text-xs font-semibold text-primary-dark hover:underline"
+          className="text-xs font-semibold text-ink hover:underline"
         >
           Ver todas as atualizações
         </Link>

@@ -13,7 +13,8 @@ export interface ExtractedArticle {
   contentHtml: string | null;
   excerpt: string | null;
   imageUrl: string | null;
-  images: { url: string; alt?: string | null }[];
+  images: { url: string; alt: string | null; credit: string | null }[];
+  heroCredit: string | null;
   siteName: string | null;
   author: string | null;
   description: string | null;
@@ -58,16 +59,47 @@ export function extractFromHtml(html: string, baseUrl: string): ExtractedArticle
   const originalPublishedAt =
     parsedDate && !Number.isNaN(parsedDate.getTime()) ? parsedDate.toISOString() : null;
 
-  // Conteúdo principal: <article> > [role=main] > corpo com <p>
-  let main = doc.querySelector("article");
-  if (!main) main = doc.querySelector("[role=main]");
-  if (!main) main = doc.querySelector("main") ?? doc;
+  // Conteúdo principal: candidatos pontuados por densidade de parágrafos.
+  // Temas como JNews colocam <article> em cards de "relacionadas" antes da
+  // matéria — o primeiro <article> não é confiável (PADRÃO: fidelidade à fonte).
+  const candidates = [
+    "article",
+    "main",
+    "[role=main]",
+    "div.entry-content",
+    "div.post-content",
+    "div.content-inner",
+    ".jeg_inner_content",
+    ".td-post-content",
+    ".post-entry",
+  ];
+  let main: ReturnType<typeof doc.querySelector> = null;
+  let bestScore = -1;
+  for (const selector of candidates) {
+    const el = doc.querySelector(selector);
+    if (!el) continue;
+    const score = el.querySelectorAll("p").length * 10 + el.querySelectorAll("h2").length * 5;
+    if (score > bestScore) {
+      bestScore = score;
+      main = el;
+    }
+  }
+  // Fallback 1: nenhum container confiável; Fallback 2: a página inteira tem
+  // MUITO mais parágrafos que o melhor candidato (temas com conteúdo fora
+  // do container padrão — truncar viola o PADRÃO §7/§8).
+  const docScore = doc.querySelectorAll("p").length * 10 + doc.querySelectorAll("h2").length * 5;
+  if (!main || bestScore <= 0 || docScore > bestScore * 2) main = doc;
+  // Navegação, cabeçalho e rodapé nunca entram no conteúdo (modo página inteira)
+  const excludedNodes = new Set(doc.querySelectorAll("nav *, footer *, header *"));
 
   const paragraphs = main.querySelectorAll("p").map((p) => p.text.trim()).filter(Boolean);
 
   // <p>/<h2>/<blockquote>/<ul> preservados — listas nunca são removidas (seção 40)
+  const blockSelector =
+    main === doc ? "h2, p, blockquote" : "h2, p, blockquote, ul, ol";
   const blocks = main
-    .querySelectorAll("h1, h2, p, blockquote, ul, ol")
+    .querySelectorAll(blockSelector)
+    .filter((el) => !excludedNodes.has(el))
     .map((el) => {
       const tag = el.tagName.toLowerCase();
       if (tag === "p") {
@@ -95,12 +127,63 @@ export function extractFromHtml(html: string, baseUrl: string): ExtractedArticle
 
   // Imagens: og:image > twitter:image > primeira <img> do conteúdo
   const ogImage = resolve(meta("og:image") ?? meta("twitter:image"));
-  const contentImages = main
-    .querySelectorAll("img")
-    .map((img) => resolve(img.getAttribute("src")))
-    .filter((url): url is string => Boolean(url))
+  // Imagens da matéria: prioriza mídia WordPress (wp-content/uploads)
+  // quando o container é a página inteira (evita logos/banners do site).
+  const allImgs = doc.querySelectorAll("img");
+  const isSiteAsset = (raw: string) => /logo|favicon|icon\.|banner|selo|empty|placeholder|jeg-|dummy|bfi_thumb|bras(o|ao)|preloader|cidadao|acesso-rapido|selo-/i.test(raw);
+  const mediaImgs = allImgs.filter((img) => {
+    const raw = img.getAttribute("src") ?? img.getAttribute("data-src") ?? "";
+    const uploads = raw.includes("wp-content/uploads") || raw.includes("/uploads/");
+    return uploads && !isSiteAsset(raw);
+  });
+  // Fotos reais de notícia são recentes (2020+); assets genéricos dos sites
+  // municipais ficam em pastas antigas (ex.: /uploads/2019/).
+  const isOldAsset = (raw: string) => /\/uploads\/20(0\d|1[0-9])\//.test(raw);
+  const recentImgs = mediaImgs.filter((img) => {
+    const raw = img.getAttribute("src") ?? img.getAttribute("data-src") ?? "";
+    return !isOldAsset(raw);
+  });
+  // sem fotos recentes, mantém as disponíveis (fidelidade > ausência)
+  const chosenImgs = recentImgs.length > 0 ? recentImgs : mediaImgs;
+  const imageSource =
+    chosenImgs.length > 0
+      ? chosenImgs
+      : allImgs.filter((img) => {
+          const raw = img.getAttribute("src") ?? img.getAttribute("data-src") ?? "";
+          return !isSiteAsset(raw) && !isOldAsset(raw);
+        });
+  const contentImages = imageSource
+    .map((img) => {
+      const src = resolve(
+        img.getAttribute("src") ??
+          img.getAttribute("data-src") ??
+          img.getAttribute("data-lazy-src")
+      );
+      if (!src) return null;
+      const alt = img.getAttribute("alt")?.trim() || null;
+      // Crédito: legenda explícita (figcaption/wp-caption-text) quando existir
+      const fig = img.parentNode?.querySelector("figcaption");
+      const caption =
+        fig?.text.trim() ||
+        img.closest("figure")?.querySelector("figcaption, .wp-caption-text")?.text.trim() ||
+        null;
+      return { url: src, alt, credit: caption };
+    })
+    .filter((img): img is { url: string; alt: string | null; credit: string | null } =>
+      img !== null
+    )
     .slice(0, 12);
-  const imageUrl = ogImage ?? contentImages[0] ?? null;
+  const cleanOg = ogImage && !isSiteAsset(ogImage) ? ogImage : null;
+  const imageUrl = cleanOg ?? contentImages[0]?.url ?? null;
+  const heroCredit = contentImages[0]?.credit ?? null;
+  // A imagem principal (og:image) SEMPRE faz parte da lista — mesmo quando o
+  // tema guarda as demais fora do container de conteúdo (JNews).
+  const images =
+    contentImages.length > 0
+      ? contentImages
+      : cleanOg
+        ? [{ url: cleanOg, alt: null, credit: null }]
+        : [];
 
   return {
     title,
@@ -108,7 +191,8 @@ export function extractFromHtml(html: string, baseUrl: string): ExtractedArticle
     contentHtml,
     excerpt: meta("og:description") ?? meta("description") ?? paragraphs[0]?.slice(0, 300) ?? null,
     imageUrl,
-    images: contentImages.map((url) => ({ url })),
+    images,
+    heroCredit,
     siteName: meta("og:site_name"),
     author: meta("author") ?? meta("article:author"),
     description: meta("og:description") ?? meta("description"),

@@ -3,6 +3,7 @@ import { NewsCard } from "@/components/news/news-card";
 import { AoVivoSection } from "@/components/home/ao-vivo-section";
 import { WeatherCard } from "@/components/news/weather-card";
 import { AdSlot } from "@/components/ui/ad-slot";
+import { t } from "@/lib/i18n";
 import {
   getHeroArticles,
   getLiveUpdates,
@@ -24,7 +25,7 @@ export async function HeroSection() {
   ]);
 
   return (
-    <section aria-label="Destaques do momento" className="grid gap-6 lg:grid-cols-3">
+    <section aria-label={await t("home.destaques")} className="grid gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
         <ManchetePrincipal
           items={hero.items}
@@ -32,7 +33,7 @@ export async function HeroSection() {
           message={hero.message}
         />
         {secondary.status === "ok" && secondary.items.length > 0 && (
-          <div className="grid gap-4 sm:grid-cols-2" aria-label="Notícias secundárias">
+          <div className="grid gap-4 sm:grid-cols-2" aria-label={await t("home.secundarias")}>
             {secondary.items.map((article) => (
               <NewsCard key={article.id} article={article} variant="overlay" />
             ))}

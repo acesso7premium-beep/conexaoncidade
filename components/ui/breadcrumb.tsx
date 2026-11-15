@@ -22,7 +22,7 @@ export function Breadcrumb({ items }: { items: BreadcrumbItem[] }) {
               ) : item.href ? (
                 <Link
                   href={item.href}
-                  className="hover:text-primary-dark hover:underline"
+                  className="hover:text-cnc-red hover:underline"
                 >
                   {item.label}
                 </Link>

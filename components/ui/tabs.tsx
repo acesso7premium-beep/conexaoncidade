@@ -58,7 +58,7 @@ export function Tabs({
 
   return (
     <div
-      role="tablist"
+      role="group"
       aria-label={ariaLabel}
       className={cn(
         "flex flex-wrap gap-1 rounded-lg bg-surface p-1",
@@ -73,18 +73,16 @@ export function Tabs({
             ref={(el) => {
               tabRefs.current[index] = el;
             }}
-            role="tab"
+            type="button"
             id={`${baseId}-tab-${tab.id}`}
-            aria-selected={active}
-            aria-controls={`${baseId}-panel-${tab.id}`}
-            tabIndex={active ? 0 : -1}
+            aria-pressed={active}
             onClick={() => activate(tab.id)}
             onKeyDown={(e) => onKeyDown(e, index)}
             className={cn(
               "rounded-md px-3 py-1.5 text-xs font-semibold transition-colors md:text-sm",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
               active
-                ? "bg-background text-primary-dark shadow-card"
+                ? "bg-primary text-black shadow-card"
                 : "text-ink-soft hover:text-ink"
             )}
           >

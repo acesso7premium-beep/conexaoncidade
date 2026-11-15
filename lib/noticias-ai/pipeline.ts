@@ -42,7 +42,7 @@ const FETCH_HEADERS = {
 };
 
 /** Busca a página com segurança SSRF, timeout e limite de tamanho. */
-async function fetchPageSafe(url: string): Promise<string> {
+export async function fetchPageSafe(url: string): Promise<string> {
   const validated = await validatePublicHttpUrl(url);
   const response = await fetch(validated.toString(), {
     signal: AbortSignal.timeout(20_000),

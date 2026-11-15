@@ -29,7 +29,7 @@ export interface ArticleInput {
   imageCredit?: string | null;
   seoMetaTitle?: string | null;
   seoMetaDescription?: string | null;
-  destaque?: "none" | "manchete" | "secundaria" | "destaque";
+  destaque?: "none" | "home" | "featured" | "urgent";
   generateWebStory?: boolean;
   categoryId?: string | null;
   cityId?: string | null;
@@ -93,7 +93,7 @@ export async function slugExists(slug: string, excludeId?: string): Promise<bool
   return Boolean(row);
 }
 
-async function saveTags(db: NonNullable<ReturnType<typeof getDb>>, articleId: string, tagNames: string[]) {
+export async function saveTags(db: NonNullable<ReturnType<typeof getDb>>, articleId: string, tagNames: string[]) {
   if (tagNames.length === 0) return;
   // Remove tags atuais e recria (idempotente)
   await db.delete(articleTags).where(eq(articleTags.articleId, articleId));
@@ -130,7 +130,7 @@ async function writeAudit(
   });
 }
 
-async function writeVersion(
+export async function writeVersion(
   db: NonNullable<ReturnType<typeof getDb>>,
   articleId: string,
   editorId: string,
@@ -338,6 +338,16 @@ export async function transitionArticle(
     from: existing.status,
     to: result.nextStatus,
   });
+
+  if (action === "publicar" && row.status === "publicada") {
+    // Distribuição assíncrona (seções 14/67) — nunca bloqueia a publicação.
+    try {
+      const { enqueueForPublishedArticle } = await import("@/lib/jobs");
+      await enqueueForPublishedArticle(articleId, actor.actorId);
+    } catch (error) {
+      console.warn("Falha ao enfileirar distribuição:", String(error));
+    }
+  }
 
   return { article: row };
 }

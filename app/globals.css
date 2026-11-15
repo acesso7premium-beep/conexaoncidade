@@ -4,71 +4,103 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================
-   DESIGN TOKENS — Portal Conexão na Cidade
-   Fonte: mockup aprovado pelo proprietário.
-   Laranja vibrante como cor principal; fundo branco/cinza claro;
-   textos em azul-marinho escuro/grafite.
+   DESIGN TOKENS — Conexão na Cidade V3 (identidade oficial)
+   AMARELO #FFC20A + PRETO + BRANCO + VERMELHO #EB0201 (extraído
+   dos logos oficiais em public/brand/).
    Ver docs/DESIGN-SYSTEM.md — alterar tom somente com validação.
    ============================================================ */
 :root {
-  /* Marca — laranja */
-  --primary-orange: #f97316;
-  --primary-orange-dark: #c2410c;
-  --primary-orange-darker: #9a3412;
-  --primary-orange-light: #fdba74;
-  --primary-orange-soft: #fff3e6;
+  /* Marca — amarelo conexão */
+  --primary-orange: #FFC20A;
+  --primary-orange-dark: #D9A400;
+  --primary-orange-darker: #8F6B00;
+  --primary-orange-light: #FFD54D;
+  --primary-orange-soft: #FFF7E0;
 
-  /* Azul-marinho da marca + texto */
-  --navy: #10254e;
-  --navy-soft: #1d3a70;
-  --text-primary: #14213d;
-  --text-secondary: #4d5b73;
-  --text-tertiary: #8491a6;
+  /* Preto da marca + texto */
+  --navy: #000000;
+  --navy-soft: #1A1A1A;
+  --text-primary: #000000;
+  --text-secondary: #3F3F3F;
+  --text-tertiary: #737373;
 
   /* Superfícies */
-  --background: #ffffff;
-  --surface: #f5f6f8;
-  --surface-strong: #e9ecf1;
-  --border: #dfe3ea;
+  --background: #FFFFFF;
+  --surface: #FAFAFA;
+  --surface-strong: #F0F0F0;
+  --border: #E5E5E5;
 
   /* Estados */
-  --success: #15803d;
-  --warning: #b45309;
-  --danger: #b91c1c;
-  --info: #1d4ed8;
+  --success: #15803D;
+  --warning: #B38600;
+  --danger: #EB0201;
+  --info: #1D4ED8;
 
-  /* Ao vivo */
-  --live: #ea580c;
+  /* Ao vivo — vermelho oficial */
+  --live: #EB0201;
 
-  /* Sombras */
-  --shadow-card: 0 1px 2px rgb(16 37 78 / 0.06), 0 1px 3px rgb(16 37 78 / 0.1);
-  --shadow-card-hover: 0 4px 8px rgb(16 37 78 / 0.08), 0 8px 24px rgb(16 37 78 / 0.12);
+  /* Tokens oficiais CNC V3 (fonte única de cores novas) */
+  --cnc-yellow: #FFC20A;
+  --cnc-red: #EB0201;
+  --cnc-black: #000000;
+  --cnc-white: #FFFFFF;
+  --cnc-background: #FFFFFF;
+  --cnc-surface: #FAFAFA;
+  --cnc-surface-alt: #F0F0F0;
+  --cnc-border: #E5E5E5;
+  --cnc-text: #000000;
+  --cnc-text-secondary: #3F3F3F;
+  --cnc-muted: #737373;
+  --cnc-live: #EB0201;
+  --cnc-warning: #B38600;
+  --cnc-success: #15803D;
+  --cnc-focus: #EB0201;
+
+  /* Sombras neutras (preto) */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.06), 0 1px 3px rgb(0 0 0 / 0.08);
+  --shadow-card-hover: 0 4px 8px rgb(0 0 0 / 0.08), 0 8px 24px rgb(0 0 0 / 0.10);
 }
 
 /* Modo escuro — contraste AA validado em docs/ACCESSIBILITY.md */
 .dark {
-  --primary-orange: #fb923c;
-  --primary-orange-dark: #fdba74;
-  --primary-orange-darker: #fed7aa;
-  --primary-orange-soft: #3a1d07;
+  --primary-orange: #FFC20A;
+  --primary-orange-dark: #FFD54D;
+  --primary-orange-darker: #FFE28A;
+  --primary-orange-soft: #2A2400;
 
-  --navy: #274a8f;
-  --navy-soft: #335caf;
-  --text-primary: #e8edf6;
-  --text-secondary: #a9b4c8;
-  --text-tertiary: #74809a;
+  --navy: #FFFFFF;
+  --navy-soft: #E5E5E5;
+  --text-primary: #F5F5F5;
+  --text-secondary: #C7C7C7;
+  --text-tertiary: #8F8F8F;
 
-  --background: #0b1120;
-  --surface: #121a2c;
-  --surface-strong: #1b2540;
-  --border: #273352;
+  --background: #0A0A0A;
+  --surface: #141414;
+  --surface-strong: #1F1F1F;
+  --border: #2E2E2E;
 
-  --success: #4ade80;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --info: #60a5fa;
+  --success: #4ADE80;
+  --warning: #FFD54D;
+  --danger: #FF4D4D;
+  --info: #60A5FA;
 
-  --live: #fb923c;
+  --live: #FF4D4D;
+
+  --cnc-yellow: #FFC20A;
+  --cnc-red: #FF4D4D;
+  --cnc-black: #0A0A0A;
+  --cnc-white: #FFFFFF;
+  --cnc-background: #0A0A0A;
+  --cnc-surface: #141414;
+  --cnc-surface-alt: #1F1F1F;
+  --cnc-border: #2E2E2E;
+  --cnc-text: #F5F5F5;
+  --cnc-text-secondary: #C7C7C7;
+  --cnc-muted: #8F8F8F;
+  --cnc-live: #FF4D4D;
+  --cnc-warning: #FFD54D;
+  --cnc-success: #4ADE80;
+  --cnc-focus: #FFC20A;
 
   --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px rgb(0 0 0 / 0.4);
   --shadow-card-hover: 0 4px 8px rgb(0 0 0 / 0.35), 0 8px 24px rgb(0 0 0 / 0.45);
@@ -100,11 +132,171 @@
   --color-info: var(--info);
   --color-live: var(--live);
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  --font-editorial: var(--font-lora), Georgia, "Times New Roman", serif;
+  --color-cnc-yellow: var(--cnc-yellow);
+  --color-cnc-red: var(--cnc-red);
+  --color-cnc-black: var(--cnc-black);
+  --color-cnc-white: var(--cnc-white);
+  --color-cnc-background: var(--cnc-background);
+  --color-cnc-surface: var(--cnc-surface);
+  --color-cnc-surface-alt: var(--cnc-surface-alt);
+  --color-cnc-border: var(--cnc-border);
+  --color-cnc-text: var(--cnc-text);
+  --color-cnc-text-secondary: var(--cnc-text-secondary);
+  --color-cnc-muted: var(--cnc-muted);
+  --color-cnc-live: var(--cnc-live);
+  --color-cnc-warning: var(--cnc-warning);
+  --color-cnc-success: var(--cnc-success);
+  --color-cnc-focus: var(--cnc-focus);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  --font-editorial: var(--font-tipo-brasil), "Tipo Brasil Rounded", var(--font-inter), ui-sans-serif, sans-serif;
 
   --shadow-card: var(--shadow-card);
   --shadow-card-hover: var(--shadow-card-hover);
+}
+
+
+
+/* ============================================================
+   PÁGINA DE NOTÍCIA — Leitura editorial (referência: Agência Brasil)
+   Tokens + estilos do corpo, acessibilidade e impressão.
+   ============================================================ */
+:root {
+  /* Largura editorial confortável (referência 760px) */
+  --article-max-width: 760px;
+
+  /* Escala tipográfica do artigo (A- / A+) — passos 90/100/110/120/130 */
+  --article-font-scale: 1;
+
+  --article-body-size: 1.125rem;      /* ~18px no desktop */
+  --article-line-height: 1.7;
+  --article-h2-size: 1.625rem;        /* ~26px */
+  --article-meta-size: 0.875rem;      /* metadados 14px */
+  --article-caption-size: 0.8125rem;  /* legenda 13px */
+}
+
+/* Passos controlados de escala — sem zoom do navegador (seções 10/11) */
+html.cnc-fs-90 { --article-font-scale: 0.9; }
+html.cnc-fs-100 { --article-font-scale: 1; }
+html.cnc-fs-110 { --article-font-scale: 1.1; }
+html.cnc-fs-120 { --article-font-scale: 1.2; }
+html.cnc-fs-130 { --article-font-scale: 1.3; }
+
+/* ── Corpo editorial ── */
+.article-shell {
+  max-width: var(--article-max-width);
+  margin-inline: auto;
+}
+
+.article-content {
+  font-family: var(--font-editorial), sans-serif;
+  font-size: calc(var(--article-body-size) * var(--article-font-scale));
+  line-height: var(--article-line-height);
+  overflow-wrap: break-word;
+}
+
+.article-content > div > p,
+.article-content p {
+  margin: 0 0 1.5em;
+}
+
+/* LIDE — primeiro parágrafo com <strong> se destaca sem parecer caixa */
+.article-content > div > p:first-of-type {
+  font-size: 1.22em;
+  line-height: 1.6;
+  color: var(--text-primary);
+}
+
+.article-content h2 {
+  font-family: var(--font-editorial), sans-serif;
+  font-size: calc(var(--article-h2-size) * var(--article-font-scale));
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 2.4em 0 1em;
+  color: var(--text-primary);
+}
+
+.article-content h3 {
+  font-size: calc(1.2rem * var(--article-font-scale));
+  font-weight: 700;
+  margin: 2em 0 0.9em;
+}
+
+.article-content blockquote {
+  border-left: 3px solid var(--cnc-yellow);
+  margin: 1.8em 0;
+  padding: 0.4em 0 0.4em 1.2em;
+  font-style: italic;
+  color: var(--text-secondary);
+  background: transparent;
+}
+
+.article-content ul,
+.article-content ol {
+  margin: 0 0 1.5em;
+  padding-left: 1.4em;
+}
+
+.article-content li { margin-bottom: 0.5em; }
+.article-content ul li { list-style: disc; }
+
+/* Links claramente identificáveis — não só por cor */
+.article-content a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--cnc-yellow);
+  text-decoration-thickness: 2px;
+}
+.article-content a:hover { color: var(--cnc-red); }
+.article-content a:focus-visible {
+  outline: 2px solid var(--cnc-red);
+  outline-offset: 2px;
+}
+
+/* ── ALTO CONTRASTE (persistido em localStorage) ── */
+html.cnc-hc {
+  --text-primary: #000000;
+  --text-secondary: #111111;
+  --text-tertiary: #333333;
+  --background: #ffffff;
+  --surface: #ffffff;
+  --surface-strong: #ffffff;
+  --border: #000000;
+  --primary-orange: #000000;
+  --primary-orange-dark: #000000;
+  --cnc-yellow: #000000;
+  --cnc-red: #000000;
+  --live: #000000;
+  --navy: #000000;
+  --navy-soft: #000000;
+}
+html.cnc-hc a { text-decoration: underline !important; }
+html.cnc-hc .article-content a { color: #000; text-decoration-color: #000; }
+html.cnc-hc *:focus-visible { outline: 3px solid #000 !important; outline-offset: 2px; }
+
+/* ── MODO LEITURA (esconde distrações; mantém conteúdo/áudio/acessibilidade) ── */
+html.cnc-reading #site-header,
+html.cnc-reading #site-footer,
+html.cnc-reading [data-ads-slot] { display: none !important; }
+html.cnc-reading main { max-width: var(--article-max-width); padding-top: 1.5rem; }
+
+/* ── IMPRESSÃO (seção 52) ── */
+@media print {
+  #site-header,
+  #site-footer,
+  [data-ads-slot],
+  .skip-link,
+  .article-accessibility,
+  .article-share,
+  .language-switcher,
+  .related-section,
+  .vlibras-root,
+  .breadcrumb { display: none !important; }
+  .article-shell { max-width: 100%; }
+  body { background: #fff; color: #000; }
+  .article-content { font-size: 12pt; }
+  .article-content a::after { content: " (" attr(href) ")"; font-size: 9pt; }
 }
 
 /* ============================================================

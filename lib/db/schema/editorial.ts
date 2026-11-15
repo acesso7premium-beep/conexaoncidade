@@ -38,9 +38,9 @@ export const articleStatus = pgEnum("article_status", [
 
 export const articleDestaque = pgEnum("article_destaque", [
   "none",
-  "manchete",
-  "secundaria",
-  "destaque",
+  "home",
+  "featured",
+  "urgent",
 ]);
 
 export const sourceType = pgEnum("source_type", ["rss", "atom", "html", "api"]);
@@ -126,12 +126,18 @@ export const articles = pgTable(
     seoMetaDescription: text("seo_meta_descricao"),
     destaque: articleDestaque("destaque").notNull().default("none"),
     generateWebStory: boolean("generate_web_story").notNull().default(false),
+    /** Sobrescrita por notícia da distribuição (migration 0006) — {canal: modo}. */
+    distributionOverrides: jsonb("distribution_overrides").$type<Record<string, string>>(),
 
     status: articleStatus("status").notNull().default("rascunho"),
     /** Data original da fonte (seção 32) — nunca substituída pela data técnica. */
     originalPublishedAt: timestamp("original_published_at", { withTimezone: true }),
     /** Galeria da matéria (formato JSON editorial: imagem.galeria). */
     galleryImages: jsonb("gallery_images").$type<{ url: string; alt?: string | null; credit?: string | null }[]>(),
+    /** Identidade do artigo canônico (Conexão News FASE 2, migration 0007) —
+     *  fonte externa (ex.: "portalbsf") e id imutável do artigo de origem. */
+    sourceSystem: text("source_system"),
+    sourceArticleId: text("source_article_id"),
     /** SERVIÇO da notícia (seção 17): data, horário, local, endereço, preço, inscrição, prazo, telefone, WhatsApp, site. */
     serviceInfo: jsonb("service_info").$type<Record<string, string>>(),
     latitude: numeric("latitude"),
@@ -498,6 +504,7 @@ export const liveUpdates = pgTable(
     local: text("local"),
     categoryId: uuid("category_id").references(() => categories.id, { onDelete: "set null" }),
     url: text("url"),
+    imageUrl: text("image_url"),
     priority: livePriority("priority").notNull().default("info"),
     isActive: boolean("is_active").notNull().default(true),
     publishedBy: uuid("published_by").references(() => users.id, { onDelete: "set null" }),

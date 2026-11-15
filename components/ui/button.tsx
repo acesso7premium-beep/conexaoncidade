@@ -3,10 +3,10 @@ import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const variants = {
-  primary: "bg-primary text-white hover:bg-primary-dark",
+  primary: "bg-primary text-black hover:bg-primary-dark",
   secondary: "bg-navy text-white hover:bg-navy-soft",
   outline:
-    "border border-line bg-background text-ink hover:border-primary hover:text-primary-dark",
+    "border border-line bg-background text-ink hover:border-primary hover:text-cnc-red",
   ghost: "text-ink-soft hover:bg-surface hover:text-ink",
   danger: "bg-danger text-white hover:bg-danger/90",
 } as const;

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { Megaphone } from "lucide-react";
-import { selectAdForSlot, type AdContext } from "@/lib/ads/engine";
+import { getAdProvider } from "@/lib/ads/providers";
+import { selectSponsorshipForSlot, type AdContext } from "@/lib/ads/engine";
 import { recordAdImpression } from "@/lib/ads/events";
 import { getSession } from "@/lib/auth/session";
 import { cn } from "@/lib/utils";
@@ -14,6 +15,8 @@ export interface AdSlotProps {
   className?: string;
   /** false = mantém o espaço reservado quando vazio (sem CLS). */
   collapseWhenEmpty?: boolean;
+  /** true = selo discreto "Oferecimento" (patrocínio de editoria/cidade, seções 13/14/62). */
+  sponsorship?: boolean;
 }
 
 function deviceFromUserAgent(userAgent: string): AdContext["device"] {
@@ -42,24 +45,72 @@ export async function AdSlot({
   categorySlug,
   className,
   collapseWhenEmpty = true,
+  sponsorship = false,
 }: AdSlotProps) {
   const headerList = await headers();
   const device = deviceFromUserAgent(headerList.get("user-agent") ?? "");
   const session = await getSession();
   const isAdmin = session && ["administrador", "editor_chefe", "editor"].includes(session.role);
 
-  const creative = await selectAdForSlot({
-    slotCode: code,
-    page,
-    citySlug,
-    categorySlug,
-    device,
-    sessionKey: await sessionKeyForAds(),
-  });
+  const creative = await (sponsorship
+    ? selectSponsorshipForSlot({
+        slotCode: code,
+        page,
+        citySlug,
+        categorySlug,
+        device,
+        sessionKey: await sessionKeyForAds(),
+      })
+    : getAdProvider().selectCreative({
+        slotCode: code,
+        page,
+        citySlug,
+        categorySlug,
+        device,
+        sessionKey: await sessionKeyForAds(),
+      }));
 
   if (!creative) {
     if (collapseWhenEmpty) return null;
     return null; // nunca reservar espaço vazio — sem CLS (seção 70)
+  }
+
+  if (sponsorship) {
+    // PATROCÍNIO — selo discreto, nunca altera a identidade editorial (seção 62)
+    return (
+      <aside
+        aria-label="Patrocínio"
+        data-ads-slot="true"
+        className={cn(
+          "flex items-center gap-3 rounded-lg border border-line bg-surface px-4 py-2.5",
+          className
+        )}
+      >
+        <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink-faint">
+          Oferecimento:
+        </span>
+        <Link
+          href={`/ads/click/${creative.clickToken}`}
+          className="flex min-w-0 items-center gap-2 font-semibold text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {creative.fileUrl && (
+            // eslint-disable-next-line @next/next/no-img-element -- criativo externo
+            <img
+              src={creative.fileUrl}
+              alt=""
+              loading="lazy"
+              className="h-6 w-auto max-w-24 rounded object-contain"
+            />
+          )}
+          <span className="truncate">{creative.alt ?? creative.campaignName}</span>
+        </Link>
+        {isAdmin && (
+          <span className="ml-auto rounded bg-primary px-1.5 py-0.5 text-[9px] font-bold text-white">
+            {code}
+          </span>
+        )}
+      </aside>
+    );
   }
 
   // Impressão real apenas quando renderizado (bots não contam)
@@ -84,9 +135,10 @@ export async function AdSlot({
     return (
       <aside
         aria-label="Conteúdo publicitário"
+        data-ads-slot="true"
         className={cn("relative rounded-xl border border-primary/40 bg-primary-soft/60 p-4", className)}
       >
-        <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.18em] text-primary-darker">
+        <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.18em] text-ink">
           <Megaphone className="size-3" aria-hidden />
           {label}
         </p>
@@ -108,7 +160,7 @@ export async function AdSlot({
               {creative.alt ?? creative.campaignName}
             </span>
             {creative.cta && (
-              <span className="mt-0.5 block text-xs font-bold text-primary-dark">
+              <span className="mt-0.5 block text-xs font-bold text-ink">
                 {creative.cta} →
               </span>
             )}
@@ -127,6 +179,7 @@ export async function AdSlot({
   return (
     <aside
       aria-label="Publicidade"
+      data-ads-slot="true"
       className={cn("relative flex justify-center overflow-hidden rounded-lg", className)}
     >
       <Link href={clickHref} className="block w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">

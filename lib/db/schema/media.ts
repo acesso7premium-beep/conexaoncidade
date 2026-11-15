@@ -140,6 +140,8 @@ export const webstorySlides = pgTable(
       .notNull()
       .references(() => webstories.id, { onDelete: "cascade" }),
     mediaId: uuid("media_id").references(() => media.id, { onDelete: "set null" }),
+    /** URL de imagem do feed externo (migration 0006 — sem linha em media). */
+    imageUrl: text("image_url"),
     text: text("text"),
     position: integer("position").notNull().default(0),
     linkUrl: text("link_url"),

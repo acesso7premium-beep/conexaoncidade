@@ -51,7 +51,15 @@ Este projeto **não usa conteúdo fictício**: sem lorem ipsum, sem notícias
 inventadas, sem URLs de imagem falsas, sem analytics fingidos. Seções sem
 dados renderizam estados vazios claros até a fase correspondente conectar.
 
+## Distribuição Multicanal
+
+Web Stories, traduções EN/ES, Telegram, WhatsApp (Evolution) e Conexão ID
+rodam em fila própria com backoff e auditoria — ver `docs/DISTRIBUICAO.md`.
+Canais sem credenciais (Meta/LinkedIn/X) aparecem com estado honesto no
+painel `/redacao/distribuicao` e nunca simulam publicação.
+
 ## Documentação
 
 `docs/` — ARCHITECTURE, DATABASE, DESIGN-SYSTEM, EDITORIAL, API, CMS, SEO,
-ACCESSIBILITY, SECURITY, MIGRATION, DEPLOYMENT, BACKUP, CHANGELOG.
+ACCESSIBILITY, SECURITY, MIGRATION, DEPLOYMENT, BACKUP, DISTRIBUICAO,
+CHANGELOG.

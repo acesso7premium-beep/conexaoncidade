@@ -23,7 +23,7 @@ export function ArticleMap({ latitude, longitude, cityName }: ArticleMapProps) {
     <section aria-labelledby="mapa-titulo">
       <h2
         id="mapa-titulo"
-        className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary-dark"
+        className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-ink"
       >
         <MapPin className="size-4" aria-hidden />
         Onde aconteceu{cityName ? ` — ${cityName}` : ""}
@@ -39,7 +39,7 @@ export function ArticleMap({ latitude, longitude, cityName }: ArticleMapProps) {
           href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=15/${lat}/${lng}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="font-semibold text-primary-dark hover:underline"
+          className="font-semibold text-ink hover:underline"
         >
           Abrir no OpenStreetMap
         </a>

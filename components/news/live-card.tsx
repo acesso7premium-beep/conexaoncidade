@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { formatTimePtBR } from "@/lib/format";
 import type { LiveUpdate } from "@/lib/types/content";
@@ -16,11 +19,33 @@ export interface LiveCardProps {
 
 /** Atualização cronológica do Conexão Agora (AO VIVO). */
 export function LiveCard({ update, className }: LiveCardProps) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const imageRef = useRef<HTMLImageElement>(null);
+
+  useEffect(() => {
+    const el = imageRef.current;
+    if (el && el.complete && el.naturalWidth === 0) setImageFailed(true);
+  }, [update.imageUrl]);
   const content = (
     <li className={cn("border-l-2 py-2 pl-3", PRIORITY_BORDER[update.priority], className)}>
+      <div className="flex gap-3">
+        {update.imageUrl && !imageFailed && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={update.imageUrl}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            ref={imageRef}
+            onError={() => setImageFailed(true)}
+            className="mt-1 size-14 shrink-0 rounded-md object-cover ring-1 ring-line"
+          />
+        )}
+        <div className="min-w-0 flex-1">
       <time
         dateTime={update.time}
-        className="text-xs font-bold tabular-nums text-primary-dark"
+        className="text-xs font-bold tabular-nums text-ink"
       >
         {formatTimePtBR(update.time)}
       </time>
@@ -37,6 +62,8 @@ export function LiveCard({ update, className }: LiveCardProps) {
           .filter(Boolean)
           .join(" · ")}
       </p>
+        </div>
+      </div>
     </li>
   );
 

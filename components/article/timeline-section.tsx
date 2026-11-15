@@ -30,7 +30,7 @@ export function TimelineSection({ topicName, items }: TimelineSectionProps) {
         <div>
           <h2
             id="entenda-titulo"
-            className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary-dark"
+            className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-ink"
           >
             <History className="size-4" aria-hidden />
             Entenda o assunto
@@ -48,14 +48,14 @@ export function TimelineSection({ topicName, items }: TimelineSectionProps) {
               aria-hidden
               className="absolute -left-[5px] top-1.5 size-2 rounded-full bg-primary"
             />
-            <p className="text-xs font-bold tabular-nums text-primary-dark">
+            <p className="text-xs font-bold tabular-nums text-ink">
               <time dateTime={item.publishedAt}>
                 {formatDatePtBR(item.publishedAt)} às {formatTimePtBR(item.publishedAt)}
               </time>
             </p>
             <Link
               href={`/noticia/${item.slug}`}
-              className="mt-0.5 block text-sm font-semibold leading-snug text-ink hover:text-primary-dark hover:underline"
+              className="mt-0.5 block text-sm font-semibold leading-snug text-ink hover:text-cnc-red hover:underline"
             >
               {item.title}
             </Link>

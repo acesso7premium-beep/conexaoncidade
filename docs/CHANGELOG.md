@@ -3,18 +3,153 @@
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) +
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [0.8.1] — 2026-09-18
+## [0.10.1] — 2026-09-30
 
-### Corrigido
-- `proxy.ts` devolvia 404 real para rotas existentes que faltavam na
-  lista `KNOWN_FIRST_SEGMENTS`: `/minha-conexao` (placeholder Conexão ID)
-  e `/news-sitemap.xml` (sitemap do Google News). Ambos adicionados —
-  verificado em produção: 200 nas duas rotas, 404 real preservado em
-  rota inexistente, home/login 200.
-- Resposta 404 do proxy agora envia `Cache-Control: no-store` — sem
-  isso, navegadores podiam manter o 404 antigo em cache e continuar
-  mostrando "Página não encontrada" mesmo depois de a rota ser corrigida.
+### Fechamento operacional, segurança e validação E2E
 
+- **Fila**: 401/403 de Telegram/WhatsApp/Conexão ID viram não-tentáveis
+  (`status: nao_configurado` na primeira resposta, sem backoff inútil);
+  `GET /api/v1/health` agora expõe contadores da fila (`queue.jobs_*`).
+- **SEO**: hreflang simétrico nas páginas traduzidas — EN e ES listam
+  pt-BR + en + es quando a tradução irmã existe.
+- **Fuso horário**: processo PM2 fixado em `America/Sao_Paulo` (a VPS
+  estava em Europe/Berlin); timestamps internos seguem UTC.
+- **Segurança**: rotação da `CONEXAO_ID_SERVICE_KEY` (openssl rand -hex 32;
+  valor antigo descartado e nunca logado); `.env` restrito a 0600.
+- **Testes**: suíte 81/81 — corrigido teste instável do relógio em
+  ads.test.ts (datas em componentes locais, independentes de TZ).
+- **E2E controlado**: artigo de teste criado → publicado → traduções EN/ES
+  reais → Web Story → URLs verificadas → artigo e derivados removidos;
+  canal Conexão ID honestamente `nao_configurado` (chave rotacionada
+  aguardando sincronização no serviço — ação externa).
+
+## [0.10.0] — 2026-09-30
+
+### Adicionado — Web Stories reais, distribuição social e traduções EN/ES
+- **Traduções**: tabela `article_translations` (migration 0006), serviço DeepSeek
+  com preservação rigorosa de fatos/HTML, rotas reais `/en/news/[slug]` e
+  `/es/noticia/[slug]` (canonical por idioma, hreflang, JSON-LD), seletor
+  POR/ENG/ESP com links reais, geração assíncrona na publicação e
+  regeneração no painel.
+- **Web Stories**: gerador (`lib/services/webstory-generator.ts`) com 5-10
+  telas derivadas só de dados/imagens reais + CTA final; página pública
+  `/webstories/[slug]` com player (toque/teclado/progresso); sitemap
+  dedicado `/sitemap-webstories.xml`.
+- **Distribuição**: fila `distribution_jobs` (UNIQUE article+canal =
+  idempotência) com backoff 1/5/30/60/120 min e dead-letter; hook na
+  publicação (nunca bloqueia); publishers reais de Telegram e WhatsApp
+  (Evolution, alvo configurado); Conexão ID como canal (POST
+  /api/content/news via X-Service-Key); Meta/LinkedIn/X em
+  AGUARDANDO_CREDENCIAL (compartilhamento manual por URL oficial ativo).
+- **Painel**: `/redacao/distribuicao` (modos por canal + status por notícia
+  + Reenviar/Regenerar) e `/redacao/webstories` reais, com auditoria.
+- **Conexão ID**: corrigido bug de ORDER BY no feed (500) e adicionada
+  autenticação por service key no middleware de auth.
+- Provas E2E: EN/ES publicadas de verdade (HTTP 200, conteúdo traduzido,
+  hreflang/canonical), Web Story com 8 telas ao vivo, sitemap 200.
+## [0.9.2] — 2026-09-30
+
+### Alterado — Redesign da página de notícia (padrão Agência Brasil)
+- **Fonte real identificada tecnicamente**: `Tipo Brasil Rounded` (tipografia
+  oficial EBC/Gov.br, pesos 400/600/700/850, OTF self-hosted em
+  `public/fonts/`) — usada em TODO o texto editorial; Inter mantida na
+  interface (mesma cadeia de fallback da Agência Brasil).
+- Hierarquia tipográfica editorial: título `clamp(2rem,4vw,3.3rem)`, linha
+  fina `clamp(1.15rem,2vw,1.5rem)`, corpo ~18px com line-height 1.7,
+  H2 ~26px, metadados 14px, legenda 13px; largura de leitura 760px.
+- Estrutura nova da matéria: chapéu → título → subtítulo → autoria/data/
+  cidade → **tempo de leitura** (200 palavras/min, runtime) → barra de
+  acessibilidade → áudio → compartilhamento → imagem hero (legenda/crédito)
+  → corpo → galeria → fonte → tags → compartilhamento final → Leia também →
+  Mais notícias.
+- **Acessibilidade**: A−/A+ (escala tipográfica 90–130% sem zoom, persistida
+  em localStorage), alto contraste (tokens próprios), modo leitura (esconde
+  header/footer/publicidade), restaurar padrão, foco visível, teclado,
+  skip-link preservado, VLibras oficial (posicionado acima da âncora mobile).
+- **Áudio**: player com Web Speech API pt-BR (título+subtítulo+corpo),
+  play/pause/retomar, progresso, velocidade 1x–2x e posição lembrada por
+  notícia; TTS de servidor plugável no futuro sem mudar a UI.
+- **Compartilhamento**: WhatsApp, Facebook, X, LinkedIn (SVG próprio — a
+  marca saiu das bibliotecas de ícones), Telegram, copiar link com
+  feedback "Link copiado" e Web Share API no mobile.
+- **Idiomas**: seletor POR|ENG|ESP estruturado (PT ativo; traduções futuras
+  como versões derivadas, nunca sobrescrevendo a original).
+- **Galeria** leve (teclado/touch/setas, sem repetir a hero), cards de
+  "Leia também" (relacionadas) e "Mais notícias" (recentes, mesma cidade).
+- **Performance/SEO**: hero via otimizador do Next para fontes oficiais
+  (remotePatterns cotia.sp.gov.br), meta description/canonical/NewsArticle
+  preservados, analytics de eventos do artigo (rota POST sem PII com
+  allowlist e rate limit), CSS de impressão, dados da publicação original
+  sempre preservados ("Atualizada em" adicional).
+- Testes: 80/81 (falha única pré-existente do relógio em ads.test.ts) ·
+  typecheck/build limpos · Lighthouse do artigo: Acessibilidade 100,
+  SEO 92–100, Best Practices 92–96, Performance 59–70 (TBT/hidratação de
+  framework — pré-existente; relatório completo em
+  `RELATORIO-REDESIGN-NOTICIA.md`).
+
+## [0.9.1] — 2026-09-21
+
+### Adicionado — Conexão Ads: expansão de veiculação e patrocínio
+- Inserção segura de publicidade na matéria (`lib/ads/article-insertion.ts`):
+  fatia o HTML editorial somente após `</p>` de nível superior — nunca no
+  lide, entre heading e parágrafo, dentro de lista/tabela/blockquote;
+  quantidade por tamanho do conteúdo (curta ≤1, média ≤2, longa ≤3,
+  muito longa ≤4) com distância mínima (seções 21-24).
+- Âncora mobile `AD-MOBILE-ANCHOR` (ativa): barra fixa inferior fechável,
+  veiculada só em mobile, com frequency cap do motor (seção 31).
+- Banner do player `AD-TV-01` (ativa) no Conexão TV; pré-roll/mid-roll e
+  interstitial como INFRASTRUTURA inativa (migration 0005) — ativam só com
+  integração de player/allowlist (seções 28-32).
+- Patrocínio visual (seções 13/14/62): selo discreto "Oferecimento" nas
+  páginas de categoria e cidade via `selectSponsorshipForSlot` (produtos
+  patrocinio-editoria/patrocinio-cidade); nunca altera a identidade editorial.
+- Abstração `lib/ads/providers.ts`: DirectAdsProvider (padrão) +
+  GoogleAdManagerProvider preparado — só ativa com credenciais reais
+  (seções 65/66).
+- Testes: `tests/article-ads.test.ts` (8 testes — quantidade por tamanho,
+  remontagem exata do HTML, nunca no lide, nunca após heading, nunca
+  dentro de lista/blockquote, provider default).
+
+## [0.9.0] — 2026-09-21
+
+### Alterado — Identidade Visual CNC V3 (redesign completo do portal)
+- Nova identidade oficial: AMARELO #FFC20A + PRETO + BRANCO + VERMELHO #EB0201
+  (vermelho extraído dos logos oficiais). Tokens antigos remapeados em
+  `app/globals.css` + tokens novos `--cnc-*` (fonte única de cor).
+- Logos oficiais (11 arquivos PNG) importados para `public/brand/`
+  (logo/icon/favicon/social) — originais preservados em
+  `~/Imagens/LOGO-CNCV3`.
+- Header: barra superior amarela com texto preto (cidade + data +
+  acessibilidade + Conexões + Entrar); logo horizontal oficial (09) no
+  desktop e ícone oficial (05) no mobile, sem overflow; busca com botão
+  amarelo de ícone preto; "Ao vivo agora" em vermelho oficial.
+- Navegação: item ativo preto com indicador amarelo; chips de atalhos
+  fora da paleta arco-íris (amarelo/preto/vermelho/neutro).
+- Footer preto com símbolo oficial (07) + texto HTML acessível; botões
+  primários amarelos com texto preto; badges AO VIVO com pulso preto.
+- Seções da home ajustadas para contraste AA: ranking em vermelho,
+  card "Todos os serviços" amarelo sólido, hover preto sobre amarelo,
+  newsletter com checkbox amarelo, placeholder de imagem com ícone
+  oficial (05) — nunca imagem quebrada.
+- Favicon oficial gerado do arquivo mestre 11 (16–512 + .ico +
+  apple-touch + android-chrome); manifest PWA com theme_color #FFC20A;
+  OG default 1200x630 com identidade oficial.
+- SEO: título explícito da home (Next 16 não herdava o default do
+  layout), JSON-LD com logo /icon.png, canonical no domínio principal
+  conexaonacidade.com.br, meta theme-color amarelo.
+- Acessibilidade: tabs convertidas para ARIA válido (aria-pressed),
+  contraste do rodapé da newsletter corrigido, placeholder com alt
+  obrigatório preservado.
+- Correção pré-existente: `proxy.ts` não conhecia `brand`, `manifest`
+  e `ads.txt` (404 em assets públicos do public/); segmentos
+  adicionados + 404 page na identidade V3.
+
+### Testes
+- Build + typecheck + 71/72 testes passam (1 falha pré-existente:
+  `ads.test.ts` "respeita janela de horário" — usa relógio real e
+  falha fora do horário 09h–18h).
+- Lighthouse desktop: Performance 91 · A11y 90→(re-run) · Best
+  Practices 100 · SEO 92→(re-run).
 ## [0.8.0] — 2026-09-17
 
 ### Adicionado — Conexão Ads (plataforma de publicidade)

@@ -4,6 +4,7 @@ import { liveUpdates } from "@/lib/db/schema/editorial";
 import { videos } from "@/lib/db/schema/media";
 import { getProvider } from "@/lib/providers/registry";
 import { queryArticles } from "@/lib/data/articles";
+import { getLang } from "@/lib/i18n";
 import type {
   ArticleLite,
   DataResult,
@@ -51,8 +52,23 @@ function isUnconfigured(): boolean {
   return getDb() === null;
 }
 
+/**
+ * DESTAQUE_AUTOMATICO (HOME-02, 07/10/2026): a manchete principal e a
+ * MAIS RECENTE publicada — mesma fonte canonica de "AO VIVO" e
+ * "Ultimas noticias" (queryArticles), sem filtro de destaque manual.
+ * O campo destaque (featured/home/urgent) foi PRESERVADO no painel e
+ * no schema para fixacao editorial futura (DESTAQUE_EDITORIAL); por
+ * padrao a Home nao o consulta (acao explicita re-ligara o override).
+ */
+export function highlightsFromLatest<T>(items: T[], secondaryCount = 6): {
+  main: T | null;
+  secondary: T[];
+} {
+  return { main: items[0] ?? null, secondary: items.slice(1, 1 + secondaryCount) };
+}
+
 export async function getHeroArticles(): Promise<DataResult<HeroArticle>> {
-  const result = await queryArticles({ destaque: "manchete", page: 1, limit: 1 }).catch(
+  const result = await queryArticles({ page: 1, limit: 1, lang: await getLang() }).catch(
     () => null
   );
   if (!result) {
@@ -62,20 +78,24 @@ export async function getHeroArticles(): Promise<DataResult<HeroArticle>> {
     return {
       items: [],
       status: "unconfigured",
-      message: "A redação ainda não publicou manchetes",
+      message: "A redação ainda não publicou notícias",
     };
   }
-  return toResult(result.items, "A redação ainda não publicou manchetes");
+  return toResult(result.items, "A redação ainda não publicou notícias");
 }
 
 export async function getSecondaryArticles(): Promise<DataResult<ArticleLite>> {
-  const result = await queryArticles({ destaque: "secundaria", page: 1, limit: 3 }).catch(
+  // 7 itens: o primeiro e a manchete principal (dedup por construcao —
+  // mesma query canonica ordenada); os 6 seguintes preenchem os cards
+  // secundarios em ordem cronologica decrescente (o 6o preserva o grid
+  // visual atual de 2 colunas — sem redesenho da Home).
+  const result = await queryArticles({ page: 1, limit: 7, lang: await getLang() }).catch(
     () => null
   );
   if (!result) {
     return { items: [], status: "error", message: "Não foi possível atualizar esta seção." };
   }
-  return toResult(result.items, "");
+  return toResult(highlightsFromLatest(result.items).secondary, "");
 }
 
 export async function getLiveUpdates(): Promise<DataResult<LiveUpdate>> {
@@ -94,6 +114,7 @@ export async function getLiveUpdates(): Promise<DataResult<LiveUpdate>> {
         time: row.time.toISOString(),
         title: row.title,
         description: row.description,
+        imageUrl: row.imageUrl,
         city: row.city
           ? { slug: row.city.slug, name: row.city.name, state: row.city.state ?? undefined }
           : null,

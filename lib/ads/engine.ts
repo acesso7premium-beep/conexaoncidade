@@ -5,6 +5,7 @@ import {
   adCampaignSlots,
   adCreatives,
   adEvents,
+  adProducts,
   adSlots,
 } from "@/lib/db/schema/business";
 import { createClickToken } from "@/lib/ads/tracking";
@@ -51,6 +52,8 @@ export interface SelectedCreative {
   viewport: string;
   /** TRUE para card nativo (sempre identificado como publicidade). */
   native: boolean;
+  /** Slug do produto comercial (seções 6/7) — patrocinio-* para oferecimento. */
+  productSlug: string | null;
 }
 
 /** MATCH DE SEGMENTAÇÃO — função pura e testável (seção 84). */
@@ -93,8 +96,10 @@ function toMinutes(value?: string): number | null {
   return hours * 60 + minutes;
 }
 
-/** Seleciona o criativo para a posição — null quando vazio (colapsa). */
-export async function selectAdForSlot(context: AdContext): Promise<SelectedCreative | null> {
+async function selectForSlot(
+  context: AdContext,
+  options?: { sponsorship?: boolean }
+): Promise<SelectedCreative | null> {
   const db = getDb();
   if (!db) return null;
 
@@ -126,13 +131,18 @@ export async function selectAdForSlot(context: AdContext): Promise<SelectedCreat
       alt: adCreatives.alt,
       cta: adCreatives.cta,
       viewport: adCreatives.viewport,
+      productSlug: adProducts.slug,
     })
     .from(adCampaigns)
     .innerJoin(adCampaignSlots, sql`${adCampaignSlots.campaignId} = ${adCampaigns.id}`)
     .innerJoin(adCreatives, sql`${adCreatives.campaignId} = ${adCampaigns.id}`)
+    .leftJoin(adProducts, sql`${adProducts.id} = ${adCampaigns.productId}`)
     .where(
       and(
         sql`${adCampaignSlots.slotId} = ${slot.id}`,
+        ...(options?.sponsorship
+          ? [sql`${adProducts.slug} IN ('patrocinio-editoria', 'patrocinio-cidade')`]
+          : []),
         eq(adCampaigns.status, "ativa"),
         eq(adCampaigns.isActive, true),
         eq(adCreatives.active, true),
@@ -209,5 +219,23 @@ export async function selectAdForSlot(context: AdContext): Promise<SelectedCreat
     clickToken: createClickToken(chosen.campaignId, chosen.creativeId),
     viewport: chosen.viewport,
     native: chosen.creativeType === "native",
+    productSlug: chosen.productSlug ?? null,
   };
+}
+
+/** Seleciona o criativo para a posição — null quando vazio (colapsa). */
+export async function selectAdForSlot(
+  context: AdContext
+): Promise<SelectedCreative | null> {
+  return selectForSlot(context);
+}
+
+/**
+ * PATROCÍNIO (seções 13/14/62) — campanhas dos produtos
+ * patrocinio-editoria / patrocinio-cidade para o selo "Oferecimento".
+ */
+export async function selectSponsorshipForSlot(
+  context: AdContext
+): Promise<SelectedCreative | null> {
+  return selectForSlot(context, { sponsorship: true });
 }

@@ -41,7 +41,8 @@ export interface ArticleLite {
   category: CategoryRef | null;
   city: CityRef | null;
   image: ArticleImage | null;
-  publishedAt: string; // ISO 8601
+  publishedAt: string; // ISO 8601 (entrada no portal)
+  originalPublishedAt?: string | null; // data editorial da fonte (PADRÃO §6)
   updatedAt?: string | null;
   readingTimeMin?: number | null;
 }
@@ -54,6 +55,7 @@ export interface HeroArticle extends ArticleLite {
 /** Atualização do Conexão Agora (AO VIVO). */
 export interface LiveUpdate {
   id: string;
+  imageUrl?: string | null;
   time: string; // ISO 8601
   title: string;
   description?: string | null;

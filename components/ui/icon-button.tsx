@@ -19,7 +19,7 @@ const variants = {
   ghost: "text-ink-soft hover:bg-surface hover:text-ink",
   solid: "bg-primary text-white hover:bg-primary-dark",
   outline:
-    "border border-line bg-background text-ink hover:border-primary hover:text-primary-dark",
+    "border border-line bg-background text-ink hover:border-primary hover:text-cnc-red",
 } as const;
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(

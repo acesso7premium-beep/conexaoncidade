@@ -16,7 +16,7 @@ export function CityCard({ city }: { city: CitySummary }) {
         sizes="(max-width: 768px) 40vw, 12vw"
         imgClassName="transition-transform duration-300 group-hover:scale-105"
       />
-      <p className="mt-1.5 text-xs font-semibold text-ink group-hover:text-primary-dark md:text-sm">
+      <p className="mt-1.5 text-xs font-semibold text-ink group-hover:text-cnc-red md:text-sm">
         {city.name}
         <span className="text-ink-faint"> · {city.state}</span>
       </p>

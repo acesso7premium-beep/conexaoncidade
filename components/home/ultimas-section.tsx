@@ -1,4 +1,6 @@
+import { t } from "@/lib/i18n";
 import { NewsCard } from "@/components/news/news-card";
+import { UltimasHorizontal } from "@/components/home/ultimas-horizontal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { EmptyState } from "@/components/ui/empty-state";
 import { MaisLidasSection } from "@/components/home/mais-lidas-section";
@@ -10,22 +12,25 @@ export async function UltimasSection() {
 
   return (
     <section aria-labelledby="ultimas-titulo" className="grid gap-8 lg:grid-cols-3">
-      <div className="lg:col-span-2">
+      <div className="min-w-0 lg:col-span-2">
         <SectionHeading
           id="ultimas-titulo"
           eyebrow="Em tempo real"
-          title="Últimas notícias"
+          title={await t("home.ultimasTitulo")}
           link={{ href: "/ultimas", label: "Ver todas" }}
         />
         {status === "ok" && items.length > 0 ? (
-          <div className="divide-y divide-line">
-            {items.map((article) => (
-              <NewsCard key={article.id} article={article} variant="compact" />
-            ))}
-          </div>
+          <>
+            <UltimasHorizontal items={items} />
+            <div className="hidden divide-y divide-line md:block">
+              {items.map((article) => (
+                <NewsCard key={article.id} article={article} variant="compact" />
+              ))}
+            </div>
+          </>
         ) : (
           <EmptyState
-            title={message ?? "Nenhuma notícia publicada ainda"}
+            title={message ?? (await t("home.semNoticias"))}
             description={
               status === "error"
                 ? "Não foi possível atualizar esta seção. As demais seções continuam funcionando."

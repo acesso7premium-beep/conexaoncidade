@@ -30,7 +30,7 @@ export function SectionHeading({
     >
       <div>
         {eyebrow && (
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-primary md:text-xs">
+          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink md:text-xs">
             {eyebrow}
           </p>
         )}
@@ -49,7 +49,7 @@ export function SectionHeading({
       {link && (
         <Link
           href={link.href}
-          className="group flex shrink-0 items-center gap-1 text-xs font-semibold text-primary-dark hover:underline md:text-sm"
+          className="group flex shrink-0 items-center gap-1 text-xs font-semibold text-ink hover:underline md:text-sm"
         >
           {link.label}
           <ArrowRight

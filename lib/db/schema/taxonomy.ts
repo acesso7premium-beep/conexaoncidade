@@ -158,3 +158,29 @@ export const authors = pgTable(
   },
   (t) => [uniqueIndex("authors_slug_idx").on(t.slug)]
 );
+// GLOBAL-100 — traduções aditivas de rótulos (nunca sobrescreve o original)
+export const categoryTranslations = pgTable(
+  "category_translations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    categoryId: uuid("category_id").notNull().references(() => categories.id, { onDelete: "cascade" }),
+    language: text("language").notNull(),
+    label: text("label").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("category_translations_unique").on(t.categoryId, t.language)]
+);
+
+export const cityTranslations = pgTable(
+  "city_translations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    cityId: uuid("city_id").notNull().references(() => cities.id, { onDelete: "cascade" }),
+    language: text("language").notNull(),
+    label: text("label").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("city_translations_unique").on(t.cityId, t.language)]
+);

@@ -112,6 +112,35 @@ export function scoreRelated(source: RelatedSource, candidate: RelatedCandidate)
 }
 
 /** Matérias relacionadas — cidade, categoria, tags, tema (seção 21). */
+/**
+ * MAIS NOTÍCIAS (seção 37) — recentes publicadas, excluindo a atual;
+ * prioriza a mesma cidade, depois as mais novas. Limite pequeno —
+ * o fim da matéria nunca vira lista infinita.
+ */
+export async function getRecentArticles(
+  articleId: string,
+  citySlug: string | null,
+  limit = 8
+): Promise<ArticleLite[]> {
+  const db = getDb();
+  if (!db) return [];
+  const rows = await db.query.articles.findMany({
+    where: and(
+      eq(articles.status, "publicada"),
+      ne(articles.id, articleId)
+    ),
+    with: { category: true, city: true },
+    orderBy: [desc(articles.publishedAt)],
+    limit: limit * 2,
+  });
+  const list = rows.map((row) => toArticleLite(row));
+  const sameCity = citySlug
+    ? list.filter((item) => item.city?.slug === citySlug)
+    : [];
+  const others = list.filter((item) => item.city?.slug !== citySlug);
+  return [...sameCity, ...others].slice(0, limit);
+}
+
 export async function getRelatedArticles(
   source: ArticleDetail,
   limit = 4

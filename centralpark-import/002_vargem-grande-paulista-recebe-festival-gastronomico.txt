@@ -1,0 +1,40 @@
+{
+  "noticias": [
+    {
+      "categoria": "Entretenimento",
+      "titulo": "Vargem Grande Paulista recebe Festival Gastronômico",
+      "slug": "vargem-grande-paulista-recebe-festival-gastronomico",
+      "subtitulo": "Evento no Shopping Central Park muita gastronomia, música ao vivo e lazer para toda a família",
+      "chapeu": "ENTRETENIMENTO",
+      "resumo": "Evento no Shopping Central Park muita gastronomia, música ao vivo e lazer para toda a família",
+      "conteudo": "<p><strong>O Shopping Central Park, localizado entre as cidades de Vargem Grande Paulista e Cotia, recebe, neste final de semana, o esperado Festival Gastronômico, que reúne o Beerland – Festival da Cerveja &amp; Hamburgada do Chefe e o Festival do Morango. O evento ocorre entre os dias 27 e 29 de março, com muita gastronomia, música ao vivo e lazer para toda a família.</strong></p> <p>Com entrada gratuita, o festival acontece das 12h às 22h, no estacionamento descoberto do subsolo do shopping. É uma chance de reunir a família e os amigos para curtir sabores especiais, além de aproveitar toda a infraestrutura e opções de compras do shopping.</p> <p>O Festival Gastronômico oferece três dias para o público curtir boas cervejas, hambúrgueres incríveis, música e muita gente animada. Haverá opções para todos os gostos e paladares.</p> <p>Além das opções alimentícias, o festival contará com uma programação musical que promete animar o público durante todo o evento. O parque com atrações infantis terá tiro ao alvo, pescaria, chute a gol e brinquedos infláveis.</p> <p>“O Festival Gastronômico foi pensado para toda a família e vai oferecer gastronomia, entretenimento e um ambiente perfeito às famílias”, diz Rafaela Costa, coordenadora de marketing do Shopping Central Park.</p> <h2>Serviço</h2><p>Festival Gastronômico</p> <p>🗓 Data: De 27 a 29 de Março de 2026 (Sexta-Feira a Domingo)</p> <p>📍 Local: Estacionamento externo do Subsolo</p> <p>⏰ Horário: 12h às 22h</p> <h2>Sobre o Shopping Central Park</h2> <p>O Shopping Central Park é o polo comercial e de serviços, lazer e entretenimento de Vargem Grande Paulista, Cotia e toda a região. O centro de compras tem mais de 140 lojas, 20 quiosques, pistas de minigolf, pista de caminhada e quadras de beach tennis e beach volley. O amplo estacionamento tem 1.100 vagas. O empreendimento oferece muito lazer com praça de alimentação, restaurantes, boliche e salas de cinema de última geração.</p> <p>Shopping Central Park</p> <p>Endereço: Av. Ivo Mario Isaac Pires, 4.040, Tijuco Preto, Vargem Grande Paulista/SP</p> <p>Funcionamento:</p> <p>Lojas - Seg. a sáb. das 10h às 22h / domingos e feriados das 14h às 20h.</p> <p>Praça de Alimentação - Seg. a sáb. das 11h às 22h / domingos e feriados das 11h às 20h.</p> <p>Facebook: shoppingcentralparkcotia</p> <p>Instagram: @shoppingcentralparkcotia</p>",
+      "fonte": "E-mail de imprensa de imprensashoppingcentralpark@gmail.com recebido em 2026-03-25",
+      "imagem": {
+        "hero": "002_01_Festival Gastronômico - Arte.jpg",
+        "og": "002_01_Festival Gastronômico - Arte.jpg",
+        "card": "002_01_Festival Gastronômico - Arte.jpg",
+        "alt": "Imagem de divulgação relacionada à notícia: Vargem Grande Paulista recebe Festival Gastronômico",
+        "credito": "",
+        "galeria": [
+          "002_02_Festival 1.jpg",
+          "002_03_Festival 2.jpg",
+          "002_04_Festival 3.jpg",
+          "002_05_Festival 4.jpg",
+          "002_06_Festival 5.jpg"
+        ]
+      },
+      "tags": [
+        "Vargem Grande Paulista",
+        "Cotia",
+        "Shopping Central Park",
+        "Festival Gastronômico"
+      ],
+      "seo": {
+        "meta_titulo": "Vargem Grande Paulista recebe Festival Gastronômico",
+        "meta_descricao": "Evento no Shopping Central Park muita gastronomia, música ao vivo e lazer para toda a família"
+      },
+      "destaque": "none",
+      "generateWebStory": true
+    }
+  ]
+}

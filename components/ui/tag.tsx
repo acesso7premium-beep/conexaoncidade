@@ -15,7 +15,7 @@ export function Tag({ label, href, selected = false, className }: TagProps) {
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
     selected
       ? "border-primary bg-primary text-white"
-      : "border-line bg-background text-ink-soft hover:border-primary hover:text-primary-dark",
+      : "border-line bg-background text-ink-soft hover:border-primary hover:text-cnc-red",
     className
   );
 

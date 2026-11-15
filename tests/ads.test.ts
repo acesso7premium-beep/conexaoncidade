@@ -9,7 +9,9 @@ describe("lib/ads/engine — segmentação (seção 84)", () => {
     categorySlug: "saude",
     device: "mobile",
     page: "city",
-    now: new Date("2026-09-16T14:00:00-03:00"),
+    // Horário construído com componentes LOCAIS (independente do fuso
+    // da máquina que roda o teste — o motor compara horas locais).
+    now: new Date(2026, 8, 16, 14, 0, 0),
   };
 
   it("campanha de Cotia/Saúde/Mobile aparece no contexto certo", () => {
@@ -50,7 +52,7 @@ describe("lib/ads/engine — segmentação (seção 84)", () => {
     expect(
       matchesTargeting(
         { hourStart: "09:00", hourEnd: "18:00" },
-        { ...base, now: new Date("2026-09-16T22:00:00-03:00") }
+        { ...base, now: new Date(2026, 8, 16, 22, 0, 0) }
       )
     ).toBe(false);
   });

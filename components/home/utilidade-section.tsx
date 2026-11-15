@@ -34,12 +34,12 @@ export function UtilidadeSection() {
             >
               <span
                 aria-hidden
-                className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-dark transition-colors group-hover:bg-primary group-hover:text-white"
+                className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-ink transition-colors group-hover:bg-primary group-hover:text-black"
               >
                 <Icon className="size-5" />
               </span>
               <span>
-                <span className="block font-editorial text-lg font-bold tabular-nums text-ink group-hover:text-primary-dark">
+                <span className="block font-editorial text-lg font-bold tabular-nums text-ink group-hover:text-ink">
                   {item.phone}
                 </span>
                 <span className="block text-xs text-ink-soft">{item.name}</span>

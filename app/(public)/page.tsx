@@ -9,7 +9,10 @@ import { TvSection } from "@/components/home/tv-section";
 import { ExplicaSection } from "@/components/home/explica-section";
 import { UtilidadeSection } from "@/components/home/utilidade-section";
 import { NewsletterCta } from "@/components/home/newsletter-cta";
+import { HomeTabs } from "@/components/home/home-tabs";
+import { EventosCarrossel } from "@/components/home/eventos-carrossel";
 import { buildMetadata } from "@/lib/seo";
+import { siteConfig } from "@/lib/config";
 
 /**
  * Homepage — hierarquia jornalística (seções 5–13 do prompt mestre).
@@ -17,7 +20,10 @@ import { buildMetadata } from "@/lib/seo";
  */
 export const revalidate = 300;
 
-export const metadata: Metadata = buildMetadata({ path: "/" });
+export const metadata: Metadata = buildMetadata({
+  title: `Notícias de ${siteConfig.defaultCity.name} e região — serviços, eventos e utilidade pública`,
+  path: "/",
+});
 
 export default async function HomePage({
   searchParams,
@@ -40,12 +46,14 @@ export default async function HomePage({
           {msg}
         </p>
       )}
+      <HomeTabs />
       <HeroSection />
       <AdSlot code="AD-HOME-02" page="home" className="mx-auto max-w-7xl" />
       <CidadesSection />
       <MinhaCidadeSection />
       <ServicosSection />
       <UltimasSection />
+      <EventosCarrossel />
       <TvSection />
       <AdSlot code="AD-HOME-05" page="home" className="mx-auto max-w-7xl" />
       <ExplicaSection />

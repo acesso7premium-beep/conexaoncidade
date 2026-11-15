@@ -17,7 +17,7 @@ export function ResumoBox({ points }: ResumoBoxProps) {
     >
       <h2
         id="em-resumo-titulo"
-        className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-primary-darker"
+        className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-ink"
       >
         <ListChecks className="size-4" aria-hidden />
         Em resumo

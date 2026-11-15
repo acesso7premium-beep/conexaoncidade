@@ -29,9 +29,22 @@ const parser = new XMLParser({
   },
 });
 
+const HTML_ENTITIES: Record<string, string> = {
+  "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&apos;": "'",
+  "&nbsp;": " ", "&ndash;": "\u2013", "&mdash;": "\u2014", "&hellip;": "\u2026",
+};
+
+/** Decodifica entidades HTML (numéricas e nomeadas comuns) — sem dependências. */
+function decodeEntities(text: string): string {
+  return text
+    .replace(/&#(\d+);/g, (_m, n: string) => String.fromCodePoint(parseInt(n, 10)))
+    .replace(/&#x([0-9a-f]+);/gi, (_m, n: string) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&[a-z]+;/gi, (m) => HTML_ENTITIES[m.toLowerCase()] ?? m);
+}
+
 function cleanText(value: unknown): string | null {
   if (typeof value !== "string") return null;
-  const text = value.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const text = decodeEntities(value).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   return text || null;
 }
 

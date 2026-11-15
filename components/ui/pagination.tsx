@@ -45,7 +45,7 @@ export function Pagination({
         <Link
           href={hrefBuilder(currentPage - 1)}
           aria-label="Página anterior"
-          className={cn(itemClasses, "border border-line bg-background text-ink hover:border-primary hover:text-primary-dark")}
+          className={cn(itemClasses, "border border-line bg-background text-ink hover:border-primary hover:text-cnc-red")}
         >
           <ChevronLeft className="size-4" aria-hidden />
         </Link>
@@ -85,7 +85,7 @@ export function Pagination({
         <Link
           href={hrefBuilder(currentPage + 1)}
           aria-label="Próxima página"
-          className={cn(itemClasses, "border border-line bg-background text-ink hover:border-primary hover:text-primary-dark")}
+          className={cn(itemClasses, "border border-line bg-background text-ink hover:border-primary hover:text-cnc-red")}
         >
           <ChevronRight className="size-4" aria-hidden />
         </Link>

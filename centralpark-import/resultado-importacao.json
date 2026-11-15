@@ -1,0 +1,114 @@
+[
+  {
+    "numero": "001",
+    "titulo": "Shopping Central Park lança campanha “Páscoa Encantada”",
+    "arquivo": "001_shopping-central-park-lanca-campanha-pascoa-encantada.txt",
+    "data_original": "2026-03-23T00:00:00Z",
+    "cidade": "Vargem Grande Paulista",
+    "imagens": [
+      "/uploads/centralpark/001_01.jpg",
+      "/uploads/centralpark/001_02.jpg",
+      "/uploads/centralpark/001_03.jpg"
+    ],
+    "imagem_principal": "/uploads/centralpark/001_01.jpg",
+    "status": "PUBLICADA",
+    "id": "384186cd-c663-44df-89c3-774c3e550c66",
+    "slug": "shopping-central-park-lanca-campanha-pascoa-encantada",
+    "url": "https://conexaonacidade.com.br/noticia/shopping-central-park-lanca-campanha-pascoa-encantada",
+    "observacoes": []
+  },
+  {
+    "numero": "002",
+    "titulo": "Vargem Grande Paulista recebe Festival Gastronômico",
+    "arquivo": "002_vargem-grande-paulista-recebe-festival-gastronomico.txt",
+    "data_original": "2026-03-25T00:00:00Z",
+    "cidade": "Vargem Grande Paulista",
+    "imagens": [
+      "/uploads/centralpark/002_01.jpg",
+      "/uploads/centralpark/002_02.jpg",
+      "/uploads/centralpark/002_03.jpg",
+      "/uploads/centralpark/002_04.jpg",
+      "/uploads/centralpark/002_05.jpg",
+      "/uploads/centralpark/002_06.jpg"
+    ],
+    "imagem_principal": "/uploads/centralpark/002_01.jpg",
+    "status": "PUBLICADA",
+    "id": "65b168f9-cc41-4888-b82b-a3134c57f47f",
+    "slug": "vargem-grande-paulista-recebe-festival-gastronomico",
+    "url": "https://conexaonacidade.com.br/noticia/vargem-grande-paulista-recebe-festival-gastronomico",
+    "observacoes": []
+  },
+  {
+    "numero": "003",
+    "titulo": "Festival Gastronômico é a atração deste final de semana em Vargem Grande Paulista",
+    "arquivo": "003_festival-gastronomico-e-a-atracao-deste-final-de-semana-em-vargem-grande-paulista.txt",
+    "data_original": "2026-03-27T00:00:00Z",
+    "cidade": "Vargem Grande Paulista",
+    "imagens": [
+      "/uploads/centralpark/002_01.jpg",
+      "/uploads/centralpark/002_02.jpg",
+      "/uploads/centralpark/002_06.jpg",
+      "/uploads/centralpark/002_05.jpg",
+      "/uploads/centralpark/002_04.jpg",
+      "/uploads/centralpark/002_03.jpg"
+    ],
+    "imagem_principal": "/uploads/centralpark/002_01.jpg",
+    "status": "PUBLICADA",
+    "id": "bacee2c7-c7bf-4be5-9f7a-92b62c17def9",
+    "slug": "festival-gastronomico-e-a-atracao-deste-final-de-semana-em-vargem-grande-paulista",
+    "url": "https://conexaonacidade.com.br/noticia/festival-gastronomico-e-a-atracao-deste-final-de-semana-em-vargem-grande-paulista",
+    "observacoes": []
+  },
+  {
+    "numero": "004",
+    "titulo": "Pets podem ser adotados em nova ação em Vargem Grande Paulista neste sábado",
+    "arquivo": "004_pets-podem-ser-adotados-em-nova-acao-em-vargem-grande-paulista-neste-sabado.txt",
+    "data_original": "2026-04-02T00:00:00Z",
+    "cidade": "Vargem Grande Paulista",
+    "imagens": [
+      "/uploads/centralpark/004_01.jpg",
+      "/uploads/centralpark/004_02.jpeg"
+    ],
+    "imagem_principal": "/uploads/centralpark/004_01.jpg",
+    "status": "PUBLICADA",
+    "id": "2b5880bb-e7a6-4259-8677-af9d7a0195da",
+    "slug": "pets-podem-ser-adotados-em-nova-acao-em-vargem-grande-paulista-neste-sabado",
+    "url": "https://conexaonacidade.com.br/noticia/pets-podem-ser-adotados-em-nova-acao-em-vargem-grande-paulista-neste-sabado",
+    "observacoes": []
+  },
+  {
+    "numero": "005",
+    "titulo": "Shopping Central Park anuncia chegada das Lojas Americanas",
+    "arquivo": "005_shopping-central-park-anuncia-chegada-das-lojas-americanas.txt",
+    "data_original": "2026-04-13T00:00:00Z",
+    "cidade": "Vargem Grande Paulista",
+    "imagens": [
+      "/uploads/centralpark/004_01.jpg",
+      "/uploads/centralpark/005_02.jpeg"
+    ],
+    "imagem_principal": "/uploads/centralpark/004_01.jpg",
+    "status": "PUBLICADA",
+    "id": "af88b032-3728-4fc7-ab8b-1bbcdad49abd",
+    "slug": "shopping-central-park-anuncia-chegada-das-lojas-americanas",
+    "url": "https://conexaonacidade.com.br/noticia/shopping-central-park-anuncia-chegada-das-lojas-americanas",
+    "observacoes": []
+  },
+  {
+    "numero": "006",
+    "titulo": "Últimos dias para se inscrever na Shopping Central Park Run",
+    "arquivo": "006_ultimos-dias-para-se-inscrever-na-shopping-central-park-run.txt",
+    "data_original": "2026-04-22T00:00:00Z",
+    "cidade": "Vargem Grande Paulista",
+    "imagens": [
+      "/uploads/centralpark/006_01.jpeg",
+      "/uploads/centralpark/006_02.jpg",
+      "/uploads/centralpark/006_03.jpg"
+    ],
+    "imagem_principal": "/uploads/centralpark/006_01.jpeg",
+    "status": "PUBLICADA",
+    "id": "29708bd6-2a1d-4819-8a93-a1ab51b3b70f",
+    "slug": "ultimos-dias-para-se-inscrever-na-shopping-central-park-run",
+    "url": "https://conexaonacidade.com.br/noticia/ultimos-dias-para-se-inscrever-na-shopping-central-park-run",
+    "observacoes": []
+  }
+]

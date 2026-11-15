@@ -15,6 +15,19 @@ import {
   siteConfig,
   socialLinks,
 } from "@/lib/config";
+import { getLang, t } from "@/lib/i18n";
+import { DICTIONARIES, DEFAULT_LANG } from "@/lib/i18n/dictionaries";
+
+/** Traduz labels do config por chave derivada (fallback PT). */
+function labelKey(label: string): string {
+  return "label." + label.toLowerCase().trim().replace(/[^a-z0-9]+/g, "_");
+}
+export function trLabel(lang: string, label: string): string {
+  const key = labelKey(label);
+  return DICTIONARIES[lang as keyof typeof DICTIONARIES]?.[key]
+    ?? DICTIONARIES[DEFAULT_LANG][key] ?? label;
+}
+
 
 const SOCIAL_ICONS: Record<string, { path: string }> = {
   Instagram: siInstagram,
@@ -26,19 +39,31 @@ const SOCIAL_ICONS: Record<string, { path: string }> = {
 };
 
 /** Rodapé institucional — seção 70 do prompt mestre. */
-export function Footer() {
+export async function Footer() {
+  const lang = await getLang();
   const year = new Date().getFullYear();
   return (
     <footer className="mt-14 bg-navy text-white">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:grid-cols-2 lg:grid-cols-4">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 pb-36 pt-12 md:grid-cols-2 md:pb-12 lg:grid-cols-4">
         <div>
-          <p className="font-editorial text-xl font-bold leading-tight">
-            CONEXÃO <span className="text-primary-light">NA CIDADE</span>
+          <p className="flex items-center gap-2 font-editorial text-xl font-bold leading-tight">
+            {/* Símbolo oficial (07 — ícone sobre preto) + texto HTML acessível */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/brand/icon/icone-fundo-preto.webp"
+              alt=""
+              width={44}
+              height={44}
+              className="size-10 shrink-0"
+            />
+            <span>
+              CONEXÃO <span className="text-primary-light">NA CIDADE</span>
+            </span>
           </p>
           <p className="mt-3 text-sm leading-relaxed text-white/80">
             Seu portal de notícias da região metropolitana.
             <br />
-            Informação de qualidade, 24 horas por dia.
+            {(await t("footer.descricao")).split(". ")[1]}.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {socialLinks.map((link) => {
@@ -61,13 +86,13 @@ export function Footer() {
 
         <nav aria-label="Institucional">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary-light">
-            Institucional
+            {await t("footer.institucional")}
           </p>
           <ul className="mt-4 space-y-2.5 text-sm">
             {footerLinks.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="text-white/80 hover:text-white hover:underline">
-                  {link.label}
+                  {trLabel(lang, link.label)}
                 </Link>
               </li>
             ))}
@@ -76,13 +101,13 @@ export function Footer() {
 
         <nav aria-label="Editorias">
           <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary-light">
-            Editorias
+            {await t("footer.editorias")}
           </p>
           <ul className="mt-4 space-y-2.5 text-sm">
             {footerCategories.map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className="text-white/80 hover:text-white hover:underline">
-                  {link.label}
+                  {trLabel(lang, link.label)}
                 </Link>
               </li>
             ))}
