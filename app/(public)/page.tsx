@@ -3,6 +3,7 @@ import { HeroSection } from "@/components/home/hero-section";
 import { CidadesSection } from "@/components/home/cidades-section";
 import { MinhaCidadeSection } from "@/components/home/minha-cidade-section";
 import { AdSlot } from "@/components/ui/ad-slot";
+import { AdsBannerSlide } from "@/components/ads/banner-slide";
 import { ServicosSection } from "@/components/home/servicos-section";
 import { UltimasSection } from "@/components/home/ultimas-section";
 import { TvSection } from "@/components/home/tv-section";
@@ -47,11 +48,16 @@ export default async function HomePage({
         </p>
       )}
       <HomeTabs />
+      {/* PRT 020 A2 — Banner Slide rotativo (AD-HOME-01, 970×250).
+          Posição definitiva: abaixo da barra econômica/clima (Fase A3) e
+          antes das manchetes. Sem campanha: colapsa — zero impacto visual. */}
+      <AdsBannerSlide code="AD-HOME-01" page="home" className="mx-auto max-w-7xl" />
       <HeroSection />
       <AdSlot code="AD-HOME-02" page="home" className="mx-auto max-w-7xl" />
       <CidadesSection />
       <MinhaCidadeSection />
       <ServicosSection />
+      <AdSlot code="AD-HOME-04" page="home" className="mx-auto max-w-7xl" />
       <UltimasSection />
       <EventosCarrossel />
       <TvSection />

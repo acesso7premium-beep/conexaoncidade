@@ -19,7 +19,7 @@ export interface AdSlotProps {
   sponsorship?: boolean;
 }
 
-function deviceFromUserAgent(userAgent: string): AdContext["device"] {
+export function deviceFromUserAgent(userAgent: string): AdContext["device"] {
   if (/mobile|android|iphone/i.test(userAgent)) return "mobile";
   if (/ipad|tablet/i.test(userAgent)) return "tablet";
   return "desktop";

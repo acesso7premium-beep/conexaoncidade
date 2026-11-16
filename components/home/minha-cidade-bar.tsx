@@ -53,8 +53,8 @@ export function MinhaCidadeBar({ cities }: MinhaCidadeBarProps) {
   const quickLinks = current
     ? [
         { label: "Últimas", href: `/${current.slug}`, icon: Newspaper },
-        { label: "Saúde", href: `/${current.slug}/saude`, icon: Shapes },
-        { label: "Mobilidade", href: `/${current.slug}/mobilidade`, icon: TrafficCone },
+        { label: "Saúde", href: `/categoria/saude?cidade=${current.slug}`, icon: Shapes },
+        { label: "Mobilidade", href: `/categoria/mobilidade?cidade=${current.slug}`, icon: TrafficCone },
         { label: "Empregos", href: `/empregos?cidade=${current.slug}`, icon: Briefcase },
         { label: "Eventos", href: `/agenda?cidade=${current.slug}`, icon: CalendarDays },
         { label: "Serviços", href: "/servicos", icon: Shapes },

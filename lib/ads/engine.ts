@@ -16,6 +16,10 @@ import { createClickToken } from "@/lib/ads/tracking";
  * dispositivo, período, dias/horário), exclusividade, rotação ponderada e
  * frequency cap. Venda direta primeiro; programática via AdProvider
  * (BLOQUEADO POR CREDENCIAL até configuração — seções 65/66).
+ *
+ * PRT 020 A2: `selectAdPoolForSlot` + `filterAdPoolRows` — conjunto
+ * ordenado de criativos para o Banner Slide rotativo (mesmo motor,
+ * mesmas regras de segmentação/exclusividade/frequência).
  */
 
 export interface AdContext {
@@ -50,9 +54,33 @@ export interface SelectedCreative {
   whatsapp: string | null;
   clickToken: string;
   viewport: string;
+  width: number | null;
+  height: number | null;
   /** TRUE para card nativo (sempre identificado como publicidade). */
   native: boolean;
   /** Slug do produto comercial (seções 6/7) — patrocinio-* para oferecimento. */
+  productSlug: string | null;
+}
+
+/** Linha candidata do pool — subconjunto do join campanhas×criativos (seção A2). */
+export interface SlotCandidateRow {
+  campaignId: string;
+  campaignName: string;
+  isExclusive: boolean;
+  weight: number;
+  frequencyCap: number | null;
+  targeting: AdTargeting | null;
+  urlTarget: string | null;
+  whatsapp: string | null;
+  creativeId: string;
+  creativeType: string;
+  fileUrl: string | null;
+  htmlSafe: string | null;
+  alt: string | null;
+  cta: string | null;
+  viewport: string;
+  width: number | null;
+  height: number | null;
   productSlug: string | null;
 }
 
@@ -96,21 +124,56 @@ function toMinutes(value?: string): number | null {
   return hours * 60 + minutes;
 }
 
-async function selectForSlot(
-  context: AdContext,
-  options?: { sponsorship?: boolean }
-): Promise<SelectedCreative | null> {
-  const db = getDb();
-  if (!db) return null;
-
-  const slot = await db.query.adSlots.findFirst({
-    where: and(eq(adSlots.code, context.slotCode), eq(adSlots.active, true)),
+/**
+ * FILTRO DO POOL (PRT 020 A2) — função pura e testável:
+ * 1. viewport do criativo (desktop/tablet/mobile/all) compatível com o dispositivo;
+ * 2. segmentação da campanha (matchesTargeting);
+ * 3. exclusividade vence — pool restrito à campanha exclusiva (seção 43);
+ * 4. limite de slides (padrão 6) preservando a ordem de prioridade do SQL.
+ */
+export function filterAdPoolRows(
+  rows: SlotCandidateRow[],
+  context: {
+    citySlug?: string | null;
+    categorySlug?: string | null;
+    device: string;
+    page: string;
+    now?: Date;
+  },
+  options: { limit?: number } = {}
+): SlotCandidateRow[] {
+  const now = context.now ?? new Date();
+  const matched = rows.filter((row) => {
+    if (row.viewport !== "all" && row.viewport !== context.device) return false;
+    return matchesTargeting(row.targeting, {
+      citySlug: context.citySlug,
+      categorySlug: context.categorySlug,
+      device: context.device,
+      page: context.page,
+      now,
+    });
   });
-  if (!slot) return null;
+  if (matched.length === 0) return [];
 
-  const now = new Date();
-  // postgres.js rejeita Date cru em fragmento sql — enviar ISO string
-  const nowIso = now.toISOString();
+  const exclusive = matched.find((row) => row.isExclusive);
+  let pool = exclusive
+    ? matched.filter((row) => row.campaignId === exclusive.campaignId)
+    : matched;
+
+  const limit = options.limit ?? 6;
+  if (pool.length > limit) pool = pool.slice(0, limit);
+  return pool;
+}
+
+/** Consulta compartilhada de candidatos por posição (selectForSlot e pool). */
+async function fetchSlotCandidates(
+  slotId: string,
+  options?: { sponsorship?: boolean }
+): Promise<SlotCandidateRow[]> {
+  const db = getDb();
+  if (!db) return [];
+
+  const nowIso = new Date().toISOString();
   const startOk = sql`(${adCampaigns.startsAt} IS NULL OR ${adCampaigns.startsAt} <= ${nowIso})`;
   const endOk = sql`(${adCampaigns.endsAt} IS NULL OR ${adCampaigns.endsAt} >= ${nowIso})`;
 
@@ -131,6 +194,8 @@ async function selectForSlot(
       alt: adCreatives.alt,
       cta: adCreatives.cta,
       viewport: adCreatives.viewport,
+      width: adCreatives.width,
+      height: adCreatives.height,
       productSlug: adProducts.slug,
     })
     .from(adCampaigns)
@@ -139,7 +204,7 @@ async function selectForSlot(
     .leftJoin(adProducts, sql`${adProducts.id} = ${adCampaigns.productId}`)
     .where(
       and(
-        sql`${adCampaignSlots.slotId} = ${slot.id}`,
+        sql`${adCampaignSlots.slotId} = ${slotId}`,
         ...(options?.sponsorship
           ? [sql`${adProducts.slug} IN ('patrocinio-editoria', 'patrocinio-cidade')`]
           : []),
@@ -150,10 +215,52 @@ async function selectForSlot(
         endOk
       )
     )
-    .orderBy(desc(adCampaigns.priority));
+    .orderBy(desc(adCampaigns.priority), desc(adCampaigns.createdAt));
+
+  return rows.map((row) => ({
+    ...row,
+    targeting: row.targeting as AdTargeting | null,
+  }));
+}
+
+function toSelectedCreative(row: SlotCandidateRow): SelectedCreative {
+  return {
+    campaignId: row.campaignId,
+    campaignName: row.campaignName,
+    creativeId: row.creativeId,
+    creativeType: row.creativeType,
+    fileUrl: row.fileUrl,
+    htmlSafe: row.htmlSafe,
+    alt: row.alt,
+    cta: row.cta,
+    urlTarget: row.urlTarget,
+    whatsapp: row.whatsapp,
+    clickToken: createClickToken(row.campaignId, row.creativeId),
+    viewport: row.viewport,
+    width: row.width ?? null,
+    height: row.height ?? null,
+    native: row.creativeType === "native",
+    productSlug: row.productSlug ?? null,
+  };
+}
+
+async function selectForSlot(
+  context: AdContext,
+  options?: { sponsorship?: boolean }
+): Promise<SelectedCreative | null> {
+  const db = getDb();
+  if (!db) return null;
+
+  const slot = await db.query.adSlots.findFirst({
+    where: and(eq(adSlots.code, context.slotCode), eq(adSlots.active, true)),
+  });
+  if (!slot) return null;
+
+  const now = new Date();
+  const rows = await fetchSlotCandidates(slot.id, options);
 
   const candidates = rows.filter((row) =>
-    matchesTargeting(row.targeting as AdTargeting | null, {
+    matchesTargeting(row.targeting, {
       citySlug: context.citySlug,
       categorySlug: context.categorySlug,
       device: context.device,
@@ -205,22 +312,7 @@ async function selectForSlot(
     }
   }
 
-  return {
-    campaignId: chosen.campaignId,
-    campaignName: chosen.campaignName,
-    creativeId: chosen.creativeId,
-    creativeType: chosen.creativeType,
-    fileUrl: chosen.fileUrl,
-    htmlSafe: chosen.htmlSafe,
-    alt: chosen.alt,
-    cta: chosen.cta,
-    urlTarget: chosen.urlTarget,
-    whatsapp: chosen.whatsapp,
-    clickToken: createClickToken(chosen.campaignId, chosen.creativeId),
-    viewport: chosen.viewport,
-    native: chosen.creativeType === "native",
-    productSlug: chosen.productSlug ?? null,
-  };
+  return toSelectedCreative(chosen);
 }
 
 /** Seleciona o criativo para a posição — null quando vazio (colapsa). */
@@ -238,4 +330,63 @@ export async function selectSponsorshipForSlot(
   context: AdContext
 ): Promise<SelectedCreative | null> {
   return selectForSlot(context, { sponsorship: true });
+}
+
+/**
+ * POOL PARA O BANNER SLIDE (PRT 020 A2) — lista ordenada (prioridade,
+ * depois criação) de criativos compatíveis com o contexto. Mesmas regras
+ * do motor: segmentação, exclusividade (pool restrito à campanha
+ * exclusiva), frequency cap por sessão e limite de slides. Sem campanha:
+ * lista vazia → o componente colapsa (nunca área vazia).
+ */
+export async function selectAdPoolForSlot(
+  context: AdContext,
+  options: { limit?: number } = {}
+): Promise<SelectedCreative[]> {
+  const db = getDb();
+  if (!db) return [];
+
+  const slot = await db.query.adSlots.findFirst({
+    where: and(eq(adSlots.code, context.slotCode), eq(adSlots.active, true)),
+  });
+  if (!slot) return [];
+
+  const rows = await fetchSlotCandidates(slot.id);
+  const now = new Date();
+  let pool = filterAdPoolRows(
+    rows,
+    {
+      citySlug: context.citySlug,
+      categorySlug: context.categorySlug,
+      device: context.device,
+      page: context.page,
+      now,
+    },
+    options
+  );
+
+  // Frequency cap (seção 45) — idêntico ao selectForSlot
+  if (context.sessionKey && pool.length > 0) {
+    const capped = await Promise.all(
+      pool.map(async (row) => {
+        if (!row.frequencyCap) return row;
+        const countResult = await db
+          .select({ n: sql<number>`count(*)::int` })
+          .from(adEvents)
+          .where(
+            and(
+              eq(adEvents.campaignId, row.campaignId),
+              eq(adEvents.eventType, "impression"),
+              sql`${adEvents.sessionKey} = ${context.sessionKey}`,
+              gte(adEvents.createdAt, new Date(now.getTime() - 24 * 60 * 60 * 1000))
+            )
+          );
+        const count = Number(countResult[0]?.n ?? 0);
+        return count < row.frequencyCap ? row : null;
+      })
+    );
+    pool = capped.filter((row): row is NonNullable<typeof row> => row !== null);
+  }
+
+  return pool.map(toSelectedCreative);
 }

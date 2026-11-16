@@ -133,6 +133,9 @@ export default async function CityPage({
         <div className="mt-8">
           <AdSlot code="AD-CITY-01" page="city" citySlug={city.slug} className="mb-8" sponsorship />
           <AdSlot code="AD-CITY-01" page="city" citySlug={city.slug} className="mb-8" />
+          {/* PRT 020 A1 — religação: nativo de cidade (AD-CITY-02) entre o
+              topo e a grade de notícias. Colapsa sem campanha. */}
+          <AdSlot code="AD-CITY-02" page="city" citySlug={city.slug} className="mb-8" />
         </div>
 
         <div className="mt-4 grid gap-10 lg:grid-cols-3">

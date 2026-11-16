@@ -132,6 +132,17 @@ export default async function CategoryPage({
             }
             emptyMessage={`Nenhuma notícia publicada em ${trLabel(lang, category.name)} ainda`}
           />
+          {/* PRT 020 A1 — religação: nativo (AD-CATEGORY-02) e painel
+              lateral (AD-CATEGORY-03) na editoria. Ambos colapsam sem
+              campanha; AD-CATEGORY-03 é registrado como sidebar e entra
+              centralizado no fluxo único desta página. */}
+          <AdSlot code="AD-CATEGORY-02" page="category" categorySlug={slug} className="mt-8" />
+          <AdSlot
+            code="AD-CATEGORY-03"
+            page="category"
+            categorySlug={slug}
+            className="mx-auto mt-8 w-full max-w-[300px]"
+          />
         </div>
 
         <p className="mt-10 text-center text-xs text-ink-faint">
