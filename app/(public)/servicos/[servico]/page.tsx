@@ -7,9 +7,11 @@ import { getActiveCities } from "@/lib/data/cities";
 import { ArticleGrid } from "@/components/pages/article-grid";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { JsonLd } from "@/components/seo/json-ld";
+import { NewsImage } from "@/components/news/news-image";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { queryArticles } from "@/lib/data/articles";
 import { serviceItems } from "@/lib/config";
+import { licensedServicePhotoOf } from "@/lib/editorial/licensed-photos";
 
 export const revalidate = 300;
 
@@ -47,6 +49,7 @@ export default async function ServicoPage({
     services.find((s) => s.slug === servico) ??
     serviceItems.find((s) => s.slug === servico);
   if (!service) notFound();
+  const servicePhoto = licensedServicePhotoOf(servico);
 
   const page = Math.max(1, Number.parseInt(pageParam ?? "1", 10) || 1);
   const result = await queryArticles({
@@ -95,6 +98,30 @@ export default async function ServicoPage({
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft">
             {service.description}
           </p>
+        )}
+
+        {/* Foto licenciada do serviço (PRT 019 · MÓDULO A/B) — apenas
+            quando o catálogo Wikimedia Commons tem foto com licença e
+            autoria verificadas; a atribuição é obrigatória (CC BY*). */}
+        {servicePhoto && (
+          <figure className="mt-5 max-w-4xl overflow-hidden rounded-xl border border-line bg-surface">
+            <NewsImage
+              src={servicePhoto.localPath}
+              alt={servicePhoto.alt}
+              className="aspect-[21/9]"
+              sizes="(max-width: 1024px) 100vw, 56rem"
+            />
+            <figcaption className="px-3 py-2 text-[11px] text-ink-faint">
+              <a
+                href={servicePhoto.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-line underline-offset-2 hover:text-ink-soft"
+              >
+                Foto: {servicePhoto.author} · Wikimedia Commons · {servicePhoto.license}
+              </a>
+            </figcaption>
+          </figure>
         )}
 
         {cities.length > 0 && (

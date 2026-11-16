@@ -6,6 +6,7 @@ import { ArticleGrid } from "@/components/pages/article-grid";
 import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { AdSlot } from "@/components/ui/ad-slot";
 import { JsonLd } from "@/components/seo/json-ld";
+import { NewsImage } from "@/components/news/news-image";
 import { queryArticles } from "@/lib/data/articles";
 import { getActiveCategories } from "@/lib/data/categories";
 import { getCityBySlugData, getCityEvents } from "@/lib/data/cities";
@@ -14,6 +15,7 @@ import { WeatherCard } from "@/components/news/weather-card";
 import { breadcrumbJsonLd, buildMetadata } from "@/lib/seo";
 import { formatDatePtBR } from "@/lib/format";
 import { serviceItems, utilityPhones } from "@/lib/config";
+import { licensedCityPhotoOf } from "@/lib/editorial/licensed-photos";
 
 export const revalidate = 300;
 
@@ -46,6 +48,7 @@ export default async function CityPage({
   const { page: pageParam } = await searchParams;
   const city = await getCityBySlugData(cidade);
   if (!city) notFound();
+  const cityPhoto = licensedCityPhotoOf(city.slug);
 
   const page = Math.max(1, Number.parseInt(pageParam ?? "1", 10) || 1);
   const [result, categories, events, weather] = await Promise.all([
@@ -102,6 +105,30 @@ export default async function CityPage({
             </Link>
           </div>
         </header>
+
+        {/* Foto licenciada da cidade (PRT 019 · MÓDULO A/B) — apenas
+            quando o catálogo Wikimedia Commons tem foto com licença e
+            autoria verificadas; atribuição obrigatória (CC BY*). */}
+        {cityPhoto && (
+          <figure className="mt-5 max-w-4xl overflow-hidden rounded-xl border border-line bg-surface">
+            <NewsImage
+              src={cityPhoto.localPath}
+              alt={cityPhoto.alt}
+              className="aspect-[21/9]"
+              sizes="(max-width: 1024px) 100vw, 56rem"
+            />
+            <figcaption className="px-3 py-2 text-[11px] text-ink-faint">
+              <a
+                href={cityPhoto.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-line underline-offset-2 hover:text-ink-soft"
+              >
+                Foto: {cityPhoto.author} · Wikimedia Commons · {cityPhoto.license}
+              </a>
+            </figcaption>
+          </figure>
+        )}
 
         <div className="mt-8">
           <AdSlot code="AD-CITY-01" page="city" citySlug={city.slug} className="mb-8" sponsorship />

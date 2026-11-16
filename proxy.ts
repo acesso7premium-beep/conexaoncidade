@@ -53,6 +53,7 @@ const KNOWN_FIRST_SEGMENTS = new Set([
   "newsletter",
   "noticia",
   "perto",
+  "photos",
   "politica-de-privacidade",
   "redacao",
   "regiao",

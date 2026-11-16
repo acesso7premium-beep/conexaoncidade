@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { cities } from "@/lib/db/schema/taxonomy";
 import { events } from "@/lib/db/schema/editorial";
 import { cities as configCities, getCityBySlug as getCityFromConfig } from "@/lib/config";
+import { licensedCityPhotoOf } from "@/lib/editorial/licensed-photos";
 import type { CitySummary, EventSummary } from "@/lib/types/content";
 
 /**
@@ -10,25 +11,38 @@ import type { CitySummary, EventSummary } from "@/lib/types/content";
  * configuração quando o banco não está disponível OU a conexão falha
  * (pré-visualização local nunca vira 404 para cidade legítima —
  * resiliência, seções 63/64).
+ *
+ * FOTO DA CIDADE (PRT 019 · MÓDULO A/B): foto licenciada do catálogo
+ * Wikimedia Commons (lib/editorial/licensed-photos.ts) — licença e
+ * autoria registradas lá. Sem foto no catálogo, o placeholder honesto
+ * do NewsImage é exibido (fallback neutro).
  */
+
+function withLicensedPhoto(city: CitySummary): CitySummary {
+  if (city.imageUrl) return city;
+  const licensed = licensedCityPhotoOf(city.slug);
+  return {
+    ...city,
+    imageUrl: licensed?.localPath ?? null,
+    imageAlt: licensed?.alt ?? null,
+  };
+}
 
 export async function getActiveCities(): Promise<CitySummary[]> {
   const db = getDb();
-  if (!db) return configCities;
+  if (!db) return configCities.map(withLicensedPhoto);
   try {
     const rows = await db.query.cities.findMany({
       where: eq(cities.isActive, true),
       orderBy: [asc(cities.name)],
     });
-    if (rows.length === 0) return configCities;
-    return rows.map((row) => ({
-      slug: row.slug,
-      name: row.name,
-      state: row.state ?? "SP",
-    }));
+    if (rows.length === 0) return configCities.map(withLicensedPhoto);
+    return rows.map((row) =>
+      withLicensedPhoto({ slug: row.slug, name: row.name, state: row.state ?? "SP" }),
+    );
   } catch (error) {
     console.error("[cidades] banco indisponível, usando configuração:", (error as Error).message);
-    return configCities;
+    return configCities.map(withLicensedPhoto);
   }
 }
 
@@ -40,14 +54,15 @@ export async function getCityBySlugData(slug: string): Promise<CitySummary | nul
         where: eq(cities.slug, slug),
       });
       if (row) {
-        return { slug: row.slug, name: row.name, state: row.state ?? "SP" };
+        return withLicensedPhoto({ slug: row.slug, name: row.name, state: row.state ?? "SP" });
       }
     } catch (error) {
       console.error("[cidades] banco indisponível, usando configuração:", (error as Error).message);
     }
   }
   // Fallback: lista de configuração (cidades iniciais de cobertura)
-  return getCityFromConfig(slug) ?? null;
+  const fallback = getCityFromConfig(slug);
+  return fallback ? withLicensedPhoto(fallback) : null;
 }
 
 /** Agenda da cidade — próximos eventos (seção 28). */
