@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Clock } from "lucide-react";
 import { NewsImage } from "@/components/news/news-image";
-import { Badge } from "@/components/ui/badge";
+import { ArticleMarker } from "@/components/news/article-marker";
 import { formatTimePtBR } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { ArticleLite } from "@/lib/types/content";
@@ -45,14 +45,8 @@ export function NewsCard({
           />
         </Link>
         <div className="min-w-0">
-          <div className="flex flex-wrap gap-1.5">
-            {article.chapeu && (
-              <Badge variant="category" size="sm">{article.chapeu}</Badge>
-            )}
-            {article.city && (
-              <Badge variant="neutral" size="sm">{article.city.name}</Badge>
-            )}
-          </div>
+          {/* Marcador CIDADE|EDITORIA (PRT 019 · MÓDULO E) */}
+          <ArticleMarker article={article} size="sm" />
           <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-cnc-red">
             <Link
               href={`/noticia/${article.slug}`}
@@ -115,13 +109,9 @@ export function NewsCard({
           />
         </Link>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 p-4">
-          <div className="pointer-events-auto flex flex-wrap gap-1.5">
-            {article.chapeu && (
-              <Badge variant="overlay" size="sm">{article.chapeu}</Badge>
-            )}
-            {article.city && (
-              <Badge variant="overlay" size="sm">{article.city.name}</Badge>
-            )}
+          <div className="pointer-events-auto">
+            {/* Marcador CIDADE|EDITORIA (PRT 019 · MÓDULO E) */}
+            <ArticleMarker article={article} overlay size="sm" />
           </div>
           <h3 className="mt-2 line-clamp-3 font-editorial text-base font-bold leading-snug text-white md:text-lg">
             <Link
@@ -157,13 +147,9 @@ export function NewsCard({
           imgClassName="transition-transform duration-300 group-hover:scale-105"
         />
       </Link>
-      <div className="mt-2.5 flex flex-wrap gap-1.5">
-        {article.chapeu && (
-          <Badge variant="category" size="sm">{article.chapeu}</Badge>
-        )}
-        {article.city && (
-          <Badge variant="neutral" size="sm">{article.city.name}</Badge>
-        )}
+      <div className="mt-2.5">
+        {/* Marcador CIDADE|EDITORIA (PRT 019 · MÓDULO E) */}
+        <ArticleMarker article={article} size="sm" />
       </div>
       <h3 className="mt-2 line-clamp-3 font-editorial text-base font-bold leading-snug text-ink group-hover:text-cnc-red md:text-lg">
         <Link

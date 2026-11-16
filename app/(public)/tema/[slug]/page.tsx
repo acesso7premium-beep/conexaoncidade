@@ -5,7 +5,7 @@ import { Breadcrumb } from "@/components/ui/breadcrumb";
 import { FollowButton } from "@/components/ui/follow-button";
 import { Pagination } from "@/components/ui/pagination";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Badge } from "@/components/ui/badge";
+import { ArticleMarker } from "@/components/news/article-marker";
 import { JsonLd } from "@/components/seo/json-ld";
 import { queryArticles } from "@/lib/data/articles";
 import { getTopicBySlugData } from "@/lib/data/topics";
@@ -107,13 +107,9 @@ export default async function TopicPage({
                         {formatDatePtBR(article.publishedAt)} às {formatTimePtBR(article.publishedAt)}
                       </time>
                     </p>
-                    <div className="mt-1 flex flex-wrap gap-1.5">
-                      {article.chapeu && (
-                        <Badge variant="category" size="sm">{article.chapeu}</Badge>
-                      )}
-                      {article.city && (
-                        <Badge variant="neutral" size="sm">{article.city.name}</Badge>
-                      )}
+                    <div className="mt-1">
+                      {/* Marcador CIDADE|EDITORIA (PRT 019 · MÓDULO E) */}
+                      <ArticleMarker article={article} size="sm" />
                     </div>
                     <Link
                       href={`/noticia/${article.slug}`}

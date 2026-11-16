@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { NewsImage } from "@/components/news/news-image";
-import { Badge } from "@/components/ui/badge";
+import { ArticleMarker } from "@/components/news/article-marker";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { DataStatus, HeroArticle } from "@/lib/types/content";
 import { cn } from "@/lib/utils";
@@ -88,14 +88,8 @@ export function ManchetePrincipal({ items, status, message }: ManchetePrincipalP
           aria-hidden
         />
         <div className="absolute inset-x-0 bottom-0 p-4 md:p-8">
-          <div className="flex flex-wrap gap-1.5">
-            {article.chapeu && (
-              <Badge variant="category" size="sm">{article.chapeu}</Badge>
-            )}
-            {article.city && (
-              <Badge variant="overlay" size="sm">{article.city.name}</Badge>
-            )}
-          </div>
+          {/* Marcador CIDADE|EDITORIA (PRT 019 · MÓDULO E) */}
+          <ArticleMarker article={article} overlay size="sm" />
           <h1 className="mt-2 max-w-3xl font-editorial text-2xl font-bold leading-tight text-white md:text-4xl">
             <Link
               href={`/noticia/${article.slug}`}
