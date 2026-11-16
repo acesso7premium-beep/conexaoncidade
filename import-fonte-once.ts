@@ -10,6 +10,10 @@
  * Seguro re-executar: itens importados são pulados; dedup por URL/título.
  * Padrão Conexão de Notícias: uma cidade por operação; a quantidade do lote
  * é definida na chamada (nunca presumida).
+ *
+ * PRT 019 · MÓDULO C (16/11/2026): destaque automático e Conexão Agora
+ * passam pelo gate de natureza (lib/editorial/destaque.ts) — somente
+ * notícia jornalística.
  */
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { config as loadEnv } from "dotenv";
@@ -19,13 +23,12 @@ if (!process.env.DATABASE_URL) {
 }
 
 import { getDb } from "@/lib/db";
-import { articles, liveUpdates, radarItems, sources } from "@/lib/db/schema/editorial";
+import { articles, radarItems, sources } from "@/lib/db/schema/editorial";
 import { cities } from "@/lib/db/schema/taxonomy";
 import { getSystemActor } from "@/lib/editorial/autoapprove";
+import { applyAutoHighlight } from "@/lib/editorial/destaque";
 import { importRadarItem } from "@/lib/radar/import";
 import { transitionArticle } from "@/lib/services/article-service";
-
-const HOME_SLOTS = 3;
 
 function parseArgs(argv: string[]) {
   const citySlug = argv.find((a) => !a.startsWith("--"));
@@ -107,44 +110,22 @@ async function main() {
         console.log(`✓ PUBLICADA — ${item.title.slice(0, 70)}`);
         publicadas += 1;
 
-        // Destaque automático (hero da home nunca fica vazio)
-        const featured = await db.query.articles.findFirst({
-          where: eq(articles.destaque, "featured"),
-        });
-        if (!featured) {
-          await db
-            .update(articles)
-            .set({ destaque: "featured" })
-            .where(eq(articles.id, result.article.id));
-        } else {
-          const homeArticles = await db.query.articles.findMany({
-            where: eq(articles.destaque, "home"),
-            limit: HOME_SLOTS,
-          });
-          if (homeArticles.length < HOME_SLOTS) {
-            await db
-              .update(articles)
-              .set({ destaque: "home" })
-              .where(eq(articles.id, result.article.id));
-          }
-        }
-
-        // Conexão Agora (live_updates — com miniatura do artigo)
-        const artigoLive = await db.query.articles.findFirst({
-          where: eq(articles.id, result.article.id),
-        });
-        await db.insert(liveUpdates).values({
-          title: item.title,
-          description: item.excerpt?.slice(0, 240) ?? null,
-          time: new Date(),
+        // Destaque automático + Conexão Agora (PRT 019 · MÓDULO C) —
+        // SOMENTE notícia jornalística (o helper re-lê a natureza no
+        // banco — segunda camada de defesa além do gate do MÓDULO B).
+        const highlight = await applyAutoHighlight({
+          db,
+          articleId: result.article.id,
           cityId: city.id,
           local: `Prefeitura de ${city.name}`,
-          url: `/noticia/${result.article.slug}`,
-          imageUrl: artigoLive?.imageCard ?? null,
-          priority: "info",
-          isActive: true,
-          publishedBy: actor.actorId,
+          title: item.title,
+          description: item.excerpt?.slice(0, 240) ?? null,
+          slug: result.article.slug,
+          actorId: actor.actorId,
         });
+        if (!highlight.highlighted) {
+          console.log(`⛔ SEM DESTAQUE (${highlight.reason}) — ${item.title.slice(0, 70)}`);
+        }
       }
     } else {
       console.log(`• ${result.status} — ${item.title.slice(0, 70)}`);

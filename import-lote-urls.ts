@@ -3,6 +3,9 @@
  * Processa uma lista JSON [{url, publishedAt}] através do MESMO fluxo do radar:
  * dedup → extração integral → classificação → auditoria → importAndAutoApprove
  * → publicação (--publicar) → destaque automático → Conexão Agora.
+ * PRT 019 · MÓDULO C (16/11/2026): destaque automático e Conexão Agora
+ * passam pelo gate de natureza (lib/editorial/destaque.ts) — somente
+ * notícia jornalística.
  * Uma notícia por URL; nenhuma herda dados de outra (PADRÃO §31).
  * Uso: npx tsx import-lote-urls.ts /tmp/lote.json cotia [--publicar]
  */
@@ -14,11 +17,12 @@ if (!process.env.DATABASE_URL) {
 }
 
 import { getDb } from "@/lib/db";
-import { articles, liveUpdates, sources } from "@/lib/db/schema/editorial";
+import { articles, sources } from "@/lib/db/schema/editorial";
 import { categories, cities } from "@/lib/db/schema/taxonomy";
 import { slugify } from "@/lib/services/article-service";
 import { transitionArticle } from "@/lib/services/article-service";
 import { getSystemActor } from "@/lib/editorial/autoapprove";
+import { applyAutoHighlight } from "@/lib/editorial/destaque";
 import { importAndAutoApprove } from "@/lib/editorial/autoapprove";
 import { auditEditorial } from "@/lib/editorial/audit";
 import { classifyArticle } from "@/lib/editorial/classify";
@@ -26,9 +30,8 @@ import { classifyNature } from "@/lib/editorial/classify-nature";
 import { findDuplicateArticle } from "@/lib/radar/duplicates";
 import { extractFromHtml } from "@/lib/noticias-ai/extract";
 import { fetchPageSafe } from "@/lib/noticias-ai/pipeline";
+import { readFileSync } from "node:fs";
 import type { ArticleInput } from "@/lib/services/article-service";
-
-const HOME_SLOTS = 3;
 
 function boldFirstParagraph(content: string): string {
   return content.replace(/^<p>/, "<p><strong>").replace(/<\/p>/, "</strong></p>");
@@ -52,7 +55,7 @@ async function main() {
   const actor = await getSystemActor();
 
   const lote: { url: string; publishedAt: string }[] = JSON.parse(
-    require("node:fs").readFileSync(file, "utf-8")
+    readFileSync(file, "utf-8")
   );
 
   console.log(`Importando ${lote.length} URL(s) de ${city.name} — modo: ${publicar ? "publicar" : "rascunho"}`);
@@ -173,35 +176,22 @@ async function main() {
       publicadas += 1;
       console.log(`✓ PUBLICADA — ${title.slice(0, 60)}`);
 
-      // Destaque automático (hero da home nunca fica vazio)
-      const featured = await db.query.articles.findFirst({
-        where: eq(articles.destaque, "featured"),
-      });
-      if (!featured) {
-        await db.update(articles).set({ destaque: "featured" }).where(eq(articles.id, result.articleId));
-      } else {
-        const homeArticles = await db.query.articles.findMany({
-          where: eq(articles.destaque, "home"),
-          limit: HOME_SLOTS,
-        });
-        if (homeArticles.length < HOME_SLOTS) {
-          await db.update(articles).set({ destaque: "home" }).where(eq(articles.id, result.articleId));
-        }
-      }
-
-      // Conexão Agora
-      await db.insert(liveUpdates).values({
-        title,
-        description: ex.excerpt?.slice(0, 240) ?? null,
-        time: new Date(),
+      // Destaque automático + Conexão Agora (PRT 019 · MÓDULO C) —
+      // SOMENTE notícia jornalística (o helper re-lê a natureza no
+      // banco — segunda camada de defesa além do gate do MÓDULO B).
+      const highlight = await applyAutoHighlight({
+        db,
+        articleId: result.articleId,
         cityId: city.id,
         local: `Prefeitura de ${city.name}`,
-        url: `/noticia/${normalizedInput.slug}`,
-        imageUrl: heroUrl ?? null,
-        priority: "info",
-        isActive: true,
-        publishedBy: actor.actorId,
+        title,
+        description: ex.excerpt?.slice(0, 240) ?? null,
+        slug: normalizedInput.slug,
+        actorId: actor.actorId,
       });
+      if (!highlight.highlighted) {
+        console.log(`⛔ SEM DESTAQUE (${highlight.reason}) — ${title.slice(0, 60)}`);
+      }
     } catch (error) {
       falhas += 1;
       console.log(`✗ ERRO — ${item.url.slice(0, 60)} — ${error instanceof Error ? error.message.slice(0, 80) : "erro"}`);
