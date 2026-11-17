@@ -61,7 +61,7 @@ export default async function AdminLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   const session = await getSession();
-  if (!session) redirect("/redacao/login");
+  if (!session) redirect("/login");
   if (!STAFF_ROLES.includes(session.role)) redirect("/");
 
   const csrf = await getCsrfToken();

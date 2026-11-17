@@ -52,7 +52,7 @@ async function main() {
     });
     console.log(`Usuário ${email} criado (perfil: administrador).`);
   }
-  console.log("Acesse /redacao/login para entrar.");
+  console.log("Acesse /login para entrar.");
   process.exit(0);
 }
 

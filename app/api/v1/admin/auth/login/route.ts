@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   const password = String(form.get("password") ?? "");
 
   if (!email || !password) {
-    return adminRedirect("/redacao/login?erro=" + encodeURIComponent("Informe e-mail e senha."));
+    return adminRedirect("/login?erro=" + encodeURIComponent("Informe e-mail e senha."));
   }
 
   const db = getDb();
@@ -39,13 +39,13 @@ export async function POST(request: Request) {
   // Resposta idêntica para usuário inexistente e senha errada
   // (não vaza quais e-mails existem).
   if (!user || !user.passwordHash || !(await verifyPassword(password, user.passwordHash))) {
-    return adminRedirect("/redacao/login?erro=" + encodeURIComponent("E-mail ou senha incorretos."));
+    return adminRedirect("/login?erro=" + encodeURIComponent("E-mail ou senha incorretos."));
   }
   if (!user.isActive) {
-    return adminRedirect("/redacao/login?erro=" + encodeURIComponent("Usuário desativado. Fale com o administrador."));
+    return adminRedirect("/login?erro=" + encodeURIComponent("Usuário desativado. Fale com o administrador."));
   }
   if (!STAFF_ROLES.includes(user.role)) {
-    return adminRedirect("/redacao/login?erro=" + encodeURIComponent("Este perfil não tem acesso à Redação."));
+    return adminRedirect("/login?erro=" + encodeURIComponent("Este perfil não tem acesso à Redação."));
   }
 
   const token = encodeSession({
