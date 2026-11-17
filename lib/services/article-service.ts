@@ -1,10 +1,11 @@
-import { and, desc, eq, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, isNull, or, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { articles, articleUpdates, articleVersions, auditLogs } from "@/lib/db/schema/editorial";
 import { articleTags, tags } from "@/lib/db/schema/taxonomy";
 import { sanitizeEditorialHtml } from "@/lib/editorial/sanitize";
 import { can, canTransition, type ArticleStatus } from "@/lib/auth/permissions";
 import { toArticleLite } from "@/lib/data/mappers";
+import { computeSeoPatch, type SeoPatch } from "@/lib/seo/optimizer";
 
 /**
  * SERVIÇO EDITORIAL — fonte única de escrita de artigos (Fase 8).
@@ -157,23 +158,48 @@ export async function writeVersion(
 }
 
 function toInsert(input: ArticleInput) {
+  const title = input.title.trim();
+  const subtitle = input.subtitle?.trim() || null;
+  const content = sanitizeEditorialHtml(input.content);
+  const summaryPoints =
+    input.summaryPoints?.filter((p) => p.trim()).slice(0, 5) ?? null;
+
+  // PRT 023 §4 — padrões SEO determinísticos no fluxo de publicação.
+  // Só preenche campos SEO vazios com texto real da própria matéria;
+  // FAIL-OPEN: qualquer falha aqui nunca bloqueia publicar/editar.
+  let seo: SeoPatch = {};
+  try {
+    seo = computeSeoPatch({
+      title,
+      subtitle,
+      summaryPoints,
+      content,
+      seoMetaTitle: input.seoMetaTitle?.trim() || null,
+      seoMetaDescription: input.seoMetaDescription?.trim() || null,
+      imageAlt: input.imageAlt?.trim() || null,
+      imageHero: input.imageHero?.trim() || null,
+    }) ?? {};
+  } catch {
+    seo = {};
+  }
+
   return {
-    title: input.title.trim(),
+    title,
     slug: input.slug,
     chapeu: input.chapeu?.trim() || null,
-    subtitle: input.subtitle?.trim() || null,
-    content: sanitizeEditorialHtml(input.content),
-    summaryPoints: input.summaryPoints?.filter((p) => p.trim()).slice(0, 5) ?? null,
+    subtitle,
+    content,
+    summaryPoints: summaryPoints?.length ? summaryPoints : (seo.summaryPoints ?? null),
     serviceInfo: input.serviceInfo ?? null,
     fonte: input.fonte?.trim() || null,
     originalUrl: input.originalUrl?.trim() || null,
     imageHero: input.imageHero?.trim() || null,
     imageOg: input.imageOg?.trim() || null,
     imageCard: input.imageCard?.trim() || null,
-    imageAlt: input.imageAlt?.trim() || null,
+    imageAlt: input.imageAlt?.trim() || seo.imageAlt || null,
     imageCredit: input.imageCredit?.trim() || null,
-    seoMetaTitle: input.seoMetaTitle?.trim() || null,
-    seoMetaDescription: input.seoMetaDescription?.trim() || null,
+    seoMetaTitle: input.seoMetaTitle?.trim() || seo.seoMetaTitle || null,
+    seoMetaDescription: input.seoMetaDescription?.trim() || seo.seoMetaDescription || null,
     destaque: input.destaque ?? "none",
     generateWebStory: input.generateWebStory ?? false,
     categoryId: input.categoryId ?? null,
@@ -364,11 +390,14 @@ export async function listArticlesAdmin(params: {
   limit?: number;
   status?: string;
   q?: string;
+  /** PRT 023 §5 — só matérias com algum campo SEO pendente. */
+  seoPendente?: boolean;
 }): Promise<{
   items: (ReturnType<typeof toArticleLite> & {
     status: ArticleStatus;
     nature: "noticia_jornalistica" | "publicacao_administrativa" | "oportunidade" | "revisao_editorial" | null;
     natureReason: string | null;
+    seoPendente: boolean;
   })[];
   total: number;
   page: number;
@@ -386,6 +415,17 @@ export async function listArticlesAdmin(params: {
     conditions.push(
       sql`(${articles.title} ILIKE ${term} OR ${articles.slug} ILIKE ${term})`
     );
+  }
+  if (params.seoPendente) {
+    const seoPendente = or(
+      isNull(articles.seoMetaTitle),
+      eq(articles.seoMetaTitle, ""),
+      isNull(articles.seoMetaDescription),
+      eq(articles.seoMetaDescription, ""),
+      isNull(articles.summaryPoints),
+      sql`jsonb_array_length(${articles.summaryPoints}) = 0`
+    );
+    if (seoPendente) conditions.push(seoPendente);
   }
 
   const where = conditions.length > 0 ? and(...conditions) : undefined;
@@ -406,6 +446,13 @@ export async function listArticlesAdmin(params: {
       status: row.status,
       nature: row.nature,
       natureReason: row.natureReason,
+      // PRT 023 §5 — pendente quando algum campo SEO está vazio (sem inventar métrica).
+      seoPendente: !(
+        row.seoMetaTitle?.trim() &&
+        row.seoMetaDescription?.trim() &&
+        row.summaryPoints &&
+        row.summaryPoints.length > 0
+      ),
     })),
     total,
     page,

@@ -8,6 +8,7 @@ import { categories, cities } from "@/lib/db/schema/taxonomy";
 import { sanitizeEditorialHtml } from "@/lib/editorial/sanitize";
 import { slugify, writeVersion } from "@/lib/services/article-service";
 import { getSystemActor } from "@/lib/editorial/autoapprove";
+import { computeSeoPatch } from "@/lib/seo/optimizer";
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const VALID_ACTIONS = new Set(["publish", "update", "unpublish"]);
@@ -122,6 +123,33 @@ export async function POST(request: NextRequest) {
     originalPublishedAt: publishedAtValue,
     updatedBy: actor.actorId,
   };
+
+  // PRT 023 §4 — padrões SEO determinísticos no fluxo de importação.
+  // Só preenche campos vazios com texto real da própria matéria;
+  // FAIL-OPEN: falha aqui nunca bloqueia a sincronização.
+  try {
+    const seo = computeSeoPatch({
+      title,
+      subtitle: patch.subtitle,
+      summaryPoints: patch.summaryPoints,
+      content: patch.content,
+      seoMetaTitle: patch.seoMetaTitle,
+      seoMetaDescription: patch.seoMetaDescription,
+      imageAlt: patch.imageAlt,
+      imageHero: patch.imageHero,
+    });
+    if (seo) {
+      patch.seoMetaTitle = patch.seoMetaTitle || seo.seoMetaTitle || null;
+      patch.seoMetaDescription = patch.seoMetaDescription || seo.seoMetaDescription || null;
+      patch.imageAlt = patch.imageAlt || seo.imageAlt || null;
+      patch.summaryPoints =
+        patch.summaryPoints && patch.summaryPoints.length > 0
+          ? patch.summaryPoints
+          : (seo.summaryPoints ?? null);
+    }
+  } catch {
+    // fail-open: a matéria é publicada sem os padrões SEO.
+  }
 
   const existing = await db.query.articles.findFirst({
     where: and(eq(articles.sourceSystem, sourceSystem), eq(articles.sourceArticleId, sourceArticleId)),

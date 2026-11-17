@@ -16,7 +16,13 @@ import {
 import { getDb } from "@/lib/db";
 import { articles, articleVersions } from "@/lib/db/schema/editorial";
 import { articleTags, tags } from "@/lib/db/schema/taxonomy";
-import { formatDateTimePtBR } from "@/lib/format";
+import { formatDateTimePtBR, stripHtmlForSpeech } from "@/lib/format";
+import { getLinkCandidates } from "@/lib/seo/diagnostic";
+import {
+  buildInternalLinkSuggestions,
+  computeSeoPatch,
+  seoMissingFields,
+} from "@/lib/seo/optimizer";
 
 export const metadata: Metadata = { title: "Editar notícia — Redação Conexão" };
 
@@ -51,7 +57,7 @@ export default async function EditarNoticiaPage({
   const article = await db.query.articles.findFirst({ where: eq(articles.id, id) });
   if (!article) notFound();
 
-  const [tagRows, versions, options] = await Promise.all([
+  const [tagRows, versions, options, candidatosLinks] = await Promise.all([
     db
       .select({ name: tags.name })
       .from(articleTags)
@@ -63,7 +69,41 @@ export default async function EditarNoticiaPage({
       limit: 6,
     }),
     getArticleFormOptions(),
+    article.status === "publicada" ? getLinkCandidates(db, article.id) : Promise.resolve([]),
   ]);
+
+  // PRT 023 §5 — sugestões SEO determinísticas (somente leitura; nada é gravado aqui).
+  const fonteSeo = {
+    title: article.title,
+    subtitle: article.subtitle,
+    summaryPoints: article.summaryPoints,
+    content: article.content,
+    seoMetaTitle: article.seoMetaTitle,
+    seoMetaDescription: article.seoMetaDescription,
+    imageAlt: article.imageAlt,
+    imageHero: article.imageHero,
+  };
+  const camposPendentes = seoMissingFields(fonteSeo);
+  const patchProposto = computeSeoPatch(fonteSeo);
+  const linksSugeridos =
+    article.status === "publicada"
+      ? buildInternalLinkSuggestions({
+          current: {
+            categoryName:
+              options.categories.find((c) => c.id === article.categoryId)?.label ?? null,
+            cityName: options.cities.find((c) => c.id === article.cityId)?.label ?? null,
+            contentText: stripHtmlForSpeech(article.content ?? ""),
+          },
+          candidates: candidatosLinks,
+        })
+      : [];
+
+  const CAMPO_LABELS: Record<string, string> = {
+    seo_meta_titulo: "Título SEO",
+    seo_meta_descricao: "Meta descrição",
+    summary_points: "EM RESUMO",
+    image_alt: "Alt da imagem",
+  };
 
   const availableTransitions = TRANSITION_ACTIONS.filter(({ action }) =>
     canTransition(session.role, article.status, action).allowed
@@ -206,6 +246,75 @@ export default async function EditarNoticiaPage({
           submitLabel="Salvar alterações"
         />
       </div>
+
+      {/* PRT 023 §5 — sugestões SEO determinísticas (somente leitura) */}
+      <section
+        aria-labelledby="seo-sugestoes-titulo"
+        className="mt-8 rounded-xl border border-line bg-background p-5 shadow-card"
+      >
+        <h2 id="seo-sugestoes-titulo" className="text-sm font-bold text-ink">
+          Sugestões SEO
+        </h2>
+        {camposPendentes.length > 0 ? (
+          <p className="mt-2 text-xs text-ink-soft">
+            Campos pendentes:{" "}
+            <strong>{camposPendentes.map((c) => CAMPO_LABELS[c] ?? c).join(", ")}</strong>.
+          </p>
+        ) : (
+          <p className="mt-2 text-xs text-ink-soft">Campos SEO completos.</p>
+        )}
+        {patchProposto && (
+          <div className="mt-3 space-y-1.5 rounded-lg border border-line bg-surface/50 p-3 text-xs text-ink">
+            <p className="font-bold uppercase tracking-wide text-ink-faint">
+              Valores propostos (derivados do próprio texto — nada é gravado aqui)
+            </p>
+            {patchProposto.seoMetaTitle && (
+              <p><strong>Título SEO:</strong> {patchProposto.seoMetaTitle}</p>
+            )}
+            {patchProposto.seoMetaDescription && (
+              <p><strong>Meta descrição:</strong> {patchProposto.seoMetaDescription}</p>
+            )}
+            {patchProposto.summaryPoints && (
+              <p>
+                <strong>EM RESUMO ({patchProposto.summaryPoints.length} pontos):</strong>{" "}
+                {patchProposto.summaryPoints.slice(0, 2).join(" · ")}
+                {patchProposto.summaryPoints.length > 2 ? " · …" : ""}
+              </p>
+            )}
+            {patchProposto.imageAlt && (
+              <p><strong>Alt da imagem:</strong> {patchProposto.imageAlt}</p>
+            )}
+          </div>
+        )}
+        {linksSugeridos.length > 0 && (
+          <div className="mt-3">
+            <p className="text-xs font-bold uppercase tracking-wide text-ink-faint">
+              Links internos sugeridos
+            </p>
+            <ul className="mt-2 divide-y divide-line">
+              {linksSugeridos.map((s) => (
+                <li key={s.articleId} className="flex items-center justify-between gap-3 py-1.5 text-xs">
+                  <span className="text-ink">
+                    {s.title}{" "}
+                    <span className="text-ink-faint">({s.reason})</span>
+                  </span>
+                  <Link
+                    href={`/noticia/${s.slug}`}
+                    target="_blank"
+                    className="shrink-0 font-semibold text-primary-dark hover:underline"
+                  >
+                    /noticia/{s.slug} ↗
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <p className="mt-3 text-[11px] text-ink-faint">
+          Sugestões determinísticas a partir de conteúdo real (PRT 023): a aplicação ao
+          acervo acontece pelo runner <code>seo-otimizar-acervo.ts</code>, nunca por esta tela.
+        </p>
+      </section>
 
       {/* Histórico de versões (seção 35) */}
       <section aria-labelledby="versoes-titulo" className="mt-8 rounded-xl border border-line bg-background p-5 shadow-card">
