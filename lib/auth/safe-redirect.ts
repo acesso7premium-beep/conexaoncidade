@@ -4,9 +4,15 @@
  * Validado APÓS canonicalização; nada de confiar em startsWith("/").
  */
 
-/** Origens autorizadas para retorno pós-autenticação (allowlist explícita). */
+/**
+ * Origens autorizadas para retorno pós-autenticação (allowlist explícita).
+ * PRT 023 Gate B2: portal.conexaonacidade.com.br passa a ser o canônico das
+ * notícias — incluído para retornos `next` absolutos; o apex permanece
+ * enquanto durar a migração (gateway + URLs legadas).
+ */
 export const ALLOWED_RETURN_ORIGINS = [
   "https://conexaonacidade.com.br",
+  "https://portal.conexaonacidade.com.br",
   "https://id.conexaonacidade.com.br",
 ] as const;
 

@@ -8,6 +8,7 @@ import {
   UserPlus,
 } from "lucide-react";
 import { t } from "@/lib/i18n";
+import { siteConfig } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Área de Membros — Conexão ID",
@@ -18,8 +19,13 @@ export const metadata: Metadata = {
 /** Identidade canônica do ecossistema (serviço real em produção). */
 const ID_BASE = "https://id.conexaonacidade.com.br";
 const ID_HEALTH = "http://127.0.0.1:8102/health";
-/** Retorno ao destino original após autenticar no Conexão ID. */
-const NEXT_RETURN = "https://conexaonacidade.com.br/minha-conexao";
+/**
+ * Retorno ao destino original após autenticar no Conexão ID.
+ * Deriva do siteConfig.url (NEXT_PUBLIC_SITE_URL no build) — PRT 023 Gate B2:
+ * build com portal.* retorna para portal.*; build apex mantém o comportamento
+ * atual. Nunca mais um literal fixo de domínio.
+ */
+const NEXT_RETURN = `${siteConfig.url}/minha-conexao`;
 
 /**
  * GATE ID-PORTAL-01 — Área de Membros REAL (substitui o placeholder).
