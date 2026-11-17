@@ -104,6 +104,7 @@ export function BannerSlideClient({
           >
             <Link
               href={slide.href}
+              prefetch={false}
               tabIndex={i === index ? 0 : -1}
               className="flex min-h-[90px] items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >

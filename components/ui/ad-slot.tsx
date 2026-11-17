@@ -91,6 +91,7 @@ export async function AdSlot({
         </span>
         <Link
           href={`/ads/click/${creative.clickToken}`}
+          prefetch={false}
           className="flex min-w-0 items-center gap-2 font-semibold text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           {creative.fileUrl && (
@@ -144,6 +145,7 @@ export async function AdSlot({
         </p>
         <Link
           href={clickHref}
+          prefetch={false}
           className="mt-2 flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           {creative.fileUrl && (
@@ -182,7 +184,7 @@ export async function AdSlot({
       data-ads-slot="true"
       className={cn("relative flex justify-center overflow-hidden rounded-lg", className)}
     >
-      <Link href={clickHref} className="block w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+      <Link href={clickHref} prefetch={false} className="block w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
         {creative.fileUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- criativo externo
           <img
