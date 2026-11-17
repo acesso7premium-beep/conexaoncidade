@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { cookies, headers } from "next/headers";
 import { Megaphone } from "lucide-react";
 import { getAdProvider } from "@/lib/ads/providers";
@@ -89,9 +88,10 @@ export async function AdSlot({
         <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink-faint">
           Oferecimento:
         </span>
-        <Link
+        {/* <a> proposital: Link faria 2 GETs por clique (fetch RSC + navegação) e
+            prefetch dispararia cliques falsos (P-021.2) */}
+        <a
           href={`/ads/click/${creative.clickToken}`}
-          prefetch={false}
           className="flex min-w-0 items-center gap-2 font-semibold text-ink hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           {creative.fileUrl && (
@@ -104,7 +104,7 @@ export async function AdSlot({
             />
           )}
           <span className="truncate">{creative.alt ?? creative.campaignName}</span>
-        </Link>
+        </a>
         {isAdmin && (
           <span className="ml-auto rounded bg-primary px-1.5 py-0.5 text-[9px] font-bold text-white">
             {code}
@@ -143,9 +143,8 @@ export async function AdSlot({
           <Megaphone className="size-3" aria-hidden />
           {label}
         </p>
-        <Link
+        <a
           href={clickHref}
-          prefetch={false}
           className="mt-2 flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           {creative.fileUrl && (
@@ -167,7 +166,7 @@ export async function AdSlot({
               </span>
             )}
           </span>
-        </Link>
+        </a>
         {isAdmin && (
           <span className="absolute right-2 top-2 rounded bg-navy px-1.5 py-0.5 text-[9px] font-bold text-white">
             {code}
@@ -184,7 +183,7 @@ export async function AdSlot({
       data-ads-slot="true"
       className={cn("relative flex justify-center overflow-hidden rounded-lg", className)}
     >
-      <Link href={clickHref} prefetch={false} className="block w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+      <a href={clickHref} className="block w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
         {creative.fileUrl ? (
           // eslint-disable-next-line @next/next/no-img-element -- criativo externo
           <img
@@ -198,7 +197,7 @@ export async function AdSlot({
             {creative.alt ?? creative.campaignName}
           </span>
         )}
-      </Link>
+      </a>
       <span className="absolute left-1.5 top-1.5 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white">
         {label}
       </span>

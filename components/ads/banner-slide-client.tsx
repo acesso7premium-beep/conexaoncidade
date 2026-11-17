@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -102,9 +101,10 @@ export function BannerSlideClient({
             aria-hidden={i !== index}
             inert={i !== index || undefined}
           >
-            <Link
+            {/* <a> proposital: Link do Next faria fetch RSC + navegação (2 GETs = 2 cliques)
+                e o prefetch dispararia cliques falsos ao entrar no viewport (P-021.2). */}
+            <a
               href={slide.href}
-              prefetch={false}
               tabIndex={i === index ? 0 : -1}
               className="flex min-h-[90px] items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
@@ -116,7 +116,7 @@ export function BannerSlideClient({
                 height={slide.height ?? undefined}
                 className="mx-auto max-h-[250px] w-auto max-w-full object-contain"
               />
-            </Link>
+            </a>
           </div>
         ))}
       </div>

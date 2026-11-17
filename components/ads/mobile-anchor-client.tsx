@@ -6,7 +6,6 @@
  */
 import { useState } from "react";
 import { X } from "lucide-react";
-import Link from "next/link";
 
 export interface MobileAnchorProps {
   href: string;
@@ -24,9 +23,10 @@ export function MobileAnchorClient({ href, fileUrl, alt }: MobileAnchorProps) {
         <p className="mb-1 text-center text-[9px] font-bold uppercase tracking-[0.18em] text-ink-faint">
           Publicidade
         </p>
-        <Link
+        {/* <a> proposital: Link faria 2 GETs por clique (fetch RSC + navegação) e
+            prefetch dispararia cliques falsos (P-021.2) */}
+        <a
           href={href}
-          prefetch={false}
           className="flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           {fileUrl ? (
@@ -41,7 +41,7 @@ export function MobileAnchorClient({ href, fileUrl, alt }: MobileAnchorProps) {
               {alt}
             </span>
           )}
-        </Link>
+        </a>
         <button
           type="button"
           onClick={() => setClosed(true)}
