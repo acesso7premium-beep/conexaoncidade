@@ -29,6 +29,22 @@ export function StoryPlayer({ slides, title, articleUrl, articleId }: StoryPlaye
   const touchStart = useRef<number | null>(null);
 
   const total = slides.length;
+
+  // Guarda PRT 021.1 (§7): story publicada sem slides NÃO pode quebrar a
+  // página (slides[-1] é undefined → TypeError em current.imageUrl).
+  if (total === 0) {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center bg-surface p-6 text-center">
+        <p className="max-w-sm text-ink-soft">
+          Esta Web Story ainda não tem telas.{" "}
+          <Link href={articleUrl} className="font-bold text-ink underline hover:text-cnc-red">
+            Leia a notícia completa
+          </Link>
+        </p>
+      </div>
+    );
+  }
+
   const current = slides[Math.min(index, total - 1)];
 
   const next = useCallback(() => {

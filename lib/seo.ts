@@ -25,6 +25,12 @@ export function buildMetadata({
   modifiedTime,
 }: BuildMetadataArgs): Metadata {
   const canonical = `${siteConfig.url}${path}`;
+  // Imagem real da página SEMPRE tem prioridade; quando não há imagem
+  // própria, entra a imagem institucional padrão (S-021.8) — nunca vazio.
+  // (O default definido no layout raiz não chega às páginas que declaram
+  // o próprio openGraph, como a home.)
+  const isDefault = !image;
+  const ogImage = image ?? `${siteConfig.url}${siteConfig.ogImageDefault}`;
   return {
     title,
     description: description ?? siteConfig.description,
@@ -36,11 +42,17 @@ export function buildMetadata({
       siteName: siteConfig.name,
       locale: "pt_BR",
       type: publishedTime ? "article" : "website",
-      ...(image ? { images: [{ url: image }] } : {}),
+      images: [
+        {
+          url: ogImage,
+          ...(isDefault ? { width: 1200, height: 630, alt: siteConfig.name } : {}),
+        },
+      ],
       ...(publishedTime ? { publishedTime, modifiedTime } : {}),
     },
     twitter: {
-      card: image ? "summary_large_image" : "summary",
+      // Imagem sempre presente (real ou institucional) — card grande.
+      card: "summary_large_image",
       title: title ?? siteConfig.name,
       description: description ?? siteConfig.description,
     },
@@ -90,13 +102,16 @@ export function newsArticleJsonLd(article: {
   updatedAt?: string | null;
   authorName?: string | null;
 }): Record<string, unknown> {
+  const url = `${siteConfig.url}/noticia/${article.slug}`;
   return {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: article.title,
     ...(article.subtitle ? { description: article.subtitle } : {}),
     ...(article.chapeu ? { articleSection: article.chapeu } : {}),
-    url: `${siteConfig.url}/noticia/${article.slug}`,
+    url,
+    mainEntityOfPage: { "@type": "WebPage", "@id": url },
+    inLanguage: "pt-BR",
     datePublished: article.publishedAt,
     ...(article.updatedAt ? { dateModified: article.updatedAt } : {}),
     ...(article.image
@@ -108,6 +123,7 @@ export function newsArticleJsonLd(article: {
           },
         }
       : {}),
+    // Autor SOMENTE quando existe autor real no banco — nunca inventado.
     ...(article.authorName
       ? {
           author: {
@@ -120,6 +136,7 @@ export function newsArticleJsonLd(article: {
       "@type": "NewsMediaOrganization",
       name: siteConfig.name,
       url: siteConfig.url,
+      logo: { "@type": "ImageObject", url: `${siteConfig.url}/icon.png` },
     },
   };
 }

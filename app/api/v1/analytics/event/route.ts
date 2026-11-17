@@ -21,6 +21,11 @@ const EVENT_ALLOWLIST = new Set([
   "article_reading_mode",
   "article_language_change",
   "related_article_click",
+  // Web Stories (seções 2/8/12 — PRT 021.1: faltavam na allowlist e
+  // cada visualização gerava 400; adicionados sem mudar o resto)
+  "webstory_view",
+  "webstory_complete",
+  "webstory_click_article",
   // Navegação e interações (Fase 7 — prompt §22)
   "menu_open",
   "menu_close",

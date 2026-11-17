@@ -133,6 +133,7 @@ export async function TranslatedArticle({
           headline: translation.title,
           ...(translation.summary ? { description: translation.summary } : {}),
           url,
+          mainEntityOfPage: { "@type": "WebPage", "@id": url },
           inLanguage: lang === "en" ? "en" : "es",
           datePublished: translation.publishedAt,
           ...(translation.updatedAt
@@ -141,7 +142,13 @@ export async function TranslatedArticle({
           ...(translation.image
             ? { image: { "@type": "ImageObject", url: translation.image } }
             : {}),
-          publisher: { "@type": "Organization", name: siteConfig.name },
+          // Sem author: a tradução não carrega autoria e nunca se inventa autor.
+          publisher: {
+            "@type": "NewsMediaOrganization",
+            name: siteConfig.name,
+            url: siteConfig.url,
+            logo: { "@type": "ImageObject", url: `${siteConfig.url}/icon.png` },
+          },
         }}
       />
 

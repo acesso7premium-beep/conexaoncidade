@@ -21,6 +21,9 @@ export const siteConfig = {
   description:
     "Seu portal de notícias da região metropolitana. Informação de qualidade, 24 horas por dia.",
   defaultCity: { name: "Cotia", state: "SP" },
+  /** Imagem institucional padrão de compartilhamento (OG/Twitter) —
+   *  usada quando a página não possui imagem própria (S-021.8). */
+  ogImageDefault: "/brand/social/og-default-1200x630.jpg",
   searchPlaceholder: "Buscar notícias, serviços, eventos...",
   /** Placeholder da busca dentro do menu mobile (Fase 1 do redesign). */
   menuSearchPlaceholder: "O que você procura em Cotia?",

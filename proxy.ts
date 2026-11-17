@@ -4,7 +4,7 @@ import { getDb } from "@/lib/db";
 import { articles } from "@/lib/db/schema/editorial";
 import { articleTranslations } from "@/lib/db/schema/distribution";
 import { webstories } from "@/lib/db/schema/media";
-import { cities } from "@/lib/db/schema/taxonomy";
+import { cities, categories } from "@/lib/db/schema/taxonomy";
 
 /**
  * Proxy (substituto do middleware no Next 16) — checagens ANTES do stream.
@@ -39,8 +39,6 @@ const KNOWN_FIRST_SEGMENTS = new Set([
   "contato",
   "empregos",
   "expediente",
-  "en",
-  "es",
   "explica",
   "webstories",
   "favicon.ico",
@@ -159,10 +157,11 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  // /webstories/<slug> — story publicada precisa existir (mesmo motivo).
+  // /webstories — índice (sem slug) é página real; story publicada precisa
+  // existir (mesmo motivo do notFound → soft-404 nos Cache Components).
   if (segments[0] === "webstories") {
     const slug = segments[1];
-    if (!slug) return notFoundResponse();
+    if (!slug) return NextResponse.next();
     if (db) {
       const story = await db.query.webstories.findFirst({
         where: and(eq(webstories.slug, slug), eq(webstories.status, "publicada")),
@@ -171,6 +170,16 @@ export default async function proxy(request: NextRequest) {
       if (!story) return notFoundResponse();
     }
     return NextResponse.next();
+  }
+
+  // /en e /es sozinhos NÃO existem na arquitetura deste portal (os idiomas
+  // existem somente para notícias: /en/news/<slug> e /es/noticia/<slug>,
+  // tratadas acima). Sem esta guarda o Next cairia na rota [cidade]
+  // ("en"/"es" como cidade) e o notFound() interno viraria soft-404 200
+  // por causa dos Cache Components (S-021.2). Resposta 404 real, sempre —
+  // nunca HTTP 200 com conteúdo de erro.
+  if (segments.length === 1 && (segments[0] === "en" || segments[0] === "es")) {
+    return notFoundResponse();
   }
 
   // /<cidade> — qualquer segmento único desconhecido deve ser cidade real.
@@ -183,6 +192,27 @@ export default async function proxy(request: NextRequest) {
       if (!city) return notFoundResponse();
     }
     return NextResponse.next();
+  }
+
+  // /<cidade>/<editoria> — rota real do Next ([cidade]/[categoria], Fase 6),
+  // mas só quando cidade E categoria existem (fail-closed preservado).
+  // Corrige pareamento quebrado pré-existente: esta regra genérica 404
+  // matava links internos válidos como /cotia/saude (achado da PRT 021.1).
+  if (segments.length === 2 && !KNOWN_FIRST_SEGMENTS.has(segments[0])) {
+    if (db) {
+      const [city, category] = await Promise.all([
+        db.query.cities.findFirst({
+          where: eq(cities.slug, segments[0]),
+          columns: { id: true },
+        }),
+        db.query.categories.findFirst({
+          where: eq(categories.slug, segments[1]),
+          columns: { id: true },
+        }),
+      ]);
+      if (city && category) return NextResponse.next();
+    }
+    return notFoundResponse();
   }
 
   // /algo/outra-coisa sem prefixo conhecido — nenhuma rota corresponde.

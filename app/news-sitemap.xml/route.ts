@@ -1,13 +1,38 @@
-import { gte } from "drizzle-orm";
+import { and, desc, eq, gte } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { articles } from "@/lib/db/schema/editorial";
 import { siteConfig } from "@/lib/config";
 
-function escapeXml(value: string): string {
+export function escapeXml(value: string): string {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
+}
+
+/** Monta o bloco <url> de uma notícia — puro, testável sem banco. */
+export function newsSitemapUrlXml(row: {
+  slug: string;
+  title: string;
+  publishedAt: Date;
+  updatedAt: Date | null;
+}): string {
+  const date = row.publishedAt.toISOString().slice(0, 10);
+  return [
+    "<url>",
+    `<loc>${siteConfig.url}/noticia/${row.slug}</loc>`,
+    "<news:news>",
+    "<news:publication>",
+    `<news:name>${escapeXml(siteConfig.name)}</news:name>`,
+    `<news:language>pt-BR</news:language>`,
+    "</news:publication>",
+    `<news:publication_date>${date}</news:publication_date>`,
+    // Obrigatório na política do Google News — título real da notícia
+    // (escapado para XML; nunca inventado) (S-021.4).
+    `<news:title>${escapeXml(row.title)}</news:title>`,
+    "</news:news>",
+    "</url>",
+  ].join("");
 }
 
 /**
@@ -23,30 +48,20 @@ export async function GET() {
     const rows = await db
       .select({
         slug: articles.slug,
+        title: articles.title,
         publishedAt: articles.publishedAt,
         updatedAt: articles.updatedAt,
       })
       .from(articles)
-      .where(gte(articles.publishedAt, twoDaysAgo))
+      // Só notícias efetivamente publicadas nos últimos 2 dias (política
+      // do Google News) — mais recentes primeiro (S-021.4 + elegibilidade).
+      .where(and(eq(articles.status, "publicada"), gte(articles.publishedAt, twoDaysAgo)))
+      .orderBy(desc(articles.publishedAt))
       .limit(1000);
 
     urls = rows
-      .filter((row) => row.publishedAt)
-      .map((row) => {
-        const date = (row.publishedAt ?? row.updatedAt).toISOString().slice(0, 10);
-        return [
-          "<url>",
-          `<loc>${siteConfig.url}/noticia/${row.slug}</loc>`,
-          "<news:news>",
-          "<news:publication>",
-          `<news:name>${escapeXml(siteConfig.name)}</news:name>`,
-          `<news:language>pt-BR</news:language>`,
-          "</news:publication>",
-          `<news:publication_date>${date}</news:publication_date>`,
-          "</news:news>",
-          "</url>",
-        ].join("");
-      });
+      .filter((row): row is typeof row & { publishedAt: Date } => row.publishedAt !== null)
+      .map((row) => newsSitemapUrlXml(row));
   }
 
   const xml = [

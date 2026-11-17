@@ -102,7 +102,11 @@ export default async function WebStoryPage({
         <StoryPlayer
           slides={story.slides}
           title={story.title}
-          articleUrl={`${siteConfig.url}/noticia/${story.articleSlug}`}
+          articleUrl={
+            story.articleSlug
+              ? `${siteConfig.url}/noticia/${story.articleSlug}`
+              : `${siteConfig.url}/`
+          }
           articleId={story.articleId}
         />
       </div>
