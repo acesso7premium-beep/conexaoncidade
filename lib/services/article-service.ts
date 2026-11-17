@@ -212,7 +212,11 @@ function toInsert(input: ArticleInput) {
       ? new Date(input.originalPublishedAt)
       : null,
     galleryImages: input.galleryImages?.filter((g) => g.url.trim()) ?? null,
-    nature: input.nature ?? null,
+    // PRT 023 §4/§6 — o select de natureza envia "" quando não escolhida;
+    // "" viola o enum editorial_nature no Postgres (22P02 → 500). Normaliza
+    // para null na fonte única de escrita (defeito pré-existente descoberto
+    // na validação do fluxo novo no lab).
+    nature: (input.nature?.trim() || null) as ArticleInput["nature"],
     natureReason: input.natureReason?.trim() || null,
   };
 }

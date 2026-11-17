@@ -57,7 +57,7 @@ export function SlugField({ defaultValue = "" }: SlugFieldProps) {
           value={slug}
           onChange={(e) => setSlug(e.target.value)}
           placeholder="chuva-fecha-avenida-cotia"
-          pattern="[a-z0-9-]+"
+          pattern="[a-z0-9\\-]+"
         />
       </Field>
     </>
