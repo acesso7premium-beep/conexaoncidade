@@ -3,6 +3,7 @@
  * Tokens ficam APENAS no servidor (env) — nunca no frontend (§72).
  * Canais sem credencial retornam nao_configurado (nunca falha fingida).
  */
+import { createHash } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { distributionJobs } from "@/lib/db/schema/distribution";
@@ -139,6 +140,91 @@ async function conexaoIdPublish(article: ArticleForDistribution): Promise<Channe
   };
 }
 
+/**
+ * CONEXÃO POST (contrato B5 da CP 019) — FASE D: APENAS mock local.
+ *
+ * Direção do contrato: a CP envia SUGESTÕES ao Portal (PUSH) e o Portal
+ * CONFirma a publicação (POST /api/cpost/portal/confirm, X-Service-Key).
+ * Em produção o distribution_id virá de portal_suggestions.external_id
+ * (CP 019 FASE D — PRT própria, ainda não executada). NESTA FASE a
+ * localização usa o filtro `article_ref` do mock local (documentado em
+ * 05-FASE-D-05-CONTRATO-PORTAL-CONEXAO-POST.md). Nenhuma chamada externa
+ * real; credenciais de produção não são tocadas.
+ *
+ * §5 (missão): idempotência, retentativas limitadas, auditoria e falha
+ * isolada por destino ficam no lado CP (mock) — o Portal apenas confirma
+ * e registra o resultado. Sem distribuição vinculada: terminal honesto.
+ */
+async function conexaoPostConfirm(article: ArticleForDistribution): Promise<ChannelResult> {
+  const apiUrl = process.env.CPOST_API_URL ?? "http://127.0.0.1:8139";
+  const serviceKey = process.env.CPOST_SERVICE_KEY;
+  if (!serviceKey) {
+    return {
+      ok: false,
+      status: "nao_configurado",
+      error: "CPOST_SERVICE_KEY não configurada (Conexão Post indisponível).",
+    };
+  }
+
+  const idempotencyKey = createHash("sha256").update(`portal-confirm:${article.id}`).digest("hex");
+
+  // 1) Localiza a distribuição vinculada à notícia (mock: article_ref = slug).
+  const findRes = await fetch(
+    `${apiUrl}/api/cpost/portal/suggestions?status=ENVIADA&article_ref=${encodeURIComponent(article.slug)}`,
+    { headers: { "X-Service-Key": serviceKey }, signal: AbortSignal.timeout(10_000) }
+  );
+  if (!findRes.ok) throw new Error(`Conexão Post respondeu ${findRes.status} ao localizar a distribuição.`);
+  const found = (await findRes.json()) as { items?: { id: string }[] };
+  const distributionId = found.items?.[0]?.id;
+  if (!distributionId) {
+    return {
+      ok: false,
+      status: "nao_configurado",
+      retryable: false,
+      error: "Nenhuma distribuição do Conexão Post vinculada a esta notícia.",
+    };
+  }
+
+  // 2) Confirma a publicação (idempotente: X-Idempotency-Key; reenvio = no-op).
+  const confirmRes = await fetch(`${apiUrl}/api/cpost/portal/confirm`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Service-Key": serviceKey,
+      "X-Idempotency-Key": idempotencyKey,
+    },
+    body: JSON.stringify({
+      distribution_id: distributionId,
+      status: "PUBLICADA",
+      portal_url: `${portalUrl}/noticia/${article.slug}`,
+    }),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!confirmRes.ok) {
+    if (confirmRes.status === 401 || confirmRes.status === 403) {
+      return {
+        ok: false,
+        status: "nao_configurado",
+        retryable: false,
+        error: `Conexão Post ${confirmRes.status} — service key inválida/revogada.`,
+      };
+    }
+    if (confirmRes.status === 404 || confirmRes.status === 409) {
+      // Distribuição inexistente ou transição inválida (ex.: já REJEITADA):
+      // reenviar não muda o estado — falha terminal honesta, sem retry.
+      return {
+        ok: false,
+        status: "nao_configurado",
+        retryable: false,
+        error: `Conexão Post ${confirmRes.status} — confirmação não aceita pela distribuição.`,
+      };
+    }
+    throw new Error(`Conexão Post respondeu ${confirmRes.status} na confirmação.`);
+  }
+  const data = (await confirmRes.json()) as { distribution_id?: string };
+  return { ok: true, externalId: data.distribution_id ?? distributionId };
+}
+
 export async function publishToChannel(
   channel: string,
   article: ArticleForDistribution
@@ -150,6 +236,8 @@ export async function publishToChannel(
       return whatsappSend(article);
     case "conexao_id":
       return conexaoIdPublish(article);
+    case "conexao_post":
+      return conexaoPostConfirm(article);
     case "facebook":
     case "instagram":
     case "linkedin":

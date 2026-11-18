@@ -21,6 +21,7 @@ const CHANNEL_LABELS: Record<string, string> = {
   linkedin: "LinkedIn",
   x: "X",
   conexao_id: "Conexão ID",
+  conexao_post: "Conexão Post",
 };
 
 const STATUS_LABELS: Record<string, string> = {

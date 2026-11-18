@@ -24,6 +24,7 @@ const CHANNELS = [
   "linkedin",
   "x",
   "conexao_id",
+  "conexao_post",
 ] as const;
 
 /** GET — configuração global + status de distribuição das notícias recentes. */

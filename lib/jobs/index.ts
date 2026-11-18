@@ -26,6 +26,7 @@ export const DISTRIBUTION_CHANNELS = [
   "linkedin",
   "x",
   "conexao_id",
+  "conexao_post",
 ] as const;
 
 const MAX_ATTEMPTS = 5;
@@ -81,7 +82,7 @@ export async function enqueueForPublishedArticle(
   if (article.generateWebStory) desired.push("webstory");
   if (modeOf("translate_en") === "auto") desired.push("translate_en");
   if (modeOf("translate_es") === "auto") desired.push("translate_es");
-  for (const social of ["facebook", "instagram", "whatsapp", "telegram", "linkedin", "x", "conexao_id"] as const) {
+  for (const social of ["facebook", "instagram", "whatsapp", "telegram", "linkedin", "x", "conexao_id", "conexao_post"] as const) {
     if (modeOf(social) === "auto") desired.push(social);
   }
 
