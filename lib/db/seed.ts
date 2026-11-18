@@ -34,16 +34,20 @@ async function main() {
     ])
     .onConflictDoNothing({ target: regions.slug });
 
-  // Cidades iniciais de cobertura (seção 7)
+  // Cidades iniciais de cobertura (seção 7) + regionais (PRT 024 G3)
   const cityNames = [
     ["Cotia", "cotia"],
     ["Itapevi", "itapevi"],
     ["Vargem Grande Paulista", "vargem-grande-paulista"],
     ["São Roque", "sao-roque"],
     ["Ibiúna", "ibiuna"],
+    ["Embu-Guaçu", "embu-guacu"],
     ["Embu das Artes", "embu-das-artes"],
     ["Itapecerica da Serra", "itapecerica-da-serra"],
+    ["São Lourenço da Serra", "sao-lourenco-da-serra"],
+    ["São Paulo", "sao-paulo"],
     ["Osasco", "osasco"],
+    ["Jandira", "jandira"],
     ["Barueri", "barueri"],
     ["Carapicuíba", "carapicuiba"],
   ] as const;

@@ -146,6 +146,75 @@ async function main() {
     check(Boolean(city), `cidade ${slug} na taxonomia`, city?.name ?? "ausente");
   }
 
+  // ── 6) G3 — cobertura municipal: 14 cidades ativas no banco de lab ──
+  console.log("6) G3 — cobertura das 14 cidades (§12 da missão)");
+  const { cities: configCities } = await import("@/lib/config");
+  check(configCities.length === 14, "config lista as 14 cidades", `n=${configCities.length}`);
+  for (const c of configCities) {
+    await db
+      .insert(cities)
+      .values({ slug: c.slug, name: c.name, state: c.state ?? "SP", isActive: true })
+      .onConflictDoNothing({ target: [cities.slug] });
+  }
+  const activeRows = await db.query.cities.findMany();
+  const missing = configCities.filter((c) => !activeRows.some((r) => r.slug === c.slug));
+  check(missing.length === 0, "14 cidades ativas no banco de lab", missing.map((m) => m.slug).join(",") || "nenhuma ausente");
+
+  // ── 7) G3 — páginas municipais no dev server local (3261) ──
+  console.log("7) G3 — rotas /[cidade] reais no dev server");
+  const BASE = process.env.MUNICIPAL_DEV_BASE ?? "http://127.0.0.1:3261";
+  async function fetchWithRetry(url: string, attempts = 3): Promise<{ status: number; body: string }> {
+    let last: Error | null = null;
+    for (let i = 0; i < attempts; i += 1) {
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+        return { status: res.status, body: await res.text() };
+      } catch (error) {
+        last = error instanceof Error ? error : new Error(String(error));
+        await new Promise((r) => setTimeout(r, 4000));
+      }
+    }
+    throw last ?? new Error("fetch falhou");
+  }
+  try {
+    let routesOk = 0;
+    const failures: string[] = [];
+    for (const c of configCities) {
+      const { status, body } = await fetchWithRetry(`${BASE}/${c.slug}`);
+      const titleOk = body.includes(`>Notícias de ${c.name} | Conexão na Cidade<`);
+      if (status === 200 && titleOk) routesOk += 1;
+      else failures.push(`${c.slug} (${status}, título=${titleOk ? "ok" : "ausente"})`);
+    }
+    check(routesOk === 14, "14 páginas municipais renderizam com título real", `${routesOk}/14`);
+    if (failures.length) console.log(`   falhas: ${failures.join("; ")}`);
+
+    const cidadesPage = await fetchWithRetry(`${BASE}/cidades`);
+    check(cidadesPage.status === 200 && cidadesPage.body.includes("Todas as cidades"),
+      "/cidades renderiza a grade de cobertura");
+    for (const c of configCities) {
+      if (!cidadesPage.body.includes(`href="/${c.slug}"`)) {
+        check(false, `/cidades referencia ${c.slug}`, "link ausente na grade");
+      }
+    }
+
+    const sitemapXml = await fetchWithRetry(`${BASE}/sitemap.xml`);
+    const { siteConfig } = await import("@/lib/config");
+    const inSitemap = configCities.filter((c) =>
+      sitemapXml.body.includes(`<loc>${siteConfig.url}/${c.slug}</loc>`)
+    );
+    check(inSitemap.length === 14, "sitemap.xml contém as 14 URLs municipais", `${inSitemap.length}/14 (base ${siteConfig.url})`);
+
+    // Cidade sem notícias: estado vazio HONESTO (sem dados inventados)
+    const emptyCity = await fetchWithRetry(`${BASE}/sao-paulo`);
+    check(
+      emptyCity.status === 200 && emptyCity.body.includes("Nenhuma notícia publicada em São Paulo ainda"),
+      "cidade sem notícias exibe estado vazio honesto (nada inventado)"
+    );
+  } catch (error) {
+    check(false, "verificação HTTP do dev server", error instanceof Error ? error.message : String(error));
+    console.log("   (dev server local em 3261 indisponível — verificação HTTP não executada)");
+  }
+
   console.log(`\nRESULTADO: ${pass} PASS / ${fail} FAIL`);
   process.exit(fail === 0 ? 0 : 1);
 }

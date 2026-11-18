@@ -158,13 +158,22 @@ export const cities: CitySummary[] = [
   },
   { slug: "sao-roque", name: "São Roque", state: "SP" },
   { slug: "ibiuna", name: "Ibiúna", state: "SP" },
+  // PRT 024 FASE G · G3 — cobertura regional (§12 da missão)
+  { slug: "embu-guacu", name: "Embu-Guaçu", state: "SP" },
   { slug: "embu-das-artes", name: "Embu das Artes", state: "SP" },
   {
     slug: "itapecerica-da-serra",
     name: "Itapecerica da Serra",
     state: "SP",
   },
+  {
+    slug: "sao-lourenco-da-serra",
+    name: "São Lourenço da Serra",
+    state: "SP",
+  },
+  { slug: "sao-paulo", name: "São Paulo", state: "SP" },
   { slug: "osasco", name: "Osasco", state: "SP" },
+  { slug: "jandira", name: "Jandira", state: "SP" },
   { slug: "barueri", name: "Barueri", state: "SP" },
   { slug: "carapicuiba", name: "Carapicuíba", state: "SP" },
 ];
