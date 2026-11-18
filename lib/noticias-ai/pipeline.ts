@@ -15,7 +15,7 @@ import { detectInput } from "@/lib/noticias-ai/detect";
 import { findDuplicateArticle } from "@/lib/radar/duplicates";
 import { auditEditorial } from "@/lib/editorial/audit";
 import { validateNewsImportPayload } from "@/lib/editorial/validate";
-import { sanitizeEditorialHtml } from "@/lib/editorial/sanitize";
+import { sanitizeEditorialHtml, stripWidgetNoise } from "@/lib/editorial/sanitize";
 import { shouldAutoApprove } from "@/lib/editorial/audit";
 import { slugify, type ArticleInput } from "@/lib/services/article-service";
 import { importAndAutoApprove } from "@/lib/editorial/autoapprove";
@@ -221,9 +221,10 @@ export async function processEditorialInput(params: {
 
       const duplicate = await findDuplicateArticle({ url, title: extracted.title });
 
-      // Normalização para o padrão Conexão (conteúdo sanitizado na entrada)
+      // Normalização para o padrão Conexão (conteúdo sanitizado na entrada;
+      // F2: rótulos de widgets de acessibilidade dos sites-fonte descartados)
       const content = extracted.contentHtml
-        ? sanitizeEditorialHtml(extracted.contentHtml)
+        ? stripWidgetNoise(sanitizeEditorialHtml(extracted.contentHtml))
         : "<p>Conteúdo a ser apurado pela redação.</p>";
 
       const normalizedInput: ArticleInput = {

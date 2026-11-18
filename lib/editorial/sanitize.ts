@@ -33,3 +33,37 @@ export function sanitizeEditorialHtml(input: string): string {
     disallowedTagsMode: "discard",
   });
 }
+
+/**
+ * RÓTULOS DE WIDGETS DE ACESSIBILIDADE DE SITES-FONTE (PRT 024 FASE F — F2).
+ *
+ * Importadores municipais às vezes raspam o RÓTULO do widget de
+ * acessibilidade do site de origem como se fosse conteúdo jornalístico
+ * (ex.: parágrafo solto "Accessibility Toolbar" após "Ouvidoria").
+ *
+ * Filtro de IMPORTAÇÃO, cirúrgico e honesto:
+ * - remove SOMENTE parágrafos cujo texto integral é um rótulo conhecido
+ *   de widget (exato, sem diferenciar maiúsculas, tolerante a tags
+ *   internas e &nbsp;);
+ * - parágrafos com qualquer outro conteúdo são preservados;
+ * - a barra de acessibilidade PRÓPRIA do Portal (ArticleAccessibility)
+ *   não passa por aqui — isto não é filtro de renderização; a
+ *   funcionalidade de a11y do Portal permanece intacta.
+ */
+const WIDGET_LABELS = [
+  "accessibility toolbar",
+  "toolbar de acessibilidade",
+  "barra de acessibilidade",
+];
+
+export function stripWidgetNoise(html: string): string {
+  return html.replace(/<p>([\s\S]*?)<\/p>/gi, (match, inner: string) => {
+    const text = inner
+      .replace(/<[^>]*>/g, "")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/&#160;/gi, " ")
+      .trim();
+    if (WIDGET_LABELS.includes(text.toLowerCase())) return "";
+    return match;
+  });
+}

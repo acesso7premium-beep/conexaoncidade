@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { NewsImage } from "@/components/news/news-image";
-import { Badge } from "@/components/ui/badge";
+import { CategoryBadge } from "@/components/news/category-badge";
 import { timeAgoPtBR } from "@/lib/format";
 import { trackEvent } from "@/lib/analytics/track";
 import type { ArticleLite } from "@/lib/types/content";
@@ -38,9 +38,7 @@ export function UltimasHorizontal({ items }: { items: ArticleLite[] }) {
           <div className="p-3">
             <div className="flex items-center justify-between gap-2">
               {article.category ? (
-                <Badge variant="category" size="sm">
-                  {article.category.name}
-                </Badge>
+                <CategoryBadge name={article.category.name} />
               ) : (
                 <span aria-hidden />
               )}

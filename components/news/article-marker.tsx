@@ -1,4 +1,5 @@
 import { Badge } from "@/components/ui/badge";
+import { CategoryBadge } from "@/components/news/category-badge";
 import { municipalColorOf } from "@/lib/editorial/municipal-colors";
 import type { ArticleLite } from "@/lib/types/content";
 
@@ -52,11 +53,7 @@ export function ArticleMarker({ article, overlay = false, size = "sm" }: Article
           {article.city.name}
         </Badge>
       )}
-      {editoria && (
-        <Badge variant={overlay ? "overlay" : "category"} size={size}>
-          {editoria}
-        </Badge>
-      )}
+      {editoria && <CategoryBadge name={editoria} overlay={overlay} size={size} />}
       {chapeuDistinto && (
         <Badge variant={overlay ? "overlay" : "neutral"} size={size}>
           {chapeuDistinto}

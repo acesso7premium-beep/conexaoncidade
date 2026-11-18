@@ -5,6 +5,7 @@ import { slugify } from "@/lib/services/article-service";
 import { can } from "@/lib/auth/permissions";
 import { auditEditorial } from "@/lib/editorial/audit";
 import { importAndAutoApprove } from "@/lib/editorial/autoapprove";
+import { stripWidgetNoise } from "@/lib/editorial/sanitize";
 import { findDuplicateArticle } from "@/lib/radar/duplicates";
 import { extractFromHtml } from "@/lib/noticias-ai/extract";
 import { fetchPageSafe } from "@/lib/noticias-ai/pipeline";
@@ -80,9 +81,11 @@ export async function importRadarItem(
     fetchError = error instanceof Error ? error.message : String(error);
   }
 
-  // Fallback honesto quando a página não pôde ser extraída
+  // Fallback honesto quando a página não pôde ser extraída.
+  // F2 (PRT 024): rótulos de widgets de acessibilidade de sites-fonte são
+  // descartados na importação — a a11y PRÓPRIA do Portal não é afetada.
   const content = fullContent
-    ? boldFirstParagraph(fullContent)
+    ? boldFirstParagraph(stripWidgetNoise(fullContent))
     : item.excerpt
       ? `<p>${item.excerpt.replace(/\n+/g, "</p><p>")}</p>`
       : "<p>Conteúdo a ser apurado pela redação.</p>";
