@@ -1,8 +1,10 @@
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { radarItems, sources } from "@/lib/db/schema/editorial";
-import { contentHash, parseFeed } from "@/lib/radar/parser";
+import { contentHash, parseFeed, type FeedItem } from "@/lib/radar/parser";
 import { findDuplicateArticle } from "@/lib/radar/duplicates";
+import { extractListingItems } from "@/lib/municipal/connector";
+import { fetchPageSafe } from "@/lib/noticias-ai/pipeline";
 
 /**
  * VERIFICADOR DO RADAR (seções 37/38) — busca cada fonte ativa, extrai
@@ -29,18 +31,30 @@ export async function checkSource(sourceId: string): Promise<CheckSourceResult> 
   const result: CheckSourceResult = { sourceName: source.name, fetched: 0, newItems: 0 };
 
   try {
-    const response = await fetch(source.url, {
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      headers: { "User-Agent": "ConexaoRadar/1.0 (+https://portal.conexaonacidade.com.br)" },
-    });
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+    // Conector HTML (fontes municipais sem feed — PRT 024 G2): lista estática.
+    // Conector padrão: feed RSS/Atom (parseFeed).
+    let items: FeedItem[];
+    let payload: Record<string, unknown>;
+    if (source.type === "html") {
+      const html = await fetchPageSafe(source.url);
+      const cfg = (source.config ?? {}) as { linkPattern?: string };
+      items = extractListingItems(html, source.url, { linkPattern: cfg.linkPattern });
+      payload = { kind: "html-listing" };
+    } else {
+      const response = await fetch(source.url, {
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+        headers: { "User-Agent": "ConexaoRadar/1.0 (+https://portal.conexaonacidade.com.br)" },
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const feed = parseFeed(await response.text());
+      items = feed.items;
+      payload = { feedTitle: feed.title };
     }
-    const xml = await response.text();
-    const feed = parseFeed(xml);
-    result.fetched = feed.items.length;
+    result.fetched = items.length;
 
-    for (const item of feed.items.slice(0, 30)) {
+    for (const item of items.slice(0, 30)) {
       const hash = contentHash(item.title, item.url);
       const exists = await db.query.radarItems.findFirst({
         where: (t, { and }) => and(eq(t.sourceId, source.id), eq(t.contentHash, hash)),
@@ -62,7 +76,7 @@ export async function checkSource(sourceId: string): Promise<CheckSourceResult> 
           contentHash: hash,
           duplicateOfArticleId: duplicate?.articleId ?? null,
           duplicateScore: duplicate?.score ?? null,
-          payload: { feedTitle: feed.title },
+          payload,
         })
         .onConflictDoNothing({ target: [radarItems.sourceId, radarItems.contentHash] });
       result.newItems += 1;

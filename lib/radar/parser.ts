@@ -42,7 +42,8 @@ function decodeEntities(text: string): string {
     .replace(/&[a-z]+;/gi, (m) => HTML_ENTITIES[m.toLowerCase()] ?? m);
 }
 
-function cleanText(value: unknown): string | null {
+/** Limpa texto de tag/entidade — exportado para os conectores municipais (G2). */
+export function cleanText(value: unknown): string | null {
   if (typeof value !== "string") return null;
   const text = decodeEntities(value).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   return text || null;

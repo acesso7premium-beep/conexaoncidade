@@ -6,6 +6,7 @@ import { can } from "@/lib/auth/permissions";
 import { auditEditorial } from "@/lib/editorial/audit";
 import { importAndAutoApprove } from "@/lib/editorial/autoapprove";
 import { stripWidgetNoise } from "@/lib/editorial/sanitize";
+import { buildReferenceContent } from "@/lib/municipal/connector";
 import { findDuplicateArticle } from "@/lib/radar/duplicates";
 import { extractFromHtml } from "@/lib/noticias-ai/extract";
 import { fetchPageSafe } from "@/lib/noticias-ai/pipeline";
@@ -64,7 +65,18 @@ export async function importRadarItem(
     ? await db.query.cities.findFirst({ where: eq(cities.id, source.cityId) })
     : null;
 
-  // ── Extração integral da página oficial (PADRÃO §30/§7) ──
+  // MODOS DE REUSO (§11 da missão):
+  //  - "integral" (padrão histórico, fontes de Cotia): conteúdo completo
+  //    extraído da página oficial (95–105% do volume original).
+  //  - "referencia" (fontes regionais G2): metadados + resumo permitido +
+  //    link para a fonte original — NUNCA presume republicação integral
+  //    de conteúdo alheio.
+  const reuseConfig = (source?.config ?? {}) as { reuse?: string };
+  const reuseMode = reuseConfig.reuse === "referencia" ? "referencia" : "integral";
+
+  // ── Extração da página oficial ──
+  // referencia: somente metadados (título/resumo/imagem og) para compor
+  // o verbete de referência — o corpo da matéria NÃO é extraído.
   let fullContent: string | null = null;
   let extractedImages: { url: string; alt?: string | null; credit?: string | null }[] = [];
   let heroCredit: string | null = null;
@@ -73,7 +85,9 @@ export async function importRadarItem(
   try {
     const html = await fetchPageSafe(item.url);
     const ex = extractFromHtml(html, item.url);
-    fullContent = ex.contentHtml;
+    if (reuseMode === "integral") {
+      fullContent = ex.contentHtml;
+    }
     extractedImages = ex.images ?? [];
     heroCredit = ex.heroCredit;
     pageExcerpt = ex.excerpt;
@@ -84,11 +98,14 @@ export async function importRadarItem(
   // Fallback honesto quando a página não pôde ser extraída.
   // F2 (PRT 024): rótulos de widgets de acessibilidade de sites-fonte são
   // descartados na importação — a a11y PRÓPRIA do Portal não é afetada.
-  const content = fullContent
-    ? boldFirstParagraph(stripWidgetNoise(fullContent))
-    : item.excerpt
-      ? `<p>${item.excerpt.replace(/\n+/g, "</p><p>")}</p>`
-      : "<p>Conteúdo a ser apurado pela redação.</p>";
+  const content =
+    reuseMode === "referencia"
+      ? buildReferenceContent({ excerpt: pageExcerpt ?? item.excerpt, sourceName: source?.name ?? null })
+      : fullContent
+        ? boldFirstParagraph(stripWidgetNoise(fullContent))
+        : item.excerpt
+          ? `<p>${item.excerpt.replace(/\n+/g, "</p><p>")}</p>`
+          : "<p>Conteúdo a ser apurado pela redação.</p>";
 
   const heroUrl = extractedImages[0]?.url ?? item.imageUrl ?? null;
   const heroAlt =
