@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -20,12 +21,14 @@ export const metadata: Metadata = {
 const ID_BASE = "https://id.conexaonacidade.com.br";
 const ID_HEALTH = "http://127.0.0.1:8102/health";
 /**
- * Retorno ao destino original após autenticar no Conexão ID.
- * Deriva do siteConfig.url (NEXT_PUBLIC_SITE_URL no build) — PRT 023 Gate B2:
- * build com portal.* retorna para portal.*; build apex mantém o comportamento
- * atual. Nunca mais um literal fixo de domínio.
+ * Retorno ao destino original após autenticar no Conexão ID — PRT 024 FASE B.
+ * Deriva do HOST da requisição (headers) em vez de siteConfig.url assado:
+ * quem acessa portal.conexaonacidade.com.br volta para portal.*; quem acessa
+ * o apex volta para o apex. O canonical (S-021.1, NEXT_PUBLIC_SITE_URL=apex)
+ * permanece INTOCADO — decisão editorial é gate separado (PRT 023 Gate B2).
+ * O Conexão ID valida o destino contra allowlist própria (anti open-redirect),
+ * então Host derivado aqui é sempre revalidado lá.
  */
-const NEXT_RETURN = `${siteConfig.url}/minha-conexao`;
 
 /**
  * GATE ID-PORTAL-01 — Área de Membros REAL (substitui o placeholder).
@@ -34,7 +37,6 @@ const NEXT_RETURN = `${siteConfig.url}/minha-conexao`;
  * Conexão ID (mesma origem do painel) — SSO cross-origin é pendência
  * de gate próprio, não declarado como implementado.
  */
-export const revalidate = 60;
 
 async function isIdOnline(): Promise<boolean> {
   try {
@@ -48,9 +50,20 @@ async function isIdOnline(): Promise<boolean> {
   }
 }
 
+/** Host aceito para derivação do retorno (PRT 024 FASE B). */
+const REQUEST_ORIGIN_ALLOWED = /^[a-z0-9.-]+$/i;
+
 export default async function MinhaConexaoPage() {
   const online = await isIdOnline();
-  const next = encodeURIComponent(NEXT_RETURN);
+  // PRT 024 FASE B: retorno derivado do host da requisição (portal.* ou apex),
+  // com fallback para o siteConfig assado (comportamento anterior).
+  const hdrs = await headers();
+  const host = hdrs.get("x-forwarded-host") || hdrs.get("host") || "";
+  const requestOrigin =
+    host && REQUEST_ORIGIN_ALLOWED.test(host) && !host.startsWith("127.") && !host.includes("localhost")
+      ? `https://${host}`
+      : siteConfig.url;
+  const next = encodeURIComponent(`${requestOrigin}/minha-conexao`);
 
   return (
     <div className="mx-auto max-w-2xl">
