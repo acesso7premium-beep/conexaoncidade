@@ -16,6 +16,7 @@ import {
   events,
   jobs,
   liveUpdates,
+  scheduledPublications,
   services,
   sources,
 } from "@/lib/db/schema/editorial";
@@ -51,6 +52,21 @@ export const articlesRelations = relations(articles, ({ one, many }) => ({
 export const liveUpdatesRelations = relations(liveUpdates, ({ one }) => ({
   city: one(cities, { fields: [liveUpdates.cityId], references: [cities.id] }),
   category: one(categories, { fields: [liveUpdates.categoryId], references: [categories.id] }),
+}));
+
+export const scheduledPublicationsRelations = relations(scheduledPublications, ({ one }) => ({
+  article: one(articles, {
+    fields: [scheduledPublications.articleId],
+    references: [articles.id],
+  }),
+  createdByUser: one(users, {
+    fields: [scheduledPublications.createdBy],
+    references: [users.id],
+  }),
+  updatedByUser: one(users, {
+    fields: [scheduledPublications.updatedBy],
+    references: [users.id],
+  }),
 }));
 
 export const eventsRelations = relations(events, ({ one }) => ({

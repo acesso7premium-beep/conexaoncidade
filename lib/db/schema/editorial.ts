@@ -14,6 +14,7 @@ import {
   uuid,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
+import { inArray } from "drizzle-orm";
 import { authors, categories, cities, neighborhoods, topics } from "@/lib/db/schema/taxonomy";
 import { users } from "@/lib/db/schema/community";
 import { galleries } from "@/lib/db/schema/media";
@@ -91,6 +92,20 @@ export const queueStatus = pgEnum("queue_status", [
 ]);
 
 export const importJobKind = pgEnum("import_job_kind", ["url", "lote", "json", "texto"]);
+
+/**
+ * AGENDAMENTOS EDITORIAIS (PRT 024 FASE E) — ciclo do executor:
+ * agendado → publicando (claim) → publicado | falhou; cancelado encerra.
+ * "rascunho/em revisão/aprovado" do fluxo pertencem ao status do ARTIGO
+ * (workflow nativo canTransition) — o agendamento começa em "agendado".
+ */
+export const scheduleStatus = pgEnum("schedule_status", [
+  "agendado",
+  "publicando",
+  "publicado",
+  "falhou",
+  "cancelado",
+]);
 
 export const importItemStatus = pgEnum("import_item_status", [
   "aguardando",
@@ -317,6 +332,49 @@ export const editorialQueue = pgTable(
   (t) => [
     index("queue_status_idx").on(t.status, t.createdAt),
     index("queue_source_idx").on(t.sourceId),
+  ]
+);
+
+/**
+ * AGENDAMENTOS EDITORIAIS (PRT 024 FASE E) — estado do executor.
+ * Regras: instante em UTC + fuso solicitado preservado (padrão
+ * America/Sao_Paulo); claim atômico de concorrência; no máximo UM
+ * agendamento ativo por artigo (índice único parcial); histórico
+ * preservado (reagendar cancela o anterior e cria novo).
+ */
+export const scheduledPublications = pgTable(
+  "scheduled_publications",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    articleId: uuid("article_id")
+      .notNull()
+      .references(() => articles.id, { onDelete: "cascade" }),
+    /** Instante agendado (UTC) — nunca publica antes deste horário. */
+    scheduledAt: timestamp("scheduled_at", { withTimezone: true }).notNull(),
+    /** Fuso solicitado pelo operador (auditoria) — padrão America/Sao_Paulo. */
+    timezone: text("timezone").notNull().default("America/Sao_Paulo"),
+    status: scheduleStatus("status").notNull().default("agendado"),
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    nextRetryAt: timestamp("next_retry_at", { withTimezone: true }),
+    /** Lock de concorrência — preenchido no claim; stale volta a agendado. */
+    claimedAt: timestamp("claimed_at", { withTimezone: true }),
+    /** Instante do desfecho (publicado/falhou/cancelado). */
+    executedAt: timestamp("executed_at", { withTimezone: true }),
+    /** Motivo curto do desfecho (cancelamento, substituição, caminho). */
+    outcomeNote: text("outcome_note"),
+    createdBy: uuid("created_by").references(() => users.id, { onDelete: "set null" }),
+    updatedBy: uuid("updated_by").references(() => users.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    // Garantia no banco: no máximo um agendamento ATIVO por artigo.
+    uniqueIndex("scheduled_publications_active_article_idx")
+      .on(t.articleId)
+      .where(inArray(t.status, ["agendado", "publicando"])),
+    index("scheduled_publications_due_idx").on(t.status, t.scheduledAt),
+    index("scheduled_publications_article_idx").on(t.articleId),
   ]
 );
 
