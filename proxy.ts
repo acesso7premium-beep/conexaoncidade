@@ -32,6 +32,7 @@ const KNOWN_FIRST_SEGMENTS = new Set([
   "api",
   "autor",
   "busca",
+  "campanhas",
   "categoria",
   "cidades",
   "conexoes",

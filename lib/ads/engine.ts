@@ -244,6 +244,19 @@ function toSelectedCreative(row: SlotCandidateRow): SelectedCreative {
   };
 }
 
+/**
+ * FILTRO DE VIEWPORT PARA POSIÇÃO ÚNICA (PRT 024 FASE H.2) — o mesmo
+ * critério do pool (filterAdPoolRows), para o selectAdForSlot:
+ * criativos desktop/tablet/mobile só concorrem no dispositivo correspondente.
+ * Função pura e testável (seção 84).
+ */
+export function matchesViewport(
+  viewport: string,
+  device: AdContext["device"]
+): boolean {
+  return viewport === "all" || viewport === device;
+}
+
 async function selectForSlot(
   context: AdContext,
   options?: { sponsorship?: boolean }
@@ -259,14 +272,16 @@ async function selectForSlot(
   const now = new Date();
   const rows = await fetchSlotCandidates(slot.id, options);
 
-  const candidates = rows.filter((row) =>
-    matchesTargeting(row.targeting, {
-      citySlug: context.citySlug,
-      categorySlug: context.categorySlug,
-      device: context.device,
-      page: context.page,
-      now,
-    })
+  const candidates = rows.filter(
+    (row) =>
+      matchesViewport(row.viewport, context.device) &&
+      matchesTargeting(row.targeting, {
+        citySlug: context.citySlug,
+        categorySlug: context.categorySlug,
+        device: context.device,
+        page: context.page,
+        now,
+      })
   );
 
   if (candidates.length === 0) return null;

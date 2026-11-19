@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { filterAdPoolRows, type SlotCandidateRow } from "@/lib/ads/engine";
+import {
+  filterAdPoolRows,
+  matchesViewport,
+  type SlotCandidateRow,
+} from "@/lib/ads/engine";
 import {
   slideNextIndex,
   slideShouldAutoRotate,
@@ -116,5 +120,22 @@ describe("lib/ads/slide-rotation (PRT 020 A2)", () => {
     expect(slideShouldAutoRotate({ reducedMotion: true, paused: false, count: 3 })).toBe(false);
     expect(slideShouldAutoRotate({ reducedMotion: false, paused: true, count: 3 })).toBe(false);
     expect(slideShouldAutoRotate({ reducedMotion: false, paused: false, count: 1 })).toBe(false);
+  });
+});
+
+describe("lib/ads/engine — matchesViewport (PRT 024 FASE H.2, posição única)", () => {
+  it("viewport=all concorre em qualquer dispositivo", () => {
+    expect(matchesViewport("all", "desktop")).toBe(true);
+    expect(matchesViewport("all", "tablet")).toBe(true);
+    expect(matchesViewport("all", "mobile")).toBe(true);
+  });
+
+  it("viewport específico só concorre no dispositivo correspondente", () => {
+    expect(matchesViewport("desktop", "desktop")).toBe(true);
+    expect(matchesViewport("desktop", "mobile")).toBe(false);
+    expect(matchesViewport("mobile", "mobile")).toBe(true);
+    expect(matchesViewport("mobile", "desktop")).toBe(false);
+    expect(matchesViewport("tablet", "tablet")).toBe(true);
+    expect(matchesViewport("tablet", "desktop")).toBe(false);
   });
 });
