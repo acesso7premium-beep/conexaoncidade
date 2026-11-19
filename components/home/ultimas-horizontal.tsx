@@ -43,10 +43,10 @@ export function UltimasHorizontal({ items }: { items: ArticleLite[] }) {
                 <span aria-hidden />
               )}
               <time
-                dateTime={article.originalPublishedAt ?? article.publishedAt}
+                dateTime={article.publishedAt}
                 className="shrink-0 text-[10px] font-semibold text-ink-faint"
               >
-                {timeAgoPtBR(article.originalPublishedAt ?? article.publishedAt)}
+                {timeAgoPtBR(article.publishedAt)}
               </time>
             </div>
             <h3 className="mt-1.5 line-clamp-2 text-sm font-semibold leading-snug text-ink">

@@ -1,13 +1,22 @@
 "use client";
 
 /**
- * COMPARTILHAMENTO (seções 22-24) — WhatsApp, Facebook, X, LinkedIn,
- * Telegram, copiar link e Web Share API no mobile. Feedback visível
- * ("Link copiado") sem alert().
+ * COMPARTILHAMENTO (seções 22-24) — WhatsApp, Facebook, Instagram, X,
+ * LinkedIn, Telegram, Conexão (rede interna do ecossistema), copiar link
+ * e Web Share API no mobile. Feedback visível ("Link copiado") sem alert().
+ *
+ * Instagram: a plataforma NÃO tem endpoint web de compartilhamento — no
+ * mobile usa o compartilhamento nativo do dispositivo; em navegadores sem
+ * share nativo, copia o link com instrução honesta ("cole no Instagram").
+ *
+ * Conexão: usa a integração EXISTENTE (POST /api/social-conexao/shares do
+ * Conexão ID, restrita a perfis editoriais autenticados). O portal não
+ * guarda a sessão do ID — sem token, a resposta 401/403 é traduzida em
+ * mensagem honesta com acesso à conta, sem nunca fingir sucesso.
  */
 import { useState } from "react";
 import { Check, Link2, Share2 } from "lucide-react";
-import { siFacebook, siTelegram, siWhatsapp, siX } from "simple-icons";
+import { siFacebook, siInstagram, siTelegram, siWhatsapp, siX } from "simple-icons";
 import { BrandIcon } from "@/components/ui/brand-icon";
 import { BookmarkButton } from "@/components/ui/bookmark-button";
 import { trackArticleEvent } from "@/lib/analytics/article-events";
@@ -24,6 +33,10 @@ export interface ArticleShareProps {
 const buttonBase =
   "flex size-10 items-center justify-center rounded-full border border-line bg-background text-ink-soft transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cnc-red";
 
+/** Site do Conexão ID (rede interna do ecossistema). */
+const CONEXAO_ID_SITE_URL =
+  process.env.NEXT_PUBLIC_CONEXAO_ID_SITE_URL ?? "https://id.conexaonacidade.com.br";
+
 /** LinkedIn — a marca foi removida das bibliotecas de ícones; SVG próprio. */
 function LinkedInIcon({ className }: { className?: string }) {
   return (
@@ -33,10 +46,40 @@ function LinkedInIcon({ className }: { className?: string }) {
   );
 }
 
+/** Símbolo da rede Conexão (marca própria — não existe em bibliotecas de ícones). */
+function ConexaoIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      aria-hidden
+      className={className}
+    >
+      <circle cx="12" cy="12" r="8.5" />
+      <circle cx="12" cy="12" r="2.8" fill="currentColor" stroke="none" />
+      <circle cx="12" cy="3.5" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="4.6" cy="16.2" r="1.4" fill="currentColor" stroke="none" />
+      <circle cx="19.4" cy="16.2" r="1.4" fill="currentColor" stroke="none" />
+      <path d="M12 4.9v4.3M7.2 7.2l3.3 2.9M16.8 7.2l-3.3 2.9" />
+    </svg>
+  );
+}
+
+type ConexaoFeedback =
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "shared"; message: string }
+  | { kind: "info"; message: string; action?: { label: string; href: string } };
+
 export function ArticleShare({ articleId, articleSlug, title, url, className }: ArticleShareProps) {
   const [copied, setCopied] = useState(false);
+  const [copiedLabel, setCopiedLabel] = useState("Link copiado");
+  const [conexao, setConexao] = useState<ConexaoFeedback>({ kind: "idle" });
 
-  const copyLink = async () => {
+  const copyLink = async (where?: string) => {
     try {
       await navigator.clipboard.writeText(url);
     } catch {
@@ -48,6 +91,7 @@ export function ArticleShare({ articleId, articleSlug, title, url, className }: 
       document.execCommand("copy");
       textarea.remove();
     }
+    setCopiedLabel(where ? `Link copiado — cole no ${where}.` : "Link copiado");
     setCopied(true);
     trackArticleEvent("article_copy_link");
     setTimeout(() => setCopied(false), 2500);
@@ -60,6 +104,91 @@ export function ArticleShare({ articleId, articleSlug, title, url, className }: 
       trackArticleEvent("article_share");
     } catch {
       /* usuário cancelou — sem ação */
+    }
+  };
+
+  /**
+   * Instagram — a plataforma não possui endpoint web de compartilhamento.
+   * Capacidade real: share nativo do dispositivo (mobile); caso contrário,
+   * cópia do link com instrução honesta. Nunca promete postagem automática.
+   */
+  const shareInstagram = async () => {
+    trackArticleEvent("article_share", { network: "instagram" });
+    if (typeof navigator !== "undefined" && "share" in navigator) {
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch {
+        /* usuário cancelou — sem ação */
+      }
+    }
+    await copyLink("Instagram");
+  };
+
+  /**
+   * Conexão — compartilhamento interno na rede do ecossistema, via
+   * integração EXISTENTE (POST /api/social-conexao/shares). Sem sessão
+   * Conexão no portal, o 401/403 vira mensagem honesta + acesso à conta.
+   */
+  const shareToConexao = async () => {
+    trackArticleEvent("article_share", { network: "conexao" });
+    if (conexao.kind === "loading") return;
+    setConexao({ kind: "loading" });
+    try {
+      const res = await fetch("/api/v1/social/shares", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          article_slug: articleSlug,
+          article_title: title,
+          article_link: url,
+        }),
+      });
+      if (res.ok) {
+        setConexao({ kind: "shared", message: "Compartilhado na rede Conexão." });
+        setTimeout(() => setConexao({ kind: "idle" }), 4000);
+        return;
+      }
+      switch (res.status) {
+        case 401:
+          setConexao({
+            kind: "info",
+            message: "Para compartilhar na rede Conexão, entre na sua conta.",
+            action: { label: "Entrar no Conexão", href: `${CONEXAO_ID_SITE_URL}/login` },
+          });
+          break;
+        case 403:
+          setConexao({
+            kind: "info",
+            message: "O compartilhamento interno na rede Conexão é restrito a perfis editoriais.",
+            action: { label: "Entrar no Conexão", href: `${CONEXAO_ID_SITE_URL}/login` },
+          });
+          break;
+        case 409:
+          setConexao({
+            kind: "info",
+            message: "Você já compartilhou esta notícia na rede Conexão.",
+          });
+          break;
+        case 422:
+          setConexao({
+            kind: "info",
+            message: "Esta notícia ainda não está elegível para o compartilhamento interno.",
+          });
+          break;
+        default:
+          setConexao({
+            kind: "info",
+            message: "Rede Conexão indisponível no momento. Tente novamente mais tarde.",
+            action: { label: "Abrir Conexão", href: `${CONEXAO_ID_SITE_URL}/social` },
+          });
+      }
+    } catch {
+      setConexao({
+        kind: "info",
+        message: "Rede Conexão indisponível no momento. Tente novamente mais tarde.",
+        action: { label: "Abrir Conexão", href: `${CONEXAO_ID_SITE_URL}/social` },
+      });
     }
   };
 
@@ -93,6 +222,15 @@ export function ArticleShare({ articleId, articleSlug, title, url, className }: 
       >
         <BrandIcon icon={siFacebook} />
       </a>
+      <button
+        type="button"
+        onClick={shareInstagram}
+        aria-label="Compartilhar no Instagram"
+        title="Instagram (compartilhamento nativo ou cópia do link)"
+        className={cn(buttonBase, "hover:text-pink-600")}
+      >
+        <BrandIcon icon={siInstagram} />
+      </button>
       <a
         href={`https://x.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`}
         target="_blank"
@@ -128,7 +266,20 @@ export function ArticleShare({ articleId, articleSlug, title, url, className }: 
       </a>
       <button
         type="button"
-        onClick={copyLink}
+        onClick={shareToConexao}
+        aria-label="Compartilhar no Conexão"
+        title="Conexão (rede interna do ecossistema)"
+        className={cn(
+          buttonBase,
+          "hover:text-cnc-red",
+          conexao.kind === "shared" && "border-emerald-600 text-emerald-600",
+        )}
+      >
+        <ConexaoIcon className="size-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => copyLink()}
         aria-label="Copiar link"
         title="Copiar link"
         className={cn(buttonBase, copied && "border-emerald-600 text-emerald-600")}
@@ -149,7 +300,26 @@ export function ArticleShare({ articleId, articleSlug, title, url, className }: 
       <BookmarkButton articleId={articleId} articleSlug={articleSlug} />
       {copied && (
         <span role="status" className="text-xs font-bold text-emerald-600">
-          Link copiado
+          {copiedLabel}
+        </span>
+      )}
+      {conexao.kind !== "idle" && (
+        <span role="status" className="text-xs font-bold text-ink-soft">
+          {conexao.kind === "loading"
+            ? "Compartilhando…"
+            : conexao.kind === "shared"
+              ? conexao.message
+              : conexao.message}
+          {conexao.kind === "info" && conexao.action && (
+            <a
+              href={conexao.action.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-1.5 font-semibold text-cnc-red underline hover:no-underline"
+            >
+              {conexao.action.label}
+            </a>
+          )}
         </span>
       )}
     </div>

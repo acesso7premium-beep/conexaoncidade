@@ -101,7 +101,7 @@ async function getTranslation(lang: TranslationLang, slug: string) {
     ...row,
     articleSlug: article.slug,
     articleTitle: article.title,
-    publishedAt: (article.originalPublishedAt ?? article.publishedAt ?? article.createdAt).toISOString(),
+    publishedAt: (article.publishedAt ?? article.createdAt).toISOString(),
     updatedAt: article.updatedAt,
     image: article.imageHero ?? article.imageCard,
     imageAlt: article.imageAlt,

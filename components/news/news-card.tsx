@@ -25,10 +25,10 @@ export function NewsCard({
     return (
       <article className={cn("group flex gap-3 py-3", className)}>
         <time
-          dateTime={article.originalPublishedAt ?? article.publishedAt}
+          dateTime={article.publishedAt}
           className="w-11 shrink-0 pt-0.5 text-right text-sm font-bold tabular-nums text-ink"
         >
-          {formatTimePtBR(article.originalPublishedAt ?? article.publishedAt)}
+          {formatTimePtBR(article.publishedAt)}
         </time>
         <Link
           href={`/noticia/${article.slug}`}
@@ -67,10 +67,10 @@ export function NewsCard({
     return (
       <article className={cn("group flex gap-3 py-3", className)}>
         <time
-          dateTime={article.originalPublishedAt ?? article.publishedAt}
+          dateTime={article.publishedAt}
           className="w-11 shrink-0 pt-0.5 text-right text-sm font-bold tabular-nums text-ink"
         >
-          {formatTimePtBR(article.originalPublishedAt ?? article.publishedAt)}
+          {formatTimePtBR(article.publishedAt)}
         </time>
         <div className="min-w-0">
           <h3 className="line-clamp-2 text-sm font-semibold leading-snug text-ink group-hover:text-cnc-red">
@@ -123,8 +123,8 @@ export function NewsCard({
           </h3>
           <p className="mt-1 flex items-center gap-1 text-[11px] text-white/80">
             <Clock className="size-3" aria-hidden />
-            <time dateTime={article.originalPublishedAt ?? article.publishedAt}>
-              {formatTimePtBR(article.originalPublishedAt ?? article.publishedAt)}
+            <time dateTime={article.publishedAt}>
+              {formatTimePtBR(article.publishedAt)}
             </time>
           </p>
         </div>
@@ -161,8 +161,8 @@ export function NewsCard({
       </h3>
       <p className="mt-1.5 flex items-center gap-1 text-[11px] text-ink-faint">
         <Clock className="size-3" aria-hidden />
-        <time dateTime={article.originalPublishedAt ?? article.publishedAt}>
-          {formatTimePtBR(article.originalPublishedAt ?? article.publishedAt)}
+        <time dateTime={article.publishedAt}>
+          {formatTimePtBR(article.publishedAt)}
         </time>
         {article.readingTimeMin && (
           <span aria-hidden>· {article.readingTimeMin} min de leitura</span>
