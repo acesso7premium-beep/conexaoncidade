@@ -293,6 +293,9 @@ export const sites = pgTable(
       .$type<Record<string, boolean>>()
       .notNull()
       .default({}),
+    /** D1 — ativação pública exige aceite das regras (versão registrada). */
+    activatedAt: timestamp("activated_at", { withTimezone: true }),
+    termsVersion: text("terms_version"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

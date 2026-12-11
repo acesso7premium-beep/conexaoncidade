@@ -99,6 +99,13 @@
       "when": 1797025727600,
       "tag": "0013_journalistic_network",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797031624805,
+      "tag": "0014_fase_d_assets",
+      "breakpoints": true
     }
   ]
 }
