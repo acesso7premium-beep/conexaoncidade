@@ -8,7 +8,7 @@
  * Portam os 8 testes do lab (PRT 003) + as 16 validações do §15.
  */
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { seedNetworkLab } from "@/lib/network/seed-lab";
 import {
@@ -143,10 +143,15 @@ skip("Isolamento multi-tenant (banco de DEV sintético)", () => {
 
   it("§15.4 — secretaria não administra outra instituição (vínculo departamental)", async () => {
     const db = getDb()!;
+    const { institutions } = await import("@/lib/db/schema/network");
+    const instLab = await db.query.institutions.findFirst({
+      where: eq(institutions.slug, "pref-cotia-lab"),
+    });
+    // Escopo pela instituição LAB (a FASE C adiciona vínculos TESTE legítimos):
     const vinculos = await db
       .select()
       .from(institutionMembers)
-      .where(eq(institutionMembers.userId, U.secComA));
+      .where(and(eq(institutionMembers.userId, U.secComA), eq(institutionMembers.institutionId, instLab!.id)));
     expect(vinculos).toHaveLength(1);
     expect(vinculos[0].departmentId).toBeTruthy();
     // RBAC: secretario_autorizado não tem institution.update/manage_members.

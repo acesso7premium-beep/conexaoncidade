@@ -58,6 +58,7 @@ const KNOWN_FIRST_SEGMENTS = new Set([
   "regiao",
   "robots.txt",
   "rss.xml",
+  "rede-de-noticias",
   "servicos",
   "sitemap.xml",
   "sitemap-webstories.xml",

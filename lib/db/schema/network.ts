@@ -120,6 +120,28 @@ export const journalistStatus = pgEnum("journalist_status", [
   "suspenso",
 ]);
 
+/** C1 — status completo de veículo/portal (7 estados). */
+export const publisherStatus = pgEnum("publisher_status", [
+  "rascunho",
+  "pendente_verificacao",
+  "em_analise",
+  "habilitado",
+  "ativo",
+  "suspenso",
+  "inativo",
+]);
+
+/** C3 — tipo institucional. */
+export const institutionKind = pgEnum("institution_kind", [
+  "prefeitura",
+  "secretaria_municipal",
+  "orgao_publico",
+  "assessoria",
+  "empresa",
+  "entidade",
+  "organizacao",
+]);
+
 export const relationStatus = pgEnum("relation_status", ["ativo", "suspenso"]);
 
 /* ── 1. Territórios (hierarquia + IBGE) — do franchise_lab ────────────── */
@@ -372,6 +394,12 @@ export const institutions = pgTable(
     }),
     status: institutionStatus("status").notNull().default("pendente_verificacao"),
     verifiedAt: timestamp("verified_at", { withTimezone: true }),
+    /** C3 — identificação institucional (CNPJ ou equivalente aplicável). */
+    cnpj: text("cnpj"),
+    tipo: institutionKind("tipo"),
+    areaAtuacao: text("area_atuacao"),
+    /** Contatos INSTITUCIONAIS (nunca dados pessoais privados de terceiros). */
+    contacts: jsonb("contacts").$type<Record<string, string>>(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -453,7 +481,10 @@ export const publishers = pgTable(
       onDelete: "set null",
     }),
     externalDomain: text("external_domain"),
-    status: text("status").notNull().default("ativo"),
+    status: publisherStatus("status").notNull().default("ativo"),
+    logoUrl: text("logo_url"),
+    editorias: jsonb("editorias").$type<string[]>(),
+    settings: jsonb("settings").$type<Record<string, unknown>>(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -476,6 +507,11 @@ export const journalists = pgTable(
     registro: text("registro"),
     bio: text("bio"),
     status: journalistStatus("status").notNull().default("pendente_verificacao"),
+    /** C2 — especialidades e editorias de interesse. */
+    specialties: jsonb("specialties").$type<string[]>(),
+    editorias: jsonb("editorias").$type<string[]>(),
+    /** C2 — cobertura: { cityIds: string[], regions: string[] }. */
+    coverage: jsonb("coverage").$type<Record<string, string[]>>(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
