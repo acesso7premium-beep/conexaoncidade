@@ -1,6 +1,8 @@
 import { and, eq } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
 import { getDb } from "@/lib/db";
+import { resolveTenantByHost } from "@/lib/network/resolve-tenant";
+import { multitenantEnabled, tenantHeadersFromResolution } from "@/lib/network/proxy-tenant";
 import { articles } from "@/lib/db/schema/editorial";
 import { articleTranslations } from "@/lib/db/schema/distribution";
 import { webstories } from "@/lib/db/schema/media";
@@ -115,6 +117,18 @@ export default async function proxy(request: NextRequest) {
   if (segments.length === 0) return NextResponse.next();
 
   const db = getDb();
+
+  // PRT 005 · INCREMENTO 1 — resolução de tenant por Host (flag-gated).
+  // Desligado = comportamento legado idêntico; sem resolução = legado.
+  if (multitenantEnabled() && db) {
+    const resolution = await resolveTenantByHost(request.headers.get("host"));
+    const headers = tenantHeadersFromResolution(resolution);
+    if (headers) {
+      const next = NextResponse.next();
+      for (const [k, v] of Object.entries(headers)) next.headers.set(k, v as string);
+      return next;
+    }
+  }
 
   // /noticia/<slug> — notícia publicada precisa existir.
   if (segments[0] === "noticia") {
