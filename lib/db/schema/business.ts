@@ -60,6 +60,8 @@ export const adCampaigns = pgTable(
       onDelete: "set null",
     }),
     productId: uuid("product_id").references(() => adProducts.id, { onDelete: "set null" }),
+    /** FASE E — escopo multi-tenant do motor de ads (aditivo). */
+    tenantId: uuid("tenant_id"),
     status: campaignStatus("status").notNull().default("rascunho"),
     startsAt: timestamp("starts_at", { withTimezone: true }),
     endsAt: timestamp("ends_at", { withTimezone: true }),
@@ -252,6 +254,9 @@ export const adOrders = pgTable(
     id: uuid("id").primaryKey().defaultRandom(),
     advertiserId: uuid("advertiser_id").references(() => advertisers.id, { onDelete: "set null" }),
     productId: uuid("product_id").references(() => adProducts.id, { onDelete: "set null" }),
+    /** FASE E — PI territorial + agência responsável (aditivos). */
+    tenantId: uuid("tenant_id"),
+    agencyId: uuid("agency_id"),
     status: text("status").notNull().default("proposta"),
     city: text("city"),
     startsAt: timestamp("starts_at", { withTimezone: true }),
