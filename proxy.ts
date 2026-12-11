@@ -118,17 +118,6 @@ export default async function proxy(request: NextRequest) {
 
   const db = getDb();
 
-  // PRT 005 · INCREMENTO 1 — resolução de tenant por Host (flag-gated).
-  // Desligado = comportamento legado idêntico; sem resolução = legado.
-  if (multitenantEnabled() && db) {
-    const resolution = await resolveTenantByHost(request.headers.get("host"));
-    const headers = tenantHeadersFromResolution(resolution);
-    if (headers) {
-      const next = NextResponse.next();
-      for (const [k, v] of Object.entries(headers)) next.headers.set(k, v as string);
-      return next;
-    }
-  }
 
   // /noticia/<slug> — notícia publicada precisa existir.
   if (segments[0] === "noticia") {
@@ -233,6 +222,19 @@ export default async function proxy(request: NextRequest) {
   // /algo/outra-coisa sem prefixo conhecido — nenhuma rota corresponde.
   if (segments.length >= 2 && !KNOWN_FIRST_SEGMENTS.has(segments[0])) {
     return notFoundResponse();
+  }
+
+  // PRT 005 · INCREMENTO 1 — resolução de tenant por Host (flag-gated),
+  // aplicada SOMENTE na resposta final (nunca antes das checagens de 404 —
+  // isso preserva o comportamento de SEO: soft-404s continuam 404 reais).
+  if (multitenantEnabled() && db) {
+    const resolution = await resolveTenantByHost(request.headers.get("host"));
+    const headers = tenantHeadersFromResolution(resolution);
+    if (headers) {
+      const next = NextResponse.next();
+      for (const [k, v] of Object.entries(headers)) next.headers.set(k, v as string);
+      return next;
+    }
   }
 
   return NextResponse.next();
