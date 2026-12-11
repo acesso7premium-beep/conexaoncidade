@@ -106,7 +106,7 @@ export function BannerSlideClient({
             <a
               href={slide.href}
               tabIndex={i === index ? 0 : -1}
-              className="flex min-h-[90px] items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="flex h-[100px] items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:h-[90px]"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- criativo externo */}
               <img
@@ -114,7 +114,7 @@ export function BannerSlideClient({
                 alt={slide.alt}
                 width={slide.width ?? undefined}
                 height={slide.height ?? undefined}
-                className="mx-auto max-h-[250px] w-auto max-w-full object-contain"
+                className="mx-auto h-full w-auto max-w-full object-contain"
               />
             </a>
           </div>

@@ -30,6 +30,33 @@ export function StoryPlayer({ slides, title, articleUrl, articleId }: StoryPlaye
 
   const total = slides.length;
 
+  const next = useCallback(() => {
+    setIndex((i) => {
+      if (i >= total - 1) {
+        trackArticleEvent("webstory_complete");
+        return i;
+      }
+      return i + 1;
+    });
+  }, [total]);
+
+  const prev = useCallback(() => setIndex((i) => Math.max(0, i - 1)), []);
+
+  useEffect(() => {
+    // Guarda PRT 021.1 (§7): story sem telas não dispara visualização
+    if (total > 0) trackArticleEvent("webstory_view");
+  }, [total]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight") next();
+      if (event.key === "ArrowLeft") prev();
+      if (event.key === "Escape") setClosed(true);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [next, prev]);
+
   // Guarda PRT 021.1 (§7): story publicada sem slides NÃO pode quebrar a
   // página (slides[-1] é undefined → TypeError em current.imageUrl).
   if (total === 0) {
@@ -46,32 +73,6 @@ export function StoryPlayer({ slides, title, articleUrl, articleId }: StoryPlaye
   }
 
   const current = slides[Math.min(index, total - 1)];
-
-  const next = useCallback(() => {
-    setIndex((i) => {
-      if (i >= total - 1) {
-        trackArticleEvent("webstory_complete");
-        return i;
-      }
-      return i + 1;
-    });
-  }, [total]);
-
-  const prev = useCallback(() => setIndex((i) => Math.max(0, i - 1)), []);
-
-  useEffect(() => {
-    trackArticleEvent("webstory_view");
-  }, []);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "ArrowRight") next();
-      if (event.key === "ArrowLeft") prev();
-      if (event.key === "Escape") setClosed(true);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [next, prev]);
 
   if (closed) {
     return (

@@ -6,7 +6,7 @@
  * Modo leitura · Restaurar padrão. Preferências persistidas em localStorage
  * e reaplicadas em qualquer notícia.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { Accessibility, Contrast, BookOpenText, RotateCcw, Minus, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { trackArticleEvent } from "@/lib/analytics/article-events";
@@ -48,18 +48,54 @@ function savePrefs(prefs: Prefs) {
   }
 }
 
+// Store externo (localStorage) lido via useSyncExternalStore — snapshot
+// estável durante SSR/hidratação; preferências salvas são reaplicadas após
+// a montagem sem setState síncrono em effect (evita re-render em cascata).
+let prefsCache: Prefs = DEFAULT_PREFS;
+const prefsListeners = new Set<() => void>();
+
+function emitPrefs() {
+  for (const listener of prefsListeners) listener();
+}
+
+function subscribePrefs(listener: () => void) {
+  prefsListeners.add(listener);
+  return () => {
+    prefsListeners.delete(listener);
+  };
+}
+
+function getPrefsSnapshot(): Prefs {
+  return prefsCache;
+}
+
+function setPrefsStore(next: Prefs) {
+  prefsCache = next;
+  savePrefs(next);
+  emitPrefs();
+}
+
+function updatePrefsStore(updater: (prev: Prefs) => Prefs) {
+  setPrefsStore(updater(prefsCache));
+}
+
 export function ArticleAccessibility() {
-  const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
-  const [mounted, setMounted] = useState(false);
+  const prefs = useSyncExternalStore(subscribePrefs, getPrefsSnapshot);
 
   // Reaplica preferências salvas ao montar (vale para qualquer notícia)
   useEffect(() => {
-    setPrefs(loadPrefs());
-    setMounted(true);
+    const stored = loadPrefs();
+    const current = getPrefsSnapshot();
+    if (
+      stored.scaleIndex !== current.scaleIndex ||
+      stored.highContrast !== current.highContrast ||
+      stored.readingMode !== current.readingMode
+    ) {
+      setPrefsStore(stored);
+    }
   }, []);
 
   useEffect(() => {
-    if (!mounted) return;
     const root = document.documentElement;
     root.classList.remove(
       "cnc-fs-90", "cnc-fs-100", "cnc-fs-110", "cnc-fs-120", "cnc-fs-130",
@@ -69,11 +105,10 @@ export function ArticleAccessibility() {
     root.classList.add(scaleClass);
     if (prefs.highContrast) root.classList.add("cnc-hc");
     if (prefs.readingMode) root.classList.add("cnc-reading");
-    savePrefs(prefs);
-  }, [prefs, mounted]);
+  }, [prefs]);
 
   const changeScale = useCallback((delta: 1 | -1) => {
-    setPrefs((prev) => {
+    updatePrefsStore((prev) => {
       const next = Math.min(SCALE_STEPS.length - 1, Math.max(0, prev.scaleIndex + delta));
       if (delta === 1) trackArticleEvent("article_font_increase");
       else trackArticleEvent("article_font_decrease");
@@ -82,21 +117,21 @@ export function ArticleAccessibility() {
   }, []);
 
   const toggleContrast = useCallback(() => {
-    setPrefs((prev) => {
+    updatePrefsStore((prev) => {
       trackArticleEvent(prev.highContrast ? "article_contrast_off" : "article_contrast_on");
       return { ...prev, highContrast: !prev.highContrast };
     });
   }, []);
 
   const toggleReading = useCallback(() => {
-    setPrefs((prev) => {
+    updatePrefsStore((prev) => {
       trackArticleEvent("article_reading_mode");
       return { ...prev, readingMode: !prev.readingMode };
     });
   }, []);
 
   const reset = useCallback(() => {
-    setPrefs(DEFAULT_PREFS);
+    setPrefsStore(DEFAULT_PREFS);
   }, []);
 
   const buttonBase =

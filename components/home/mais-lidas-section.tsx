@@ -33,7 +33,7 @@ export function MaisLidasSection() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const selectPeriod = async (id: string) => {
+  async function selectPeriod(id: string) {
     setPeriod(id as PeriodId);
     setLoading(true);
     try {
