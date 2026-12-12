@@ -113,6 +113,13 @@
       "when": 1797032540951,
       "tag": "0015_fase_e_monetizacao",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797034634489,
+      "tag": "0016_fase_f_franquias",
+      "breakpoints": true
     }
   ]
 }

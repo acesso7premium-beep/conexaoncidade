@@ -15,3 +15,4 @@ export * from "@/lib/db/schema/network";
 export * from "@/lib/db/schema/journalistic";
 export * from "@/lib/db/schema/assets";
 export * from "@/lib/db/schema/monetization";
+export * from "@/lib/db/schema/franchising";
