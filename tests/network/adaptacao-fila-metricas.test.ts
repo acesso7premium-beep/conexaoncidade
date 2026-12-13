@@ -223,3 +223,55 @@ describe("AD205/AD206 — exclusão lógica de tráfego sintético (integração
     await db!.delete(adEvents).where(eq(adEvents.slotCode, sufix));
   });
 });
+
+describe("AD210/AD211/AD213 — inteligência comercial", () => {
+  const hasDb = Boolean(process.env.DATABASE_URL);
+  (hasDb ? it : it.skip)("comparePeriods: base anterior inexistente → delta N/A (nunca crescimento artificial)", async () => {
+    const { comparePeriods } = await import("@/lib/ads/intelligence");
+    const { getDb } = await import("@/lib/db");
+    const { adEvents } = await import("@/lib/db/schema/business");
+    const db = getDb();
+    const sufix = `cmp-${Date.now().toString(36)}`;
+    await db!.insert(adEvents).values([
+      { eventType: "impression", slotCode: sufix, page: "teste-cmp", trafficClass: "visitante" },
+      { eventType: "impression", slotCode: sufix, page: "teste-cmp", trafficClass: "visitante" },
+    ]);
+    const cmp = await comparePeriods(new Date(), 7, { slotCode: sufix });
+    expect(cmp.current.impressions).toBe(2);
+    expect(cmp.previous.impressions).toBe(0);
+    expect(cmp.impressionsDelta).toBe("N/A"); // base zero → N/A, nunca % infinito
+    await db!.delete(adEvents).where(eq(adEvents.slotCode, sufix));
+  });
+
+  (hasDb ? it : it.skip)("territorialPerformance agrega por cidade real dos eventos", async () => {
+    const { territorialPerformance } = await import("@/lib/ads/intelligence");
+    const { getDb } = await import("@/lib/db");
+    const { adEvents } = await import("@/lib/db/schema/business");
+    const db = getDb();
+    const sufix = `ter-${Date.now().toString(36)}`;
+    await db!.insert(adEvents).values([
+      { eventType: "impression", slotCode: sufix, page: "teste-ter", city: "Cotia", trafficClass: "visitante" },
+      { eventType: "click", slotCode: sufix, page: "teste-ter", city: "Cotia", trafficClass: "visitante" },
+      { eventType: "impression", slotCode: sufix, page: "teste-ter", city: null, trafficClass: "visitante" },
+    ]);
+    const { rows } = await territorialPerformance(new Date(Date.now() - 3600_000));
+    const cotia = rows.find((r) => r.city === "Cotia");
+    expect(cotia?.impressions).toBe(1);
+    expect(cotia?.clicks).toBe(1);
+    expect(cotia?.ctr).toBe(100);
+    await db!.delete(adEvents).where(eq(adEvents.slotCode, sufix));
+  });
+
+  (hasDb ? it : it.skip)("commercializableInventory: semântica consistente em todos os slots", async () => {
+    const { commercializableInventory } = await import("@/lib/ads/intelligence");
+    const { rows } = await commercializableInventory();
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) {
+      // invariante: disponível ⇔ ativo E sem campanha não-institucional
+      // (preenchimento institucional NÃO bloqueia comercialização)
+      expect(r.comercial).toBeGreaterThanOrEqual(0);
+      expect(r.institucional).toBeGreaterThanOrEqual(0);
+      if (r.comercial > 0) expect(r.disponivel).toBe(false);
+    }
+  });
+});
