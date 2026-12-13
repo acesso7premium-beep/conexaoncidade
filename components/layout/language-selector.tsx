@@ -55,7 +55,7 @@ export function LanguageSelector({ className }: { className?: string }) {
 
         if (href) {
           return (
-            <Link key={l} href={href} title={HINTS[l]} className={classes}>
+            <Link key={l} href={href} title={HINTS[l]} aria-label={`${LANG_LABELS[l]} — ${HINTS[l]}`} className={classes}>
               {LANG_LABELS[l]}
             </Link>
           );
@@ -66,7 +66,7 @@ export function LanguageSelector({ className }: { className?: string }) {
             type="button"
             aria-pressed={active}
             title={HINTS[l]}
-            aria-label={`Idioma: ${HINTS[l]}`}
+            aria-label={`${LANG_LABELS[l]} — ${HINTS[l]}`}
             onClick={() => pick(l)}
             className={classes}
           >
