@@ -39,6 +39,10 @@ export const campaignStatus = pgEnum("campaign_status", [
   "cancelada",
   "sem_criativo",
   "erro",
+  /** PRT 007 — biblioteca: campanha arquivada pelo Super Admin. */
+  "arquivada",
+  /** PRT 007 — campanha republicada/restaurada (vigência original preservada). */
+  "restaurada",
 ]);
 
 export const adEventType = pgEnum("ad_event_type", [
@@ -63,6 +67,18 @@ export const adCampaigns = pgTable(
     status: campaignStatus("status").notNull().default("rascunho"),
     startsAt: timestamp("starts_at", { withTimezone: true }),
     endsAt: timestamp("ends_at", { withTimezone: true }),
+    /**
+     * PRT 007 — janela de EXIBIÇÃO, separada da vigência original.
+     * displayStartsAt NULL => usa startsAt/endsAt originais.
+     * displayStartsAt preenchido => janela [displayStartsAt, displayEndsAt];
+     * displayEndsAt NULL nessa condição => exibição sem prazo (indeterminado).
+     */
+    displayStartsAt: timestamp("display_starts_at", { withTimezone: true }),
+    displayEndsAt: timestamp("display_ends_at", { withTimezone: true }),
+    /** PRT 007 — data de REGISTRO no portal (separada da data original). */
+    registeredAt: timestamp("registered_at", { withTimezone: true }),
+    /** PRT 007 — data da última republicação/restauração manual. */
+    republishedAt: timestamp("republished_at", { withTimezone: true }),
     /** Modelo comercial: periodo_fixo | cpm | cpc | patrocinio | pacote. */
     model: text("model").default("periodo_fixo"),
     budget: integer("budget"),
@@ -88,6 +104,7 @@ export const adCampaigns = pgTable(
   (t) => [
     index("campaigns_status_idx").on(t.status, t.startsAt, t.endsAt),
     index("campaigns_advertiser_idx").on(t.advertiserId),
+    index("campaigns_display_idx").on(t.displayStartsAt, t.displayEndsAt),
   ]
 );
 

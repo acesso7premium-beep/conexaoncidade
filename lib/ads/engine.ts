@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
   adCampaigns,
@@ -125,6 +125,44 @@ function toMinutes(value?: string): number | null {
 }
 
 /**
+ * PRT 007 — STATUS VEICULÁVEIS (autonomia do Super Admin).
+ * O motor veicula automaticamente: ativa (normal), restaurada (republicada
+ * após vigência original) e agendada (aparece sozinha quando a janela de
+ * exibição começa — sem escrita automática de status).
+ * pausada/arquivada/encerrada/cancelada/rascunho/… NUNCA são veiculadas,
+ * mas o Super Admin pode reativá-las manualmente a qualquer momento —
+ * nenhuma regra temporal impede (missão item 03).
+ */
+export const AUTO_DISPLAY_STATUSES = ["ativa", "restaurada", "agendada"] as const;
+
+export type DisplayWindowInput = {
+  startsAt: Date | null;
+  endsAt: Date | null;
+  displayStartsAt: Date | null;
+  displayEndsAt: Date | null;
+};
+
+/**
+ * PRT 007 — JANELA DE EXIBIÇÃO (função pura e testável, seção 84).
+ * Regra: se displayStartsAt está preenchido, vale a janela de EXIBIÇÃO
+ * [displayStartsAt, displayEndsAt] (displayEndsAt NULL = sem prazo).
+ * Caso contrário, vale a vigência ORIGINAL [startsAt, endsAt]
+ * (limite NULL = aberto). A expiração nunca apaga nem bloqueia
+ * reativação — apenas tira a campanha da veiculação automática.
+ */
+export function isDisplayWindowOpen(
+  input: DisplayWindowInput,
+  now: Date = new Date()
+): boolean {
+  const hasDisplayWindow = input.displayStartsAt !== null;
+  const start = hasDisplayWindow ? input.displayStartsAt : input.startsAt;
+  const end = hasDisplayWindow ? input.displayEndsAt : input.endsAt;
+  if (start && start.getTime() > now.getTime()) return false;
+  if (end && end.getTime() < now.getTime()) return false;
+  return true;
+}
+
+/**
  * FILTRO DO POOL (PRT 020 A2) — função pura e testável:
  * 1. viewport do criativo (desktop/tablet/mobile/all) compatível com o dispositivo;
  * 2. segmentação da campanha (matchesTargeting);
@@ -174,8 +212,15 @@ async function fetchSlotCandidates(
   if (!db) return [];
 
   const nowIso = new Date().toISOString();
-  const startOk = sql`(${adCampaigns.startsAt} IS NULL OR ${adCampaigns.startsAt} <= ${nowIso})`;
-  const endOk = sql`(${adCampaigns.endsAt} IS NULL OR ${adCampaigns.endsAt} >= ${nowIso})`;
+  // PRT 007 — janela de exibição: display_starts_at preenchido => vale a
+  // janela de exibição (fim NULL = sem prazo); senão, vigência original.
+  const effStart = sql`COALESCE(${adCampaigns.displayStartsAt}, ${adCampaigns.startsAt})`;
+  const startOk = sql`(${effStart} IS NULL OR ${effStart} <= ${nowIso})`;
+  const endOk = sql`CASE
+    WHEN ${adCampaigns.displayStartsAt} IS NOT NULL
+      THEN (${adCampaigns.displayEndsAt} IS NULL OR ${adCampaigns.displayEndsAt} >= ${nowIso})
+    ELSE (${adCampaigns.endsAt} IS NULL OR ${adCampaigns.endsAt} >= ${nowIso})
+  END`;
 
   const rows = await db
     .select({
@@ -208,7 +253,9 @@ async function fetchSlotCandidates(
         ...(options?.sponsorship
           ? [sql`${adProducts.slug} IN ('patrocinio-editoria', 'patrocinio-cidade')`]
           : []),
-        eq(adCampaigns.status, "ativa"),
+        // PRT 007 — status veiculáveis (ativa/restaurada/agendada); os demais
+        // nunca são veiculados automaticamente (reativação é ato manual).
+        inArray(adCampaigns.status, [...AUTO_DISPLAY_STATUSES]),
         eq(adCampaigns.isActive, true),
         eq(adCreatives.active, true),
         startOk,

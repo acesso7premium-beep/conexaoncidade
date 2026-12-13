@@ -106,6 +106,13 @@
       "when": 1797031624805,
       "tag": "0014_fase_d_assets",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797180000000,
+      "tag": "0017_prt007_ads_autonomia",
+      "breakpoints": true
     }
   ]
 }
