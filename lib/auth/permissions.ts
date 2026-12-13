@@ -81,6 +81,13 @@ export function canManageTaxonomy(role: string): boolean {
   return hasRank(role, 4); // editor+
 }
 
+/** Administração de monetização (PI, afiliados, planos) — editor+ ou comercial.
+ * PRT 009 ação 05: fecha o escalonamento do POST /api/v1/network/monetizacao
+ * (antes exigia apenas sessão; agora módulos administrativos exigem papel). */
+export function canManageMonetization(role: string): boolean {
+  return hasRank(role, 4) || role === "comercial";
+}
+
 /** Administração de usuários e configurações. */
 export function canManageUsers(role: string): boolean {
   return role === "administrador";
