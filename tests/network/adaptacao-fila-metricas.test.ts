@@ -2,6 +2,7 @@
  * PRT 012 — testes da fila de adaptação (O04) e do CTR/métricas (F15).
  */
 import { describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
 import type { StorageProvider } from "@/lib/providers/interfaces";
 import { AdaptationQueue, jobIdempotencyKey } from "@/lib/ads/adaptation-queue";
 import { ctrOf } from "@/lib/ads/metrics";
@@ -190,5 +191,35 @@ describe("AdaptationQueue — resiliência (AD220/221/222)", () => {
     await storage.put(`ads/adaptacoes/fila/${job.id}.json`, Buffer.from(JSON.stringify(parsed)), "application/json");
     const stats = await q.stats();
     expect(stats.interrompidos).toBe(1);
+  });
+});
+
+describe("AD205/AD206 — exclusão lógica de tráfego sintético (integração com banco dev)", () => {
+  const hasDb = Boolean(process.env.DATABASE_URL);
+  (hasDb ? it : it.skip)("relatório comercial exclui teste/sintético e reporta não classificados", async () => {
+    const { getDb } = await import("@/lib/db");
+    const { adEvents } = await import("@/lib/db/schema/business");
+    const { getAdMetrics, NON_COMMERCIAL_CLASSES } = await import("@/lib/ads/metrics");
+    const db = getDb();
+    expect(db).toBeTruthy();
+    const sufix = `tc-${Date.now().toString(36)}`;
+    await db!.insert(adEvents).values([
+      { eventType: "impression", slotCode: sufix, page: "teste-metricas", trafficClass: "visitante" },
+      { eventType: "impression", slotCode: sufix, page: "teste-metricas", trafficClass: "teste" },
+      { eventType: "impression", slotCode: sufix, page: "teste-metricas", trafficClass: "sintetico" },
+      { eventType: "impression", slotCode: sufix, page: "teste-metricas", trafficClass: "nao_classificado" },
+      { eventType: "click", slotCode: sufix, page: "teste-metricas", trafficClass: "visitante" },
+    ]);
+    const comercial = await getAdMetrics({ slotCode: sufix }, { comercial: true });
+    expect(comercial.impressions).toBe(2); // visitante + nao_classificado
+    expect(comercial.clicks).toBe(1);
+    expect(comercial.excludedEvents).toBe(2); // teste + sintetico
+    expect(comercial.unclassifiedEvents).toBe(1); // nao_classificado reportado à parte
+    expect(NON_COMMERCIAL_CLASSES).toContain("teste");
+    const bruto = await getAdMetrics({ slotCode: sufix }, { comercial: false });
+    expect(bruto.impressions).toBe(4); // tudo preservado
+    expect(bruto.excludedEvents).toBe(0);
+    // limpeza do fixture
+    await db!.delete(adEvents).where(eq(adEvents.slotCode, sufix));
   });
 });

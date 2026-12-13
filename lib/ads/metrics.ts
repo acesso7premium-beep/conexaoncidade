@@ -7,7 +7,7 @@
  * Tráfego de teste NÃO é distinguível nos eventos atuais — reportado como
  * limitação explícita (exclusão futura por lista de sessionKey).
  */
-import { and, count, eq, gte, lte, type SQL } from "drizzle-orm";
+import { and, count, eq, gte, inArray, isNull, lte, notInArray, or, type SQL } from "drizzle-orm";
 import { adEvents } from "@/lib/db/schema/business";
 import { getDb } from "@/lib/db";
 
@@ -32,7 +32,23 @@ export interface AdMetrics extends Counter {
   byDevice: Record<string, Counter>;
   byCampaign: Record<string, Counter>;
   bySlot: Record<string, Counter>;
+  /** AD206 — qualidade dos dados: excluídos (sintéticos/administrativos) e não classificados. */
+  excludedEvents: number;
+  unclassifiedEvents: number;
 }
+
+/** AD206 — classes NÃO comerciais (excluídas dos relatórios comerciais). */
+export const NON_COMMERCIAL_CLASSES = [
+  "administrativo",
+  "desenvolvimento",
+  "homologacao",
+  "teste",
+  "sintetico",
+  "bot",
+  "suspeito",
+] as const;
+
+/** Eventos não classificados NÃO são apresentados como tráfego humano confirmado. */
 
 export function ctrOf(impressions: number, clicks: number): number | "N/A" {
   if (impressions <= 0) return "N/A";
@@ -82,18 +98,27 @@ async function byGroup(
 }
 
 /** Métricas agregadas — dados REAIS do banco (nada é estimado ou inventado). */
-export async function getAdMetrics(filters: MetricsFilters = {}): Promise<AdMetrics> {
+export async function getAdMetrics(
+  filters: MetricsFilters = {},
+  options: { comercial?: boolean } = {}
+): Promise<AdMetrics> {
+  const comercial = options.comercial ?? true;
   const conds = buildWhere(filters);
-  const [impressions, clicks, impDevice, clkDevice, impCampaign, clkCampaign, impSlot, clkSlot] =
+  const commercialConds = comercial
+    ? [...conds, or(isNull(adEvents.trafficClass), notInArray(adEvents.trafficClass, [...NON_COMMERCIAL_CLASSES]))!]
+    : conds;
+  const [impressions, clicks, impDevice, clkDevice, impCampaign, clkCampaign, impSlot, clkSlot, excluded, unclassified] =
     await Promise.all([
-      totalByEvent(conds, "impression"),
-      totalByEvent(conds, "click"),
-      byGroup(conds, "impression", "device"),
-      byGroup(conds, "click", "device"),
-      byGroup(conds, "impression", "campaignId"),
-      byGroup(conds, "click", "campaignId"),
-      byGroup(conds, "impression", "slotCode"),
-      byGroup(conds, "click", "slotCode"),
+      totalByEvent(commercialConds, "impression"),
+      totalByEvent(commercialConds, "click"),
+      byGroup(commercialConds, "impression", "device"),
+      byGroup(commercialConds, "click", "device"),
+      byGroup(commercialConds, "impression", "campaignId"),
+      byGroup(commercialConds, "click", "campaignId"),
+      byGroup(commercialConds, "impression", "slotCode"),
+      byGroup(commercialConds, "click", "slotCode"),
+      comercial ? totalByEvent([...conds, inArray(adEvents.trafficClass, [...NON_COMMERCIAL_CLASSES])], "impression") : Promise.resolve(0),
+      totalByEvent([...conds, or(eq(adEvents.trafficClass, "nao_classificado"), isNull(adEvents.trafficClass))!], "impression"),
     ]);
 
   const merge = (imp: Record<string, number>, clk: Record<string, number>): Record<string, Counter> => {
@@ -115,5 +140,7 @@ export async function getAdMetrics(filters: MetricsFilters = {}): Promise<AdMetr
     byDevice: merge(impDevice, clkDevice),
     byCampaign: merge(impCampaign, clkCampaign),
     bySlot: merge(impSlot, clkSlot),
+    excludedEvents: excluded,
+    unclassifiedEvents: unclassified,
   };
 }

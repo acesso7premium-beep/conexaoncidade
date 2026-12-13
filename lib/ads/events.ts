@@ -25,6 +25,8 @@ export async function recordAdImpression(params: {
   device: string | null;
   sessionKey: string | null;
   userAgent: string | null;
+  /** AD205 — classe de tráfego; default nao_classificado (nunca presume humano). */
+  trafficClass?: string | null;
 }): Promise<boolean> {
   if (isLikelyBot(params.userAgent)) return false;
   const db = getDb();
@@ -51,6 +53,7 @@ export async function recordAdImpression(params: {
     page: params.page,
     device: params.device,
     sessionKey: params.sessionKey,
+    trafficClass: params.trafficClass ?? "nao_classificado",
   });
   return true;
 }

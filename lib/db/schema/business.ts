@@ -249,6 +249,8 @@ export const adEvents = pgTable(
     device: text("device"),
     page: text("page"),
     sessionKey: text("session_key"),
+    // AD205 (PRT 012 ADENDO 002) — classificação rastreável do tráfego.
+    trafficClass: text("traffic_class").notNull().default("nao_classificado"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
