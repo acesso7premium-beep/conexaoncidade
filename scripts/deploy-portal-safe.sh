@@ -25,6 +25,16 @@ rsync -a --link-dest="$APP" --exclude '.next' --exclude 'node_modules' "$APP"/ "
 rm -rf "$BUILD_DIR/.next"
 cp -al "$APP/node_modules" "$BUILD_DIR/node_modules" 2>/dev/null || ln -s "$APP/node_modules" "$BUILD_DIR/node_modules"
 
+# A05/PRT 013 — QUEBRA DE HARDLINK para arquivos que o build pode
+# reescrever in-place (ex.: next-env.d.ts): hardlink compartilharia o
+# inode com a produção e um write no build alteraria o arquivo ativo.
+for f in next-env.d.ts next.config.ts tsconfig.json; do
+  if [ -f "$BUILD_DIR/$f" ] && [ "$(stat -c %i "$BUILD_DIR/$f" 2>/dev/null)" = "$(stat -c %i "$APP/$f" 2>/dev/null)" ]; then
+    rm -f "$BUILD_DIR/$f" && cp -a "$APP/$f" "$BUILD_DIR/$f"
+    log "hardlink quebrado com segurança: $f"
+  fi
+done
+
 log "3/8 backup do .next ativo (.next.prev)"
 [ -d "$APP/.next" ] && rm -rf "$APP/.next.prev" && cp -al "$APP/.next" "$APP/.next.prev"
 
