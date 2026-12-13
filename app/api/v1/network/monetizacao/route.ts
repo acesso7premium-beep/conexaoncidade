@@ -4,6 +4,7 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
+import { canManageMonetization } from "@/lib/auth/permissions";
 import { getDb } from "@/lib/db";
 import {
   recordGamificationEvent,
@@ -74,6 +75,8 @@ export async function POST(req: NextRequest) {
     return apiError("invalid_request", "JSON inválido.", 400);
   }
 
+  const isMonetizationAdmin = canManageMonetization(session.role);
+
   switch (modulo) {
     case "gamificacao": {
       await seedGamificationGoals();
@@ -90,6 +93,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(result, { status: result.recorded ? 201 : 409 });
     }
     case "pi": {
+      if (!isMonetizationAdmin) return apiError("forbidden", "Perfil sem permissão para pedidos de inserção.", 403);
       const tenantId = body.tenantId as string;
       if (!tenantId || !body.advertiserId) return apiError("invalid_request", "tenantId e advertiserId obrigatórios.", 400);
       const { id } = await createInsertionOrder({
@@ -103,6 +107,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ id }, { status: 201 });
     }
     case "afiliados": {
+      if (!isMonetizationAdmin) return apiError("forbidden", "Perfil sem permissão para afiliados.", 403);
       if (body.acao === "oportunidade") {
         const { id } = await registerOpportunity({
           program: String(body.program),
@@ -123,6 +128,9 @@ export async function POST(req: NextRequest) {
       return apiError("invalid_request", "acao desconhecida.", 400);
     }
     case "assinaturas": {
+      if (body.acao !== "assinar" && !isMonetizationAdmin) {
+        return apiError("forbidden", "Perfil sem permissão para administrar assinaturas.", 403);
+      }
       if (body.acao === "plano") {
         const { id } = await createPlan({
           key: String(body.key),
