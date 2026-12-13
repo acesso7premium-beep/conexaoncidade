@@ -183,7 +183,7 @@ skip("FASE E — Monetização (E2E)", () => {
   it("E5 — rollback 0015 cobre as tabelas da fase", async () => {
     const { readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");
-    const sql = readFileSync(resolve(process.cwd(), "drizzle/0015_fase_e_monetizacao.rollback.sql"), "utf8");
+    const sql = readFileSync(resolve(process.cwd(), "drizzle/0018_fase_e_monetizacao.rollback.sql"), "utf8");
     for (const t of [
       "participant_subscriptions", "subscription_plans", "affiliate_attributions",
       "affiliate_opportunities", "gamification_scores", "gamification_events",

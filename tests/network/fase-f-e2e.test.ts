@@ -138,7 +138,7 @@ skip("FASE F — Franquias (E2E)", () => {
   it("F7 — rollback 0016 cobre as tabelas da fase", async () => {
     const { readFileSync } = await import("node:fs");
     const { resolve } = await import("node:path");
-    const sql = readFileSync(resolve(process.cwd(), "drizzle/0016_fase_f_franquias.rollback.sql"), "utf8");
+    const sql = readFileSync(resolve(process.cwd(), "drizzle/0019_fase_f_franquias.rollback.sql"), "utf8");
     expect(sql).toContain("territory_reservations");
     expect(sql).toContain("franchise_contracts");
     expect(sql).toContain("franchise_plans");

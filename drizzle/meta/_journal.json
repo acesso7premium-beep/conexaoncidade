@@ -108,17 +108,17 @@
       "breakpoints": true
     },
     {
-      "idx": 15,
+      "idx": 18,
       "version": "7",
       "when": 1797032540951,
-      "tag": "0015_fase_e_monetizacao",
+      "tag": "0018_fase_e_monetizacao",
       "breakpoints": true
     },
     {
-      "idx": 16,
+      "idx": 19,
       "version": "7",
       "when": 1797034634489,
-      "tag": "0016_fase_f_franquias",
+      "tag": "0019_fase_f_franquias",
       "breakpoints": true
     }
   ]
