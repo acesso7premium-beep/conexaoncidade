@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { CsrfInput } from "@/components/admin/csrf-input";
 import { CentralAdaptacao } from "./central-adaptacao";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default function AdaptacaoPage() {
         deforma, nunca corta informação). A publicação segue o fluxo normal de criativos, com
         aprovação humana.
       </p>
+      <CsrfInput />
       <CentralAdaptacao />
     </div>
   );

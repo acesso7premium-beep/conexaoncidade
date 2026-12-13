@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { CsrfInput } from "@/components/admin/csrf-input";
 
 const FORMATS = [
   { key: "mobile-large", label: "Mobile grande — 320×100 (MOBILE-ANCHOR)" },
@@ -109,7 +108,6 @@ export function CentralAdaptacao() {
             className="mt-1 block text-sm text-ink"
           />
         </label>
-        <CsrfInput />
         <button
           type="button"
           onClick={processar}
