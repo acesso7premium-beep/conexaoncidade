@@ -62,9 +62,12 @@ export interface AdaptationPlan {
 
 /** Detecta dimensões pelos headers (PNG/JPEG/GIF/WebP). Sem libs externas. */
 export function detectDimensions(buf: Buffer): Dimensions | null {
-  if (buf.length < 24) return null;
+  if (buf.length < 10) return null;
   // PNG — assinatura + IHDR (largura/altura em big-endian nos bytes 16..24)
-  if (buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) {
+  if (
+    buf.length >= 24 &&
+    buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))
+  ) {
     return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
   }
   // GIF — "GIF87a"/"GIF89a" + dimensões little-endian (bytes 6..10)
