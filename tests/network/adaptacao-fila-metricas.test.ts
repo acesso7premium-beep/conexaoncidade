@@ -1,0 +1,130 @@
+/**
+ * PRT 012 — testes da fila de adaptação (O04) e do CTR/métricas (F15).
+ */
+import { describe, expect, it } from "vitest";
+import type { StorageProvider } from "@/lib/providers/interfaces";
+import { AdaptationQueue, jobIdempotencyKey } from "@/lib/ads/adaptation-queue";
+import { ctrOf } from "@/lib/ads/metrics";
+
+/** Storage fake em memória (mesmo contrato do provider real). */
+class MemoryStorage implements StorageProvider {
+  data = new Map<string, Buffer>();
+  async put(key: string, body: Buffer, _ct: string) {
+    this.data.set(key, body);
+    return { key, url: `mem://${key}` };
+  }
+  async get(key: string) {
+    return this.data.get(key) ?? null;
+  }
+  async exists(key: string) {
+    return this.data.has(key);
+  }
+  async delete(key: string) {
+    this.data.delete(key);
+  }
+}
+
+const INPUT = {
+  sourceKey: "ads/adaptacoes/originais/abc.gif",
+  sourceHash: "hash-origem-123",
+  targetFormatKey: "mobile-large",
+};
+
+describe("AdaptationQueue (O04) — fila persistente e idempotente", () => {
+  it("enfileira e lista", async () => {
+    const q = new AdaptationQueue(new MemoryStorage());
+    const { job, created } = await q.enqueue(INPUT);
+    expect(created).toBe(true);
+    expect(job.status).toBe("pendente");
+    const list = await q.list();
+    expect(list).toHaveLength(1);
+  });
+
+  it("idempotência: mesmo origem+alvo+params → mesmo job (sem duplicar)", async () => {
+    const q = new AdaptationQueue(new MemoryStorage());
+    const a = await q.enqueue(INPUT);
+    const b = await q.enqueue(INPUT);
+    expect(b.created).toBe(false);
+    expect(b.job.id).toBe(a.job.id);
+    expect(await q.list()).toHaveLength(1);
+  });
+
+  it("params diferentes → job diferente", async () => {
+    const q = new AdaptationQueue(new MemoryStorage());
+    const a = await q.enqueue(INPUT);
+    const b = await q.enqueue({ ...INPUT, params: { background: "#fff" } });
+    expect(b.created).toBe(true);
+    expect(b.job.id).not.toBe(a.job.id);
+    expect(a.job.idempotencyKey).not.toBe(b.job.idempotencyKey);
+  });
+
+  it("claim → complete com manifest; claim seguinte respeita a ordem", async () => {
+    const q = new AdaptationQueue(new MemoryStorage());
+    const a = await q.enqueue(INPUT);
+    const b = await q.enqueue({ ...INPUT, sourceHash: "outro" });
+    const claimed = await q.claimNext();
+    expect(claimed?.id).toBe(a.job.id);
+    expect(claimed?.status).toBe("processando");
+    await q.complete(a.job.id, "ads/adaptacoes/resultado/1.gif", { schema: "central/v1" });
+    const done = await q.get(a.job.id);
+    expect(done?.status).toBe("concluido");
+    expect(done?.resultKey).toContain("resultado");
+    expect(done?.manifest).toEqual({ schema: "central/v1" });
+    const next = await q.claimNext();
+    expect(next?.id).toBe(b.job.id);
+  });
+
+  it("falha com retry limitado: 2 falhas → pendente; 3ª → falha terminal", async () => {
+    const q = new AdaptationQueue(new MemoryStorage());
+    const { job } = await q.enqueue(INPUT);
+    await q.claimNext();
+    await q.fail(job.id, "erro 1");
+    let j = await q.get(job.id);
+    expect(j?.status).toBe("pendente");
+    expect(j?.attempts).toBe(1);
+    await q.claimNext();
+    await q.fail(job.id, "erro 2");
+    await q.claimNext();
+    await q.fail(job.id, "erro 3");
+    j = await q.get(job.id);
+    expect(j?.status).toBe("falha");
+    expect(j?.attempts).toBe(3);
+    expect(j?.lastError).toBe("erro 3");
+    // retry manual reseta
+    await q.retry(job.id);
+    j = await q.get(job.id);
+    expect(j?.status).toBe("pendente");
+    expect(j?.attempts).toBe(0);
+  });
+
+  it("cancelamento remove da elegibilidade de claim e permite reenfileirar", async () => {
+    const q = new AdaptationQueue(new MemoryStorage());
+    const { job } = await q.enqueue(INPUT);
+    await q.cancel(job.id);
+    expect(await q.claimNext()).toBeNull();
+    const again = await q.enqueue(INPUT); // cancelado não bloqueia nova entrada
+    expect(again.created).toBe(true);
+  });
+
+  it("chave de idempotência é estável e determinística", () => {
+    const k1 = jobIdempotencyKey(INPUT);
+    const k2 = jobIdempotencyKey({ ...INPUT });
+    expect(k1).toBe(k2);
+    expect(k1).toMatch(/^[0-9a-f]{64}$/);
+  });
+});
+
+describe("ctrOf (F15) — sem divisão por zero e sem 100% arbitrário", () => {
+  it("zero impressões → N/A (nunca 100%)", () => {
+    expect(ctrOf(0, 0)).toBe("N/A");
+    expect(ctrOf(0, 5)).toBe("N/A");
+  });
+  it("CTR calculado com 2 casas", () => {
+    expect(ctrOf(100, 5)).toBe(5);
+    expect(ctrOf(300, 1)).toBe(0.33);
+    expect(ctrOf(1000, 1000)).toBe(100);
+  });
+  it("cliques não excedem impressões no cálculo (dado real)", () => {
+    expect(ctrOf(10, 12)).toBe(120); // reporta o dado como está — não inventa correção
+  });
+});

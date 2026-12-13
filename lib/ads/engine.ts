@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, inArray, sql, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import {
   adCampaigns,
@@ -216,6 +216,23 @@ export function filterAdPoolRows(
   return pool;
 }
 
+/**
+ * PRT 007 — janela de exibição: display_starts_at preenchido => vale a
+ * janela de exibição (fim NULL = sem prazo); senão, vigência original.
+ * Extraído (PRT 012 F14) para reuso no fallback institucional.
+ */
+export function activeWindowConditions(): SQL[] {
+  const nowIso = new Date().toISOString();
+  const effStart = sql`COALESCE(${adCampaigns.displayStartsAt}, ${adCampaigns.startsAt})`;
+  const startOk = sql`(${effStart} IS NULL OR ${effStart} <= ${nowIso})`;
+  const endOk = sql`CASE
+    WHEN ${adCampaigns.displayStartsAt} IS NOT NULL
+      THEN (${adCampaigns.displayEndsAt} IS NULL OR ${adCampaigns.displayEndsAt} >= ${nowIso})
+    ELSE (${adCampaigns.endsAt} IS NULL OR ${adCampaigns.endsAt} >= ${nowIso})
+  END`;
+  return [startOk, endOk];
+}
+
 /** Consulta compartilhada de candidatos por posição (selectForSlot e pool). */
 async function fetchSlotCandidates(
   slotId: string,
@@ -225,15 +242,7 @@ async function fetchSlotCandidates(
   if (!db) return [];
 
   const nowIso = new Date().toISOString();
-  // PRT 007 — janela de exibição: display_starts_at preenchido => vale a
-  // janela de exibição (fim NULL = sem prazo); senão, vigência original.
-  const effStart = sql`COALESCE(${adCampaigns.displayStartsAt}, ${adCampaigns.startsAt})`;
-  const startOk = sql`(${effStart} IS NULL OR ${effStart} <= ${nowIso})`;
-  const endOk = sql`CASE
-    WHEN ${adCampaigns.displayStartsAt} IS NOT NULL
-      THEN (${adCampaigns.displayEndsAt} IS NULL OR ${adCampaigns.displayEndsAt} >= ${nowIso})
-    ELSE (${adCampaigns.endsAt} IS NULL OR ${adCampaigns.endsAt} >= ${nowIso})
-  END`;
+  const [startOk, endOk] = activeWindowConditions();
 
   const rows = await db
     .select({
@@ -399,6 +408,68 @@ export async function selectAdForSlot(
   context: AdContext
 ): Promise<SelectedCreative | null> {
   return selectForSlot(context);
+}
+
+/**
+ * FALLBACK INSTITUCIONAL (PRT 012 F14) — somente quando o slot está REALMENTE
+ * vazio (nenhum candidato elegível). Nunca substitui campanha contratada:
+ * o fallback só é consultado se o primário retornar null. Pool restrito a
+ * campanhas institucionais ativas em janela (prefixo "Institucional").
+ */
+export async function selectAdWithFallback(
+  context: AdContext,
+  options: { institutionalFallback?: boolean } = {}
+): Promise<SelectedCreative | null> {
+  const primary = await selectForSlot(context);
+  if (primary) return primary;
+  if (!options.institutionalFallback) return null;
+  const db = getDb();
+  if (!db) return null;
+  const [startOk, endOk] = activeWindowConditions();
+  const rows = await db
+    .select({
+      campaignId: adCampaigns.id,
+      campaignName: adCampaigns.name,
+      weight: adCampaigns.weight,
+      creativeId: adCreatives.id,
+      creativeType: adCreatives.type,
+      fileUrl: adCreatives.fileUrl,
+      htmlSafe: adCreatives.htmlSafe,
+      alt: adCreatives.alt,
+      cta: adCreatives.cta,
+      viewport: adCreatives.viewport,
+      width: adCreatives.width,
+      height: adCreatives.height,
+      urlTarget: adCampaigns.urlTarget,
+      whatsapp: adCampaigns.whatsapp,
+    })
+    .from(adCampaigns)
+    .innerJoin(adCreatives, sql`${adCreatives.campaignId} = ${adCampaigns.id}`)
+    .where(
+      and(
+        ilike(adCampaigns.name, "Institucional%"),
+        eq(adCampaigns.isActive, true),
+        inArray(adCampaigns.status, [...AUTO_DISPLAY_STATUSES]),
+        eq(adCreatives.active, true),
+        startOk,
+        endOk
+      )
+    )
+    .orderBy(desc(adCampaigns.priority), desc(adCampaigns.createdAt));
+
+  const eligible = rows.filter((r) => matchesViewport(r.viewport, context.device ?? "desktop"));
+  if (eligible.length === 0) return null;
+  const totalWeight = eligible.reduce((sum, r) => sum + r.weight, 0);
+  let pointer = Math.floor(Math.random() * totalWeight);
+  let chosen = eligible[0];
+  for (const row of eligible) {
+    pointer -= row.weight;
+    if (pointer < 0) {
+      chosen = row;
+      break;
+    }
+  }
+  return toSelectedCreative(chosen as SlotCandidateRow);
 }
 
 /**
