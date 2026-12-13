@@ -86,6 +86,17 @@ async function handleRequest(
   }
   if (has("chapeu")) patch.chapeu = text("chapeu");
   if (has("subtitle")) patch.subtitle = text("subtitle");
+  // PRT 016 — AEO/SEO: EM RESUMO (uma linha por ponto) + meta título/descrição
+  if (has("summary_points")) {
+    const pts = String(form.get("summary_points") ?? "")
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .slice(0, 5);
+    patch.summaryPoints = pts.length > 0 ? pts : null;
+  }
+  if (has("seo_meta_titulo")) patch.seoMetaTitle = text("seo_meta_titulo");
+  if (has("seo_meta_descricao")) patch.seoMetaDescription = text("seo_meta_descricao");
   if (has("category_id")) patch.categoryId = text("category_id");
   if (has("city_id")) patch.cityId = text("city_id");
   if (has("image_hero")) patch.imageHero = text("image_hero");

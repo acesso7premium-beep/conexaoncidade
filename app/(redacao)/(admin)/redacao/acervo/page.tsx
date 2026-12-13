@@ -461,6 +461,13 @@ export default async function AcervoPage({ searchParams }: { searchParams: Searc
                                     ))}
                                   </SelectInput>
                                 </div>
+                                <p className="text-[11px] font-bold uppercase tracking-wide text-ink-faint">EM RESUMO — AEO (uma linha por ponto, máx. 5)</p>
+                                <textarea id={`sum-${a.id}`} name="summary_points" rows={3}
+                                  defaultValue={(a.summaryPoints ?? []).join("\n")}
+                                  className="mt-1 block w-full rounded-lg border border-line bg-background px-3 py-2 text-sm text-ink" />
+                                <p className="text-[11px] font-bold uppercase tracking-wide text-ink-faint">Meta título / meta descrição (SEO)</p>
+                                <TextInput id={`mt-${a.id}`} name="seo_meta_titulo" defaultValue={a.seoMetaTitle ?? ""} />
+                                <TextInput id={`md-${a.id}`} name="seo_meta_descricao" defaultValue={a.seoMetaDescription ?? ""} />
                                 <SelectInput id={`dest-${a.id}`} name="destaque" defaultValue={a.destaque}>
                                   <option value="none">Sem destaque</option>
                                   <option value="home">Fixada na home</option>

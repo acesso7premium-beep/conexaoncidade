@@ -95,6 +95,9 @@ export type EditorialPatchInput = {
   cityId?: string | null;
   destaque?: ArticleRow["destaque"];
   imageHero?: string | null;
+  summaryPoints?: string[] | null;
+  seoMetaTitle?: string | null;
+  seoMetaDescription?: string | null;
 };
 
 /** CAMPOS EDITÁVEIS EM LOTE (operações em lote — FASE K.1). */
