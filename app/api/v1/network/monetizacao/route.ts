@@ -27,25 +27,37 @@ import {
 import { createPlan, subscribe, listPlans, expireSubscriptions } from "@/lib/network/subscriptions";
 import { apiError } from "@/lib/api/response";
 
-/** GET ?modulo=gamificacao|pi|afiliados|assinaturas&... (leituras). */
+/** GET ?modulo=gamificacao|pi|afiliados|assinaturas&... (leituras protegidas).
+ * PRT 010 FASE D: fecha a leitura — antes SEM guarda (PIs financeiros legíveis por
+ * visitante). Agora: sessão obrigatória; dados financeiros/afiliados exigem papel
+ * administrativo (canManageMonetization); gamificação restrita ao próprio usuário. */
 export async function GET(req: NextRequest) {
+  const session = await getSession();
+  if (!session) return apiError("unauthenticated", "Entre para continuar.", 401);
   const db = getDb();
   if (!db) return apiError("unavailable", "Banco indisponível.", 503);
   const modulo = req.nextUrl.searchParams.get("modulo");
   const tenantId = req.nextUrl.searchParams.get("tenantId");
+  const isMonetizationAdmin = canManageMonetization(session.role);
 
   switch (modulo) {
     case "gamificacao": {
       const userId = req.nextUrl.searchParams.get("userId");
       if (!userId) return apiError("invalid_request", "userId obrigatório.", 400);
+      // cada usuário consulta o PRÓPRIO progresso; ranking global exige perfil administrativo
+      if (userId !== session.userId && !isMonetizationAdmin) {
+        return apiError("forbidden", "Perfil sem permissão para este progresso.", 403);
+      }
       const [progresso, top] = await Promise.all([goalProgress(userId), ranking(10)]);
       return NextResponse.json({ progresso, ranking: top });
     }
     case "pi": {
+      if (!isMonetizationAdmin) return apiError("forbidden", "Perfil sem permissão para pedidos de inserção.", 403);
       if (!tenantId) return apiError("invalid_request", "tenantId obrigatório.", 400);
       return NextResponse.json({ orders: await listInsertionOrders(tenantId) });
     }
     case "afiliados": {
+      if (!isMonetizationAdmin) return apiError("forbidden", "Perfil sem permissão para afiliados.", 403);
       const opportunityId = req.nextUrl.searchParams.get("opportunityId");
       return NextResponse.json(
         opportunityId
@@ -54,6 +66,7 @@ export async function GET(req: NextRequest) {
       );
     }
     case "assinaturas": {
+      // catálogo de planos exige sessão (visitantes não autenticados são negados)
       return NextResponse.json({ plans: await listPlans() });
     }
     default:

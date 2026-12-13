@@ -10,7 +10,6 @@ import { ArticleAudioPlayer } from "@/components/article/article-audio-player";
 import { ArticleHero } from "@/components/article/article-hero";
 import { ArticleGallery } from "@/components/article/article-gallery";
 import { ArticleLangBridge } from "@/components/article/article-lang-bridge";
-import { Vlibras } from "@/components/article/vlibras";
 import { ResumoBox } from "@/components/article/resumo-box";
 import { ServiceBox } from "@/components/article/service-box";
 import { CorrectionsBox } from "@/components/article/corrections-box";
@@ -402,7 +401,6 @@ export default async function ArticlePage({
       )}
 
       {/* VLibras — nunca sobrepõe conteúdo/anúncios */}
-      <Vlibras />
 
       {/* Analytics real: 1 visualização legítima por sessão (seções 11/47). */}
       <ViewTracker articleId={article.id} />

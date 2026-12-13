@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/layout/theme-provider";
 import { siteConfig } from "@/lib/config";
 import { getLang } from "@/lib/i18n";
 import "./globals.css";
+import { Vlibras } from "@/components/article/vlibras";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -97,6 +98,7 @@ export default async function RootLayout({
     <html lang={lang} suppressHydrationWarning>
       <body className={`${inter.variable} ${tipoBrasil.variable} font-sans antialiased`}>
         <ThemeProvider>{children}</ThemeProvider>
+      <Vlibras />
       </body>
     </html>
   );
