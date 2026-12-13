@@ -7,6 +7,8 @@ import { articles } from "@/lib/db/schema/editorial";
 import { articleTranslations } from "@/lib/db/schema/distribution";
 import { webstories } from "@/lib/db/schema/media";
 import { cities, categories } from "@/lib/db/schema/taxonomy";
+import { articleVisibilitySql } from "@/lib/editorial/visibility";
+import { siteConfig } from "@/lib/config";
 
 /**
  * Proxy (substituto do middleware no Next 16) — checagens ANTES do stream.
@@ -64,6 +66,9 @@ const KNOWN_FIRST_SEGMENTS = new Set([
   "servicos",
   "sitemap.xml",
   "sitemap-webstories.xml",
+  "sitemap-municipios.xml",
+  "sitemap-municipal",
+  "llms.txt",
   "sobre",
   "tema",
   "tempo",
@@ -185,6 +190,53 @@ export default async function proxy(request: NextRequest) {
   // nunca HTTP 200 com conteúdo de erro.
   if (segments.length === 1 && (segments[0] === "en" || segments[0] === "es")) {
     return notFoundResponse();
+  }
+
+  // PRT 011 — IndexNow: o proxy responde /<chave>.txt DIRETAMENTE com a
+  // chave em text/plain (protocolo exige o corpo = chave; sem layout dos
+  // Cache Components). Qualquer outro .txt na raiz = 404 REAL no proxy.
+  if (segments.length === 1 && segments[0].endsWith(".txt") && !KNOWN_FIRST_SEGMENTS.has(segments[0])) {
+    const key = process.env.INDEXNOW_KEY;
+    if (key && segments[0] === `${key}.txt`) {
+      return new Response(key, {
+        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      });
+    }
+    return notFoundResponse();
+  }
+
+  // PRT 011 — sitemaps municipais: o proxy responde o XML DIRETO (rotas
+  // dinâmicas aninhadas recebem o shell dos Cache Components neste fork —
+  // resposta crua aqui preserva XML válido e 404 real).
+  if (segments.length === 2 && segments[0] === "sitemap-municipal") {
+    const file = segments[1];
+    const slug = file.endsWith(".xml") ? file.slice(0, -4) : "";
+    if (!slug || !db) return notFoundResponse();
+    const city = await db.query.cities.findFirst({
+      where: eq(cities.slug, slug),
+      columns: { id: true },
+    });
+    if (!city) return notFoundResponse();
+    const rows = await db.query.articles.findMany({
+      where: and(eq(articles.cityId, city.id), articleVisibilitySql(new Date().toISOString())),
+      orderBy: [articles.publishedAt],
+      columns: { slug: true, publishedAt: true, updatedAt: true },
+    });
+    if (rows.length === 0) return notFoundResponse();
+    const base = siteConfig.url;
+    const urls = [
+      `${base}/${slug}`,
+      ...rows.map(
+        (a) =>
+          `  <url><loc>${base}/noticia/${a.slug}</loc><lastmod>${(
+            a.updatedAt ?? a.publishedAt ?? new Date()
+          ).toISOString()}</lastmod></url>`
+      ),
+    ].join("\n");
+    return new Response(
+      `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`,
+      { headers: { "Content-Type": "application/xml; charset=utf-8" } }
+    );
   }
 
   // /<cidade> — qualquer segmento único desconhecido deve ser cidade real.
