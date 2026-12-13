@@ -35,6 +35,9 @@ for f in next-env.d.ts next.config.ts tsconfig.json; do
   fi
 done
 
+log "2.1/8 propriedade do diretório de build para o usuário de build"
+chown -R athus:athus "$BUILD_DIR"
+
 log "3/8 backup do .next ativo (.next.prev)"
 [ -d "$APP/.next" ] && rm -rf "$APP/.next.prev" && cp -al "$APP/.next" "$APP/.next.prev"
 
