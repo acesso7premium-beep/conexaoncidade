@@ -4,7 +4,7 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/session";
-import { canManageMonetization } from "@/lib/auth/permissions";
+import { canManageMonetization, isMonetizationAdminReadModule } from "@/lib/auth/permissions";
 import { getDb } from "@/lib/db";
 import {
   recordGamificationEvent,
@@ -33,6 +33,18 @@ export async function GET(req: NextRequest) {
   if (!db) return apiError("unavailable", "Banco indisponível.", 503);
   const modulo = req.nextUrl.searchParams.get("modulo");
   const tenantId = req.nextUrl.searchParams.get("tenantId");
+
+  // PRT 010 FASE D — guarda de LEITURA: pi (pedidos de inserção — dados
+  // comerciais) e afiliados (participantes — PII) exigem sessão + papel
+  // administrativo de monetização. gamificacao (progresso/ranking públicos)
+  // e assinaturas (planos públicos — vitrine) permanecem abertos.
+  if (isMonetizationAdminReadModule(modulo)) {
+    const session = await getSession();
+    if (!session) return apiError("unauthenticated", "Entre para continuar.", 401);
+    if (!canManageMonetization(session.role)) {
+      return apiError("forbidden", "Perfil sem permissão para este módulo.", 403);
+    }
+  }
 
   switch (modulo) {
     case "gamificacao": {

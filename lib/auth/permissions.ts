@@ -88,6 +88,13 @@ export function canManageMonetization(role: string): boolean {
   return hasRank(role, 4) || role === "comercial";
 }
 
+/** PRT 010 FASE D — módulos de LEITURA administrativa da monetização
+ * (dados comerciais/PII): exigem sessão + canManageMonetization no GET.
+ * gamificacao (ranking público) e assinaturas (vitrine de planos) são públicos. */
+export function isMonetizationAdminReadModule(modulo: string | null | undefined): boolean {
+  return modulo === "pi" || modulo === "afiliados";
+}
+
 /** Administração de usuários e configurações. */
 export function canManageUsers(role: string): boolean {
   return role === "administrador";

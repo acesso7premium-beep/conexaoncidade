@@ -12,7 +12,7 @@
  * Sem banco: matriz de permissões pura (função).
  */
 import { describe, expect, it } from "vitest";
-import { canManageMonetization, canManageTaxonomy } from "@/lib/auth/permissions";
+import { canManageMonetization, canManageTaxonomy, isMonetizationAdminReadModule } from "@/lib/auth/permissions";
 
 describe("Ação 05 — matriz de autonomia de monetização/ads", () => {
   const ADMIN_PAPERS = ["administrador", "editor_chefe", "editor", "comercial"] as const;
@@ -48,5 +48,20 @@ describe("Ação 05 — matriz de autonomia de monetização/ads", () => {
     // sessão editorial; a autonomia total exige papel "administrador" na sessão.
     expect(canManageMonetization("administrador")).toBe(true);
     expect(canManageTaxonomy("administrador")).toBe(true);
+  });
+});
+
+describe("PRT 010 FASE D — guarda de LEITURA da monetização (GET)", () => {
+  it("pi e afiliados são módulos de leitura administrativa (exigem sessão + papel)", () => {
+    expect(isMonetizationAdminReadModule("pi")).toBe(true);
+    expect(isMonetizationAdminReadModule("afiliados")).toBe(true);
+  });
+
+  it("gamificacao (ranking) e assinaturas (vitrine de planos) permanecem públicos", () => {
+    expect(isMonetizationAdminReadModule("gamificacao")).toBe(false);
+    expect(isMonetizationAdminReadModule("assinaturas")).toBe(false);
+    expect(isMonetizationAdminReadModule(null)).toBe(false);
+    expect(isMonetizationAdminReadModule(undefined)).toBe(false);
+    expect(isMonetizationAdminReadModule("hacker")).toBe(false);
   });
 });
