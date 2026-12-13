@@ -37,6 +37,7 @@ export async function MobileAnchor() {
       href={`/ads/click/${creative.clickToken}`}
       fileUrl={creative.fileUrl}
       alt={creative.alt ?? creative.campaignName}
+      slotNumber={creative.slotNumber ?? null}
     />
     </div>
   );

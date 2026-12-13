@@ -129,7 +129,7 @@ export async function AdSlot({
     ? `/ads/click/${creative.clickToken}`
     : `/ads/click/${creative.clickToken}`;
 
-  const label = creative.native ? "Publicidade" : "Publicidade";
+  const label = creative.slotNumber ? `${String(creative.slotNumber).padStart(2, "0")} - Publicidade` : "Publicidade";
 
   if (creative.native) {
     // CONEXÃO DESTAQUE — card nativo integrado, SEMPRE identificado (seção 63)

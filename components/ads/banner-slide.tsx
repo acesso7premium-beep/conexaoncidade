@@ -68,11 +68,15 @@ export async function AdsBannerSlide({
   const isAdmin =
     session && ["administrador", "editor_chefe", "editor"].includes(session.role);
 
+  const slotLabel = slides[0]?.slotNumber
+    ? `${String(slides[0].slotNumber).padStart(2, "0")} - Publicidade`
+    : "Publicidade";
+
   return (
-    <aside data-ads-slot="true" aria-label="Publicidade" className={cn("relative", className)}>
+    <aside data-ads-slot="true" aria-label={slotLabel} className={cn("relative", className)}>
       <p className="flex items-center justify-center gap-1 text-[10px] font-bold uppercase tracking-[0.18em] text-ink-faint">
         <Megaphone className="size-3" aria-hidden />
-        Publicidade
+        {slotLabel}
       </p>
       <BannerSlideClient
         slides={slides.map((creative) => ({

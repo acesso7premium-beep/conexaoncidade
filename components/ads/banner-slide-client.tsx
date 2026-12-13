@@ -114,7 +114,14 @@ export function BannerSlideClient({
                 alt={slide.alt}
                 width={slide.width ?? undefined}
                 height={slide.height ?? undefined}
-                className="mx-auto h-full w-auto max-w-full object-contain"
+                className={cn(
+                  "mx-auto h-full w-auto max-w-full object-contain",
+                  // PRT 017 FASE I — banner vertical 300x600 em dimensão
+                  // nominal (proporção 1:2) quando a largura permitir;
+                  // responsivo sem extrapolar a coluna.
+                  slide.width === 300 && slide.height === 600 &&
+                    "aspect-[1/2] w-full max-w-[300px] h-auto"
+                )}
               />
             </a>
           </div>

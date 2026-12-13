@@ -172,6 +172,8 @@ export const adCreatives = pgTable(
 export const adSlots = pgTable("ad_slots", {
   id: uuid("id").primaryKey().defaultRandom(),
   code: text("code").notNull(),
+  /** PRT 017 — número público PERMANENTE do espaço (pertence ao espaço). */
+  number: integer("number"),
   name: text("name").notNull(),
   pageType: text("page_type").notNull().default("home"),
   description: text("description"),

@@ -60,6 +60,8 @@ export interface SelectedCreative {
   native: boolean;
   /** Slug do produto comercial (seções 6/7) — patrocinio-* para oferecimento. */
   productSlug: string | null;
+  /** PRT 017 — número público permanente do ESPAÇO (rótulo "NN - PUBLICIDADE"). */
+  slotNumber: number | null;
 }
 
 /** Linha candidata do pool — subconjunto do join campanhas×criativos (seção A2). */
@@ -287,7 +289,7 @@ async function fetchSlotCandidates(
   return applyPinRestriction(mapped);
 }
 
-function toSelectedCreative(row: SlotCandidateRow): SelectedCreative {
+function toSelectedCreative(row: SlotCandidateRow, slotNumber: number | null = null): SelectedCreative {
   return {
     campaignId: row.campaignId,
     campaignName: row.campaignName,
@@ -305,6 +307,7 @@ function toSelectedCreative(row: SlotCandidateRow): SelectedCreative {
     height: row.height ?? null,
     native: row.creativeType === "native",
     productSlug: row.productSlug ?? null,
+    slotNumber,
   };
 }
 
@@ -391,7 +394,7 @@ async function selectForSlot(
     }
   }
 
-  return toSelectedCreative(chosen);
+  return toSelectedCreative(chosen, slot.number ?? null);
 }
 
 /** Seleciona o criativo para a posição — null quando vazio (colapsa). */
@@ -467,5 +470,5 @@ export async function selectAdPoolForSlot(
     pool = capped.filter((row): row is NonNullable<typeof row> => row !== null);
   }
 
-  return pool.map(toSelectedCreative);
+  return pool.map((row) => toSelectedCreative(row, slot.number ?? null));
 }

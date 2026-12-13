@@ -141,6 +141,13 @@
       "when": 1797350000000,
       "tag": "0021_prt012_indexnow_leads",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797450000000,
+      "tag": "0024_prt017_slot_numbers",
+      "breakpoints": true
     }
   ]
 }

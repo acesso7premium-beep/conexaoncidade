@@ -11,9 +11,11 @@ export interface MobileAnchorProps {
   href: string;
   fileUrl: string | null;
   alt: string;
+  /** PRT 017 — número público permanente do espaço. */
+  slotNumber?: number | null;
 }
 
-export function MobileAnchorClient({ href, fileUrl, alt }: MobileAnchorProps) {
+export function MobileAnchorClient({ href, fileUrl, alt, slotNumber }: MobileAnchorProps) {
   const [closed, setClosed] = useState(false);
   if (closed) return null;
 
@@ -21,7 +23,7 @@ export function MobileAnchorClient({ href, fileUrl, alt }: MobileAnchorProps) {
     <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-30 border-t border-line bg-background p-2 shadow-[0_-4px_16px_rgb(0_0_0/0.15)] lg:hidden">
       <div className="relative mx-auto max-w-2xl">
         <p className="mb-1 text-center text-[9px] font-bold uppercase tracking-[0.18em] text-ink-faint">
-          Publicidade
+          {slotNumber ? `${String(slotNumber).padStart(2, "0")} - Publicidade` : "Publicidade"}
         </p>
         {/* <a> proposital: Link faria 2 GETs por clique (fetch RSC + navegação) e
             prefetch dispararia cliques falsos (P-021.2) */}

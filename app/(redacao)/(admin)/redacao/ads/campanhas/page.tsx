@@ -281,7 +281,10 @@ export default async function CampanhasPage({
                 {slots.map((slot) => (
                   <label key={slot.id} className="flex items-center gap-2 font-semibold text-ink">
                     <input type="checkbox" name="slots" value={slot.code} className="size-4 accent-[#f97316]" />
-                    <span className="font-mono text-xs">{slot.code}</span>
+                    <span className="font-mono text-xs">
+                      {slot.number != null ? `${String(slot.number).padStart(2, "0")} · ` : ""}
+                      {slot.code}
+                    </span>
                   </label>
                 ))}
               </div>
