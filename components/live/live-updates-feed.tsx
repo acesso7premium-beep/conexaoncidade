@@ -51,7 +51,9 @@ export function LiveUpdatesFeed({ initialItems }: LiveUpdatesFeedProps) {
       </p>
       <ol className="divide-y divide-line">
         {items.map((update) => (
-          <LiveCard key={update.id} update={update} />
+          <li key={update.id} className="list-none">
+            <LiveCard update={update} />
+          </li>
         ))}
       </ol>
     </div>
