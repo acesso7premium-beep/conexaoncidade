@@ -206,6 +206,18 @@ export default async function proxy(request: NextRequest) {
     return notFoundResponse();
   }
 
+  // PRT 012 — Volta às Aulas: cidade deve existir (404 real; o notFound()
+  // interno viraria soft-404 200 pelos Cache Components).
+  if (segments.length === 2 && segments[0] === "volta-as-aulas") {
+    if (!db) return notFoundResponse();
+    const city = await db.query.cities.findFirst({
+      where: eq(cities.slug, segments[1]),
+      columns: { id: true },
+    });
+    if (!city) return notFoundResponse();
+    return NextResponse.next();
+  }
+
   // PRT 011 — sitemaps municipais: o proxy responde o XML DIRETO (rotas
   // dinâmicas aninhadas recebem o shell dos Cache Components neste fork —
   // resposta crua aqui preserva XML válido e 404 real).
