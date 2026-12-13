@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# PRT 012 FASE V — DEPLOY SEGURO DO PORTAL (blue-green-lite com hardlinks)
+# Nunca constrói sobre a versão ativa: copia o código por hardlink para
+# /tmp, faz o build isolado e só então troca o .next (com .next.prev para
+# rollback assistido). O processo ativo continua servindo o .next antigo
+# durante todo o build — indisponibilidade evitada.
+set -euo pipefail
+
+APP=/opt/athuss/projetos/conexao-portal
+BUILD_DIR=/tmp/build-portal-safe
+STAMP=$(date +%Y%m%d_%H%M%S)
+LOG=/opt/athuss/logs/deploy-portal-$STAMP.log
+
+log() { echo "[$(date '+%H:%M:%S')] $*" | tee -a "$LOG"; }
+
+log "== DEPLOY SEGURO $STAMP =="
+log "1/8 limpeza do diretório de build anterior"
+rm -rf "$BUILD_DIR"
+mkdir -p "$BUILD_DIR"
+
+log "2/8 cópia por hardlink (sem espaço extra, sem symlinks de node_modules)"
+rsync -a --link-dest="$APP" --exclude '.next' --exclude 'node_modules' "$APP"/ "$BUILD_DIR"/ >/dev/null 2>&1 || \
+  cp -al "$APP"/. "$BUILD_DIR"/. 2>/dev/null || { log "ERRO: cópia falhou"; exit 1; }
+# remove .next da cópia (se veio) e hardlinka node_modules
+rm -rf "$BUILD_DIR/.next"
+cp -al "$APP/node_modules" "$BUILD_DIR/node_modules" 2>/dev/null || ln -s "$APP/node_modules" "$BUILD_DIR/node_modules"
+
+log "3/8 backup do .next ativo (.next.prev)"
+[ -d "$APP/.next" ] && rm -rf "$APP/.next.prev" && cp -al "$APP/.next" "$APP/.next.prev"
+
+log "4/8 build isolado (a versão ativa continua servindo)"
+cd "$BUILD_DIR"
+if sudo -u athus bash -c "source $APP/.env.production 2>/dev/null; npx next build" >>"$LOG" 2>&1; then
+  log "5/8 build OK"
+else
+  log "ERRO: build falhou — versão ativa INTOCADA (rollback automático)"
+  rm -rf "$BUILD_DIR"
+  exit 1
+fi
+
+log "6/8 troca controlada do .next"
+mv "$APP/.next" "$APP/.next.prev.$(date +%H%M%S)" 2>/dev/null || rm -rf "$APP/.next"
+mv "$BUILD_DIR/.next" "$APP/.next"
+
+log "7/8 restart + smoke"
+sudo pm2 restart portal-conexao >/dev/null 2>&1
+sleep 12
+SMOKE=0
+for u in / /tv /campanhas /sitemap.xml /sitemap-municipios.xml /llms.txt; do
+  code=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:3250$u")
+  echo "smoke $u: $code" >>"$LOG"
+  [ "$code" = "200" ] && SMOKE=$((SMOKE+1))
+done
+echo "SMOKE: $SMOKE/6" | tee -a "$LOG"
+
+log "8/8 conclusão — VERSION"
+echo "portal-prt012-$STAMP" | sudo tee "$APP/VERSION.txt" >/dev/null
+cat "$APP/VERSION.txt" >>"$LOG"
+log "== FIM =="
+exit 0

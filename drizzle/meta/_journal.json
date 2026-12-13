@@ -134,6 +134,13 @@
       "when": 1797270000000,
       "tag": "0020_prt009_autonomia",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797350000000,
+      "tag": "0021_prt012_indexnow_leads",
+      "breakpoints": true
     }
   ]
 }
