@@ -3,12 +3,14 @@ import { getDb } from "@/lib/db";
 import { articles } from "@/lib/db/schema/editorial";
 import { authors, categories, cities, topics } from "@/lib/db/schema/taxonomy";
 import { toArticleLite } from "@/lib/data/mappers";
+import { articleVisibilitySql } from "@/lib/editorial/visibility";
 import type { ArticleLite } from "@/lib/types/content";
 
 /**
  * Consulta de artigos — fonte única para a API pública e para a
  * camada de dados da home. Nunca inclui rascunhos: apenas matérias
- * com status publicada/atualizada.
+ * com status veiculável (PRT 009: publicada/atualizada/republicada/
+ * restaurada — as duas últimas respeitando a janela de exibição).
  */
 
 export const PUBLISHED_STATUSES = ["publicada", "atualizada"] as const;
@@ -55,7 +57,9 @@ export async function queryArticles(params: ArticleQuery): Promise<ArticleQueryR
     return { items: [], total: 0, page, limit, pages: 1 };
   }
 
-  const conditions: SQL[] = [inArray(articles.status, PUBLISHED_STATUSES)];
+    // PRT 009 — visibilidade pública: publicada/atualizada sempre;
+  // republicada/restaurada respeitam a janela de exibição (sem restrição temporal).
+  const conditions: SQL[] = [articleVisibilitySql(new Date().toISOString())];
 
   // MÓDULO B — publicações administrativas ficam fora do feed público por
   // padrão. Artigos históricos (nature NULL) permanecem incluídos.

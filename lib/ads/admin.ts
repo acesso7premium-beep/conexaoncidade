@@ -104,6 +104,10 @@ export type CampaignPatchInput = {
   republishedAt?: Date | null;
   status?: CampaignStatus;
   isActive?: boolean;
+  /** PRT 009 B.3 — visibilidade na galeria pública /campanhas. */
+  galleryVisible?: boolean;
+  /** PRT 009 B.1 — fixação em posição (vence a rotação nos slots). */
+  isPinned?: boolean;
 };
 
 /** Duplicação: novo nome padrão sem mutar o original. */

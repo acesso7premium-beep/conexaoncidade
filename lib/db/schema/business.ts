@@ -101,6 +101,10 @@ export const adCampaigns = pgTable(
      */
     targeting: jsonb("targeting"),
     isActive: boolean("is_active").notNull().default(true),
+    /** PRT 009 B.3 — visibilidade na galeria pública /campanhas (independente do status). */
+    galleryVisible: boolean("gallery_visible").notNull().default(false),
+    /** PRT 009 B.1 — fixação em posição: vence a rotação nos slots vinculados. */
+    isPinned: boolean("is_pinned").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

@@ -1,5 +1,6 @@
 import { and, desc, eq, gte } from "drizzle-orm";
 import { getDb } from "@/lib/db";
+import { articleVisibilitySql } from "@/lib/editorial/visibility";
 import { articles } from "@/lib/db/schema/editorial";
 import { siteConfig } from "@/lib/config";
 
@@ -55,7 +56,7 @@ export async function GET() {
       .from(articles)
       // Só notícias efetivamente publicadas nos últimos 2 dias (política
       // do Google News) — mais recentes primeiro (S-021.4 + elegibilidade).
-      .where(and(eq(articles.status, "publicada"), gte(articles.publishedAt, twoDaysAgo)))
+      .where(and(articleVisibilitySql(new Date().toISOString()), gte(articles.publishedAt, twoDaysAgo)))
       .orderBy(desc(articles.publishedAt))
       .limit(1000);
 

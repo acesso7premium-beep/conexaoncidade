@@ -136,8 +136,6 @@ export default async function TvPage({
           <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             <div className="md:col-span-2">
               <VideoCard video={featured} featured />
-              {/* Banner do player — Conexão TV (seção 28) */}
-              <AdSlot code="AD-TV-01" page="tv" className="mt-6" />
             </div>
             <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-1">
               {rest.slice(0, 2).map((video) => (
@@ -153,6 +151,11 @@ export default async function TvPage({
             description="Assim que a redação publicar vídeos, eles aparecem aqui — ao vivo, reportagens, entrevistas e coberturas."
           />
         )}
+
+        {/* PRT 009 B.2 — publicidade independente de vídeo: com vídeo, o banner
+            fica integrado ao player; sem vídeo, ocupa o próprio espaço.
+            AdSlot colapsa sozinho (sem campanha autorizada → nada renderiza). */}
+        <AdSlot code="AD-TV-01" page="tv" className="mt-6" />
 
         {rest.length > 2 && (
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

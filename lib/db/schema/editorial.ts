@@ -35,6 +35,14 @@ export const articleStatus = pgEnum("article_status", [
   "publicada",
   "atualizada",
   "arquivada",
+  /** PRT 009 — conteúdo republicado (data original preservada em published_at). */
+  "republicada",
+  /** PRT 009 — conteúdo restaurado do arquivo (janela de exibição própria). */
+  "restaurada",
+  /** PRT 009 — retirado de circulação temporariamente, sem exclusão. */
+  "pausada",
+  /** PRT 009 — ciclo encerrado, fora da circulação pública. */
+  "encerrada",
 ]);
 
 /**
@@ -177,6 +185,18 @@ export const articles = pgTable(
 
     viewsCount: integer("views_count").notNull().default(0),
     publishedAt: timestamp("published_at", { withTimezone: true }),
+    /**
+     * PRT 009 — datas independentes (FASE C.1). publishedAt = data ORIGINAL
+     * da publicação (nunca sobrescrita automaticamente em republicação);
+     * republishedAt = última republicação; display_* = janela de exibição
+     * (displayEndsAt NULL com displayStartsAt preenchido = sem prazo);
+     * archivedAt/restoredAt = ciclo de arquivamento/restauração.
+     */
+    republishedAt: timestamp("republished_at", { withTimezone: true }),
+    displayStartsAt: timestamp("display_starts_at", { withTimezone: true }),
+    displayEndsAt: timestamp("display_ends_at", { withTimezone: true }),
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    restoredAt: timestamp("restored_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 
@@ -192,6 +212,7 @@ export const articles = pgTable(
     index("articles_category_idx").on(t.categoryId),
     index("articles_topic_idx").on(t.topicId),
     index("articles_author_idx").on(t.authorId),
+    index("articles_display_idx").on(t.status, t.displayStartsAt, t.displayEndsAt),
   ]
 );
 

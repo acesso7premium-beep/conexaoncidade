@@ -11,6 +11,11 @@ const STATUS_VARIANT: Record<ArticleStatus, React.ComponentProps<typeof Badge>["
   publicada: "success",
   atualizada: "success",
   arquivada: "neutral",
+  // PRT 009 — ciclo editorial estendido
+  republicada: "warning",
+  restaurada: "warning",
+  pausada: "neutral",
+  encerrada: "neutral",
 };
 
 export const STATUS_LABELS: Record<ArticleStatus, string> = {
@@ -23,6 +28,11 @@ export const STATUS_LABELS: Record<ArticleStatus, string> = {
   publicada: "Publicada",
   atualizada: "Atualizada",
   arquivada: "Arquivada",
+  // PRT 009
+  republicada: "Republicada",
+  restaurada: "Restaurada",
+  pausada: "Pausada",
+  encerrada: "Encerrada",
 };
 
 /** Selo do status editorial (workflow — seção 34). */

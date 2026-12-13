@@ -12,26 +12,40 @@ export const revalidate = 300;
 export const metadata: Metadata = buildMetadata({
   title: "Histórico de campanhas",
   description:
-    "Galeria histórica de campanhas publicitárias já encerradas no Conexão na Cidade.",
+    "Galeria pública de campanhas publicitárias do Conexão na Cidade.",
   path: "/campanhas",
 });
 
 /**
- * HISTÓRICO PÚBLICO DE CAMPANHAS (PRT 024 FASE H.2 — seção 6.2)
+ * GALERIA PÚBLICA DE CAMPANHAS (PRT 024 FASE H.2 → PRT 009 FASE B.3)
  * =====================================================================
- * Galeria apenas-leitura das peças de campanhas ENCERRADAS (status
- * "encerrada" — o motor de veiculação nunca as exibe). Regras:
+ * Visibilidade controlada pelo Super Admin via `gallery_visible`
+ * (independente do status). Situações exibíveis: ativa, restaurada,
+ * encerrada e arquivada (quando expressamente autorizadas). Regras:
  * - NUNCA dados administrativos (nomes, agências, e-mails, arquivos,
  *   valores, pedidos) — só as artes originais e o período.
  * - NENHUM link externo (sem destino confirmado = imagem sem redirect).
- * - NUNCA simula campanha vigente: rótulo explícito de encerrada.
+ * - Situação de cada campanha identificada com transparência — algumas
+ *   peças desta página podem estar em veiculação no portal.
  */
+const GALLERY_STATUSES = ["encerrada", "restaurada", "ativa", "arquivada"] as const;
+
+const GALLERY_LABEL: Record<(typeof GALLERY_STATUSES)[number], string> = {
+  encerrada: "Campanha encerrada",
+  restaurada: "Campanha histórica restaurada",
+  ativa: "Campanha em veiculação",
+  arquivada: "Campanha arquivada (consulta histórica)",
+};
+
 export default async function CampanhasHistoricasPage() {
   const db = getDb();
 
   const campaigns = db
     ? await db.query.adCampaigns.findMany({
-        where: eq(adCampaigns.status, "encerrada"),
+        where: and(
+          eq(adCampaigns.galleryVisible, true),
+          inArray(adCampaigns.status, [...GALLERY_STATUSES])
+        ),
         orderBy: [desc(adCampaigns.endsAt)],
       })
     : [];
@@ -64,17 +78,17 @@ export default async function CampanhasHistoricasPage() {
           Histórico de campanhas
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-ink-faint md:text-base">
-          Galeria pública das peças publicitárias de campanhas já encerradas,
-          preservadas para consulta histórica. Nenhuma peça desta página está em
-          veiculação.
+          Galeria pública das peças publicitárias do portal, preservadas para
+          consulta. Cada seção identifica a situação da campanha — algumas peças
+          desta página podem estar em veiculação.
         </p>
       </header>
 
       {campaigns.length === 0 ? (
         <EmptyState
           icon={History}
-          title="Nenhuma campanha encerrada"
-          description="Quando uma campanha terminar, suas peças ficarão disponíveis aqui."
+          title="Nenhuma campanha na galeria"
+          description="As campanhas liberadas para a galeria pública aparecerão aqui."
         />
       ) : (
         campaigns.map((campaign) => {
@@ -83,10 +97,13 @@ export default async function CampanhasHistoricasPage() {
           );
           if (pieces.length === 0) return null;
           const periodo = formatPeriod(campaign.startsAt, campaign.endsAt);
+          const label =
+            GALLERY_LABEL[campaign.status as (typeof GALLERY_STATUSES)[number]] ??
+            "Campanha";
           return (
-            <section key={campaign.id} aria-label={`Campanha encerrada ${periodo}`}>
+            <section key={campaign.id} aria-label={`${label}${periodo ? ` — ${periodo}` : ""}`}>
               <h2 className="font-editorial text-xl font-bold text-ink">
-                Campanha encerrada
+                {label}
                 {periodo ? ` — ${periodo}` : ""}
               </h2>
               <div className="mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

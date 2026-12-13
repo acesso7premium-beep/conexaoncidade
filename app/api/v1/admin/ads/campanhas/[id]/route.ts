@@ -122,6 +122,11 @@ export async function PATCH(
   if (has("exclusive")) patch.isExclusive = form.get("exclusive") === "on";
   if (has("is_active")) patch.isActive = form.get("is_active") === "on";
   if (form.get("is_active_off") === "on") patch.isActive = false;
+  // PRT 009 B.3/B.1 — galeria pública e fixação em posição
+  if (has("gallery_visible")) patch.galleryVisible = form.get("gallery_visible") === "on";
+  if (form.get("gallery_visible_off") === "on") patch.galleryVisible = false;
+  if (has("is_pinned")) patch.isPinned = form.get("is_pinned") === "on";
+  if (form.get("is_pinned_off") === "on") patch.isPinned = false;
   if (has("status")) {
     const s = String(form.get("status") ?? "").trim();
     const allowed = new Set([

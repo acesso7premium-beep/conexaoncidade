@@ -15,6 +15,7 @@ function row(overrides: Partial<SlotCandidateRow> = {}): SlotCandidateRow {
     campaignId: "camp-1",
     campaignName: "Campanha de teste",
     isExclusive: false,
+    isPinned: false,
     weight: 1,
     frequencyCap: null,
     targeting: null,

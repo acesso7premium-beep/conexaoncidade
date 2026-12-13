@@ -6,6 +6,7 @@
 
 import { and, desc, eq, ne, sql } from "drizzle-orm";
 import type { Db } from "@/lib/db";
+import { articleVisibilitySql } from "@/lib/editorial/visibility";
 import { articles } from "@/lib/db/schema/editorial";
 import type { LinkCandidate } from "@/lib/seo/optimizer";
 
@@ -49,7 +50,7 @@ export async function getLinkCandidates(
   limit = 200
 ): Promise<LinkCandidate[]> {
   const rows = await db.query.articles.findMany({
-    where: and(eq(articles.status, "publicada"), ne(articles.id, excludeId)),
+    where: and(articleVisibilitySql(new Date().toISOString()), ne(articles.id, excludeId)),
     with: { category: true, city: true },
     orderBy: [desc(articles.publishedAt)],
     limit,

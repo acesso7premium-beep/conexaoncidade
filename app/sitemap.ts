@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { eq } from "drizzle-orm";
 import { getDb } from "@/lib/db";
+import { articleVisibilitySql } from "@/lib/editorial/visibility";
 import { articles } from "@/lib/db/schema/editorial";
 import { articleTranslations } from "@/lib/db/schema/distribution";
 import { cities, serviceItems, siteConfig } from "@/lib/config";
@@ -19,7 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const db = getDb();
   if (db) {
     const published = await db.query.articles.findMany({
-      where: eq(articles.status, "publicada"),
+      where: articleVisibilitySql(new Date().toISOString()),
       orderBy: [articles.publishedAt],
       columns: { id: true, slug: true, publishedAt: true, updatedAt: true },
     });

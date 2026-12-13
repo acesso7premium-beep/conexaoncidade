@@ -127,6 +127,13 @@
       "when": 1797034634489,
       "tag": "0019_fase_f_franquias",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797270000000,
+      "tag": "0020_prt009_autonomia",
+      "breakpoints": true
     }
   ]
 }

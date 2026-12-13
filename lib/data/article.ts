@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { articles, articleUpdates, corrections } from "@/lib/db/schema/editorial";
 import { articleTags, categories, cities, tags, topics } from "@/lib/db/schema/taxonomy";
 import { toArticleLite, toAuthorSummary } from "@/lib/data/mappers";
+import { articleVisibilitySql } from "@/lib/editorial/visibility";
 import type { ArticleDetail, ArticleLite } from "@/lib/types/content";
 
 /**
@@ -31,7 +32,7 @@ export async function getArticleDetail(slug: string): Promise<ArticleDetail | nu
 
   const row = await db.query.articles.findFirst({
     // Apenas publicadas — rascunhos/revisão nunca vazam pela rota pública.
-    where: and(eq(articles.slug, slug), eq(articles.status, "publicada")),
+    where: and(eq(articles.slug, slug), articleVisibilitySql(new Date().toISOString())),
     with: { category: true, city: true, author: true, topic: true },
   });
   if (!row) return null;
@@ -126,7 +127,7 @@ export async function getRecentArticles(
   if (!db) return [];
   const rows = await db.query.articles.findMany({
     where: and(
-      eq(articles.status, "publicada"),
+      articleVisibilitySql(new Date().toISOString()),
       ne(articles.id, articleId)
     ),
     with: { category: true, city: true },
@@ -162,7 +163,7 @@ export async function getRelatedArticles(
   const pool = await db.query.articles.findMany({
     where: and(
       ne(articles.id, source.id),
-      inArray(articles.status, ["publicada", "atualizada"]),
+      articleVisibilitySql(new Date().toISOString()),
       or(
         city ? eq(articles.cityId, city.id) : undefined,
         category ? eq(articles.categoryId, category.id) : undefined
@@ -233,7 +234,7 @@ export async function getTopicTimeline(
     where: and(
       eq(articles.topicId, topic.id),
       ne(articles.id, currentArticleId),
-      inArray(articles.status, ["publicada", "atualizada"])
+      articleVisibilitySql(new Date().toISOString())
     ),
     orderBy: [asc(articles.publishedAt)],
     limit,

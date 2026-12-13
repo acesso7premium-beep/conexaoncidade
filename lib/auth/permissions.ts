@@ -96,7 +96,11 @@ export type ArticleStatus =
   | "agendada"
   | "publicada"
   | "atualizada"
-  | "arquivada";
+  | "arquivada"
+  | "republicada"
+  | "restaurada"
+  | "pausada"
+  | "encerrada";
 
 export type TransitionAction =
   | "enviar_revisao"

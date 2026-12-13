@@ -67,6 +67,8 @@ export interface SlotCandidateRow {
   campaignId: string;
   campaignName: string;
   isExclusive: boolean;
+  /** PRT 009 B.1 — campanha FIXADA na posição vence a rotação do slot. */
+  isPinned: boolean;
   weight: number;
   frequencyCap: number | null;
   targeting: AdTargeting | null;
@@ -122,6 +124,17 @@ function toMinutes(value?: string): number | null {
   const [hours, minutes] = value.split(":").map(Number);
   if (Number.isNaN(hours) || Number.isNaN(minutes)) return null;
   return hours * 60 + minutes;
+}
+
+/**
+ * PRT 009 B.1 — FIXAÇÃO EM POSIÇÃO (função pura, testável):
+ * se há campanha fixada (pinned) entre os candidatos do slot, o pool
+ * restringe-se às campanhas fixadas — a rotação continua entre fixadas
+ * quando houver mais de uma.
+ */
+export function applyPinRestriction(rows: SlotCandidateRow[]): SlotCandidateRow[] {
+  const pinned = rows.filter((row) => row.isPinned);
+  return pinned.length > 0 ? pinned : rows;
 }
 
 /**
@@ -227,6 +240,7 @@ async function fetchSlotCandidates(
       campaignId: adCampaigns.id,
       campaignName: adCampaigns.name,
       isExclusive: adCampaigns.isExclusive,
+      isPinned: adCampaigns.isPinned,
       weight: adCampaigns.weight,
       frequencyCap: adCampaigns.frequencyCap,
       targeting: adCampaigns.targeting,
@@ -264,10 +278,13 @@ async function fetchSlotCandidates(
     )
     .orderBy(desc(adCampaigns.priority), desc(adCampaigns.createdAt));
 
-  return rows.map((row) => ({
+  const mapped = rows.map((row) => ({
     ...row,
     targeting: row.targeting as AdTargeting | null,
   }));
+
+  // PRT 009 B.1 — FIXAÇÃO EM POSIÇÃO (campanha fixada vence a rotação).
+  return applyPinRestriction(mapped);
 }
 
 function toSelectedCreative(row: SlotCandidateRow): SelectedCreative {

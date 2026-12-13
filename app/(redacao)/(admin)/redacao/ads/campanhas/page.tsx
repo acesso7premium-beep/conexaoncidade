@@ -436,6 +436,26 @@ export default async function CampanhasPage({
                                 Desativar
                               </label>
                             </div>
+                            <div className="flex items-center gap-4">
+                              <label className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                                <input type="checkbox" name="gallery_visible" defaultChecked={campaign.galleryVisible} className="size-3.5 accent-[#f97316]" />
+                                Na galeria /campanhas
+                              </label>
+                              <label className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                                <input type="checkbox" name="gallery_visible_off" className="size-3.5 accent-[#f97316]" />
+                                Fora da galeria
+                              </label>
+                            </div>
+                            <div className="flex items-center gap-4">
+                              <label className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                                <input type="checkbox" name="is_pinned" defaultChecked={campaign.isPinned} className="size-3.5 accent-[#f97316]" />
+                                Fixada na posição
+                              </label>
+                              <label className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                                <input type="checkbox" name="is_pinned_off" className="size-3.5 accent-[#f97316]" />
+                                Remover fixação
+                              </label>
+                            </div>
                             <button type="submit" className="w-full rounded-md bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-primary-dark">
                               Salvar
                             </button>
