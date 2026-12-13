@@ -1,73 +1,65 @@
-# Welcome to your Lovable project
+# Portal Conexão na Cidade
 
-## Project info
+**portal.conexaonacidade.com.br** — plataforma jornalística regional,
+hiperlocal e inteligente: notícias em tempo real, serviços, agenda, vídeo,
+áudio, Web Stories, alertas e inteligência artificial, com CMS próprio e
+Conexão ID.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+*Tudo que acontece. Onde acontece. E como isso afeta você.*
 
-## How can I edit this code?
+## Stack
 
-There are several ways of editing your application.
+Next.js 16 · TypeScript · Tailwind CSS v4 · PostgreSQL 16 (Drizzle ORM) ·
+Redis · Storage S3-compatível · Vitest
 
-**Use Lovable**
+## Começando
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```bash
+npm install
+cp .env.example .env.local
+docker compose up -d        # PostgreSQL + Redis
+npm run db:generate && npm run db:migrate && npm run db:seed
+npm run dev                 # http://localhost:3000
 ```
 
-**Edit a file directly in GitHub**
+## Scripts
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+| Comando | Descrição |
+|---|---|
+| `npm run dev` / `build` / `start` | Desenvolvimento / build / produção |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest (unit) |
+| `npm run db:generate` / `db:migrate` / `db:seed` | Drizzle (migrations/seed) |
+| `npm run db:studio` | Interface visual do banco |
 
-**Use GitHub Codespaces**
+## Status do projeto
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+| Fase | Descrição | Status |
+|---|---|---|
+| 0 | Auditoria | ✅ |
+| 1 | Design System | ✅ núcleo |
+| 2 | Banco e modelos (42 tabelas) | ✅ |
+| 3 | API + dados reais | ⬜ próxima |
+| 4–19 | Home real → Produção | ⬜ planejadas |
 
-## What technologies are used for this project?
+Rotas de fases futuras já existem com estados honestos — nenhum link
+leva a 404. Detalhes em `docs/CHANGELOG.md`.
 
-This project is built with:
+## Política de conteúdo
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+Este projeto **não usa conteúdo fictício**: sem lorem ipsum, sem notícias
+inventadas, sem URLs de imagem falsas, sem analytics fingidos. Seções sem
+dados renderizam estados vazios claros até a fase correspondente conectar.
 
-## How can I deploy this project?
+## Distribuição Multicanal
 
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
+Web Stories, traduções EN/ES, Telegram, WhatsApp (Evolution) e Conexão ID
+rodam em fila própria com backoff e auditoria — ver `docs/DISTRIBUICAO.md`.
+Canais sem credenciais (Meta/LinkedIn/X) aparecem com estado honesto no
+painel `/redacao/distribuicao` e nunca simulam publicação.
 
-## Can I connect a custom domain to my Lovable project?
+## Documentação
 
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+`docs/` — ARCHITECTURE, DATABASE, DESIGN-SYSTEM, EDITORIAL, API, CMS, SEO,
+ACCESSIBILITY, SECURITY, MIGRATION, DEPLOYMENT, BACKUP, DISTRIBUICAO,
+CHANGELOG.

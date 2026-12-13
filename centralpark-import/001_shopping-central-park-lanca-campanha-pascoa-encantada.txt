@@ -1,0 +1,37 @@
+{
+  "noticias": [
+    {
+      "categoria": "Lifestyle",
+      "titulo": "Shopping Central Park lança campanha “Páscoa Encantada”",
+      "slug": "shopping-central-park-lanca-campanha-pascoa-encantada",
+      "subtitulo": "A cada R$ 350 em compras, consumidor ganha baralho personalizado baseado no mundo de Alice no País das Maravilhas",
+      "chapeu": "LIFESTYLE",
+      "resumo": "A cada R$ 350 em compras, consumidor ganha baralho personalizado baseado no mundo de Alice no País das Maravilhas",
+      "conteudo": "<p><strong>O Shopping Central Park, localizado entre as cidades de Vargem Grande Paulista e Cotia, lançou a campanha “Páscoa Encantada”, que embarca em uma viagem encantadora com a Exposição de Bonecas – Mundo de Alice. O consumidor poderá ganhar um baralho exclusivo e personalizado baseado no mundo de Alice.</strong></p> <p>A exposição é uma das atrações do shopping e transformou o Piso Subsolo em um cenário digno de contos de fadas. Pessoas de todas as idades podem viver uma experiência lúdica, delicada e repleta de detalhes que dão vida ao universo inspirado no clássico “Alice no País das Maravilhas”. Há mais de 160 anos, a clássica história de Lewis Carroll é admirada pelos leitores.</p> <p>A cada R$ 350 em compras, o consumidor ganha o item colecionável cheio de fantasia. A promoção vai até o dia 4 de abril ou até durarem os estoques. O ponto de troca é o local da exposição. O brinde é limitado a 1 por CPF.</p> <p>A Exposição de Bonecas – Mundo de Alice apresenta um ambiente cuidadosamente produzido, com bonecas temáticas e elementos cenográficos que despertam a imaginação e convidam o público a mergulhar em um mundo de fantasia, cores e encantamento.</p> <p>“A exposição reforça o compromisso do Shopping Central Park em oferecer experiências culturais para toda a comunidade e a campanha dará um brinde para o público ter uma lembrança especial do universo mágico de Alice”, comenta Rafaela Costa, coordenadora de marketing do Shopping Central Park.</p> <h2>Serviço</h2><p>Campanha Páscoa Encantada</p> <p>🗓️ Data: Até 4 de abril de 2026</p> <p>📍 Local: Piso Subsolo</p> <h2>Sobre o Shopping Central Park</h2> <p>O Shopping Central Park é o polo comercial e de serviços, lazer e entretenimento de Vargem Grande Paulista, Cotia e toda a região. O centro de compras tem mais de 140 lojas, 20 quiosques, pistas de minigolf, pista de caminhada e quadras de beach tennis e beach volley. O amplo estacionamento tem 1.100 vagas. O empreendimento oferece muito lazer com praça de alimentação, restaurantes, boliche e salas de cinema de última geração.</p> <p>Shopping Central Park</p> <p>Endereço: Av. Ivo Mario Isaac Pires, 4.040, Tijuco Preto, Vargem Grande Paulista/SP</p> <p>Funcionamento:</p> <p>Lojas - Seg. a sáb. das 10h às 22h / domingos e feriados das 14h às 20h.</p> <p>Praça de Alimentação - Seg. a sáb. das 11h às 22h / domingos e feriados das 11h às 20h.</p> <p>Facebook: shoppingcentralparkcotia</p> <p>Instagram: @shoppingcentralparkcotia</p>",
+      "fonte": "E-mail de imprensa de imprensashoppingcentralpark@gmail.com recebido em 2026-03-23",
+      "imagem": {
+        "hero": "001_01_Páscoa Encantada - Arte.jpg",
+        "og": "001_01_Páscoa Encantada - Arte.jpg",
+        "card": "001_01_Páscoa Encantada - Arte.jpg",
+        "alt": "Imagem de divulgação relacionada à notícia: Shopping Central Park lança campanha “Páscoa Encantada”",
+        "credito": "",
+        "galeria": [
+          "001_02_Exposição O Mundo de Alice 2.jpg",
+          "001_03_Baralho.jpg"
+        ]
+      },
+      "tags": [
+        "Vargem Grande Paulista",
+        "Cotia",
+        "Shopping Central Park",
+        "Páscoa Encantada"
+      ],
+      "seo": {
+        "meta_titulo": "Shopping Central Park lança campanha “Páscoa Encantada”",
+        "meta_descricao": "A cada R$ 350 em compras, consumidor ganha baralho personalizado baseado no mundo de Alice no País das Maravilhas"
+      },
+      "destaque": "none",
+      "generateWebStory": true
+    }
+  ]
+}

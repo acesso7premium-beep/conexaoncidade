@@ -1,0 +1,36 @@
+{
+  "noticias": [
+    {
+      "categoria": "Meio Ambiente",
+      "titulo": "Pets podem ser adotados em nova ação em Vargem Grande Paulista neste sábado",
+      "slug": "pets-podem-ser-adotados-em-nova-acao-em-vargem-grande-paulista-neste-sabado",
+      "subtitulo": "Evento no Shopping Central Park será no dia 4 de abril, em parceria com a Organização dos Protetores Animais (OPA) e Vira’s Pet",
+      "chapeu": "MEIO AMBIENTE",
+      "resumo": "Evento no Shopping Central Park será no dia 4 de abril, em parceria com a Organização dos Protetores Animais (OPA) e Vira’s Pet",
+      "conteudo": "<p><strong>O Shopping Central Park, localizado entre as cidades de Vargem Grande Paulista e Cotia, em parceria com a Vira’s Pet e a Organização dos Protetores Animais (OPA), oferece nova oportunidade para clientes darem um novo lar a animais resgatados de situações de vulnerabilidade.</strong></p> <p>No próximo sábado, dia 4 de abril, a ação “Adoção Pet - Adote Amor, Ganhe um Amigo” acontece no Piso Subsolo, das 10h às 16h.</p> <p>Cães e gatos castrados e vacinados serão apresentados aos seus possíveis novos donos. Para adotar, é necessário ser maior de 18 anos, estar de posse de vídeos ou fotos do local onde o animal vai viver e apresentar documento com foto e comprovante de residência.</p> <p>“O público terá a chance de conhecer um novo amigo. Nosso empreendimento é um ambiente pet friendly e esta ação em parceria com a OPA incentiva a posse responsável e ajudará a encontrar um novo lar aos animais que precisam de abrigo”, diz Rafaela Costa, coordenadora de marketing do Shopping Central Park.</p> <h2>Serviço</h2><p>Adoção Pet - Adote Amor, Ganhe um Amigo</p> <p>🗓 Data: 4 de Abril de 2026 (Sábado)</p> <p>📍 Local: Piso Subsolo</p> <p>⏰ Horário: Das 10h às 16h</p> <h2>Sobre o Shopping Central Park</h2> <p>O Shopping Central Park é o polo comercial e de serviços, lazer e entretenimento de Vargem Grande Paulista, Cotia e toda a região. O centro de compras tem mais de 140 lojas, 20 quiosques, pistas de minigolf, pista de caminhada e quadras de beach tennis e beach volley. O amplo estacionamento tem 1.100 vagas. O empreendimento oferece muito lazer com praça de alimentação, restaurantes, boliche e salas de cinema de última geração.</p> <p>Shopping Central Park</p> <p>Endereço: Av. Ivo Mario Isaac Pires, 4.040, Tijuco Preto, Vargem Grande Paulista/SP</p> <p>Funcionamento:</p> <p>Lojas - Seg. a sáb. das 10h às 22h / domingos e feriados das 14h às 20h.</p> <p>Praça de Alimentação - Seg. a sáb. das 11h às 22h / domingos e feriados das 14h às 20h.</p> <p>Facebook: shoppingcentralparkcotia</p> <p>Instagram: @shoppingcentralparkcotia</p>",
+      "fonte": "E-mail de imprensa de imprensashoppingcentralpark@gmail.com recebido em 2026-04-02",
+      "imagem": {
+        "hero": "004_01_Shopping Central Park -AE.jpg",
+        "og": "004_01_Shopping Central Park -AE.jpg",
+        "card": "004_01_Shopping Central Park -AE.jpg",
+        "alt": "Imagem de divulgação relacionada à notícia: Pets podem ser adotados em nova ação em Vargem Grande Paulista neste sábado",
+        "credito": "",
+        "galeria": [
+          "004_02_Adoção Pet Arte.jpeg"
+        ]
+      },
+      "tags": [
+        "Vargem Grande Paulista",
+        "Cotia",
+        "Shopping Central Park",
+        "Adoção de pets"
+      ],
+      "seo": {
+        "meta_titulo": "Pets podem ser adotados em nova ação em Vargem Grande...",
+        "meta_descricao": "Evento no Shopping Central Park será no dia 4 de abril, em parceria com a Organização dos Protetores Animais (OPA) e Vira’s Pet"
+      },
+      "destaque": "none",
+      "generateWebStory": true
+    }
+  ]
+}

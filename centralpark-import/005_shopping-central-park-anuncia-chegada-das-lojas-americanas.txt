@@ -1,0 +1,36 @@
+{
+  "noticias": [
+    {
+      "categoria": "Economia",
+      "titulo": "Shopping Central Park anuncia chegada das Lojas Americanas",
+      "slug": "shopping-central-park-anuncia-chegada-das-lojas-americanas",
+      "subtitulo": "Rede varejista é uma das mais tradicionais do país e chega ao centro de compras em Vargem Grande Paulista",
+      "chapeu": "ECONOMIA",
+      "resumo": "Rede varejista é uma das mais tradicionais do país e chega ao centro de compras em Vargem Grande Paulista",
+      "conteudo": "<p><strong>O Shopping Central Park, localizado entre as cidades de Vargem Grande Paulista e Cotia, segue a oferecer novidades. Em breve, o público ganhará uma operação que amplia a oferta de prestação de serviços, com a chegada das Lojas Americanas.</strong></p> <p>Vargem Grande Paulista integra a rede de expansão das Lojas Americanas, marca que faz parte da rotina dos brasileiros. A rede varejista é uma das mais tradicionais do país, com quase 100 anos de atuação no mercado.</p> <p>A loja ocupará uma área de 550 metros quadrados e ficará no Piso Térreo, em frente à escada rolante. Será uma unidade completa com itens de bombonière, alimentos, higiene e beleza, celulares, TVs, cama, mesa e banho, eletrodomésticos e outros itens de qualidade que marcam a trajetória das Lojas Americanas.</p> <p>A chegada da marca é uma estratégia para ampliar a oferta de lojas voltadas às necessidades do dia a dia. A Lojas Americanas foi fundada em 1929, em Niterói (RJ) e está presente em todas as regiões do país, com lojas em formato tradicional e as chamadas express.</p> <p>Além das Lojas Americanas, outras operações prometem novidades nos próximos meses no empreendimento. “A loja que todo mundo ama está chegando ao Shopping Central Park. Em breve, as Lojas Americanas inauguram sua unidade no empreendimento, tornando o seu mix de compras ainda mais completo”, diz Rafaela Costa, coordenadora de marketing do Shopping Central Park.</p> <h2>Sobre o Shopping Central Park</h2> <p>O Shopping Central Park é o polo comercial e de serviços, lazer e entretenimento de Vargem Grande Paulista, Cotia e toda a região. O centro de compras tem mais de 140 lojas, 20 quiosques, pistas de minigolf, pista de caminhada e quadras de beach tennis e beach volley. O amplo estacionamento tem 1.100 vagas. O empreendimento oferece muito lazer com praça de alimentação, restaurantes, boliche e salas de cinema de última geração.</p> <p>Shopping Central Park</p> <p>Endereço: Av. Ivo Mario Isaac Pires, 4.040, Tijuco Preto, Vargem Grande Paulista/SP</p> <p>Funcionamento:</p> <p>Lojas - Seg. a sáb. das 10h às 22h / domingos e feriados das 14h às 20h.</p> <p>Praça de Alimentação - Seg. a sáb. das 11h às 22h / domingos e feriados das 11h às 20h.</p> <p>Facebook: shoppingcentralparkcotia</p> <p>Instagram: @shoppingcentralparkcotia</p>",
+      "fonte": "E-mail de imprensa de imprensashoppingcentralpark@gmail.com recebido em 2026-04-13",
+      "imagem": {
+        "hero": "005_01_Shopping Central Park -AE.jpg",
+        "og": "005_01_Shopping Central Park -AE.jpg",
+        "card": "005_01_Shopping Central Park -AE.jpg",
+        "alt": "Imagem de divulgação relacionada à notícia: Shopping Central Park anuncia chegada das Lojas Americanas",
+        "credito": "",
+        "galeria": [
+          "005_02_Lojas Americanas.jpeg"
+        ]
+      },
+      "tags": [
+        "Vargem Grande Paulista",
+        "Cotia",
+        "Shopping Central Park",
+        "Lojas Americanas"
+      ],
+      "seo": {
+        "meta_titulo": "Shopping Central Park anuncia chegada das Lojas Americanas",
+        "meta_descricao": "Rede varejista é uma das mais tradicionais do país e chega ao centro de compras em Vargem Grande Paulista"
+      },
+      "destaque": "none",
+      "generateWebStory": true
+    }
+  ]
+}

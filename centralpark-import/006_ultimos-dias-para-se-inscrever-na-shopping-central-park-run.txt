@@ -1,0 +1,37 @@
+{
+  "noticias": [
+    {
+      "categoria": "Esportes",
+      "titulo": "Últimos dias para se inscrever na Shopping Central Park Run",
+      "slug": "ultimos-dias-para-se-inscrever-na-shopping-central-park-run",
+      "subtitulo": "Evento acontece no dia 26 de abril em dois circuitos, de 4 km e 8 km, além da Corrida Kids",
+      "chapeu": "ESPORTES",
+      "resumo": "Evento acontece no dia 26 de abril em dois circuitos, de 4 km e 8 km, além da Corrida Kids",
+      "conteudo": "<p><strong>A Shopping Central Park Run está na reta final de inscrições. A corrida está marcada para o próximo domingo, 26 de abril, com largada a partir das 7h. A saída e a chegada acontecem no Shopping Central Park, localizado entre as cidades de Vargem Grande Paulista e Cotia.</strong></p> <p>Serão dois circuitos, de 4 km ou 8 km, além da Corrida Kids, destinada às crianças dos participantes inscritos na prova. A organização é da Infinity Sports, com patrocínio da Bluefit, Calçados Sérgio, New Millen, São Roque Supermercados e apoio da Prefeitura de Vargem Grande Paulista e do corretor de imóveis Ycaro Santos.</p> <p>Haverá estrutura com hidratação, suporte médico e segurança. O evento conta com premiações e vai reunir entusiastas de corrida de todos os níveis, do iniciante até os mais experientes. Para se inscrever, acesse: https://www.ticketsports.com.br/e/shopping-central-park-run-vargem-grande-85926.</p> <p>A inscrição dá direito a um kit exclusivo. Todos os participantes que concluírem a prova receberão medalha de participação.</p> <p>“O Shopping Central Park realiza a sua primeira corrida de rua, consolidando seu compromisso com saúde, qualidade de vida e incentivo ao esporte na região. Será um dia especial e todos estão convidados para participar deste evento e se exercitar”, diz Rafaela Costa, coordenadora de marketing do Shopping Central Park.</p> <h2>Serviço</h2><p>Shopping Central Park Run – Corrida de Rua</p> <p>🗓 Data: 26 de Abril de 2026 (Domingo)</p> <p>⏰ Horário: 7h (Largada)</p> <h2>Sobre o Shopping Central Park</h2> <p>O Shopping Central Park é o polo comercial e de serviços, lazer e entretenimento de Vargem Grande Paulista, Cotia e toda a região. O centro de compras tem mais de 140 lojas, 20 quiosques, pistas de minigolf, pista de caminhada e quadras de beach tennis e beach volley. O amplo estacionamento tem 1.100 vagas. O empreendimento oferece muito lazer com praça de alimentação, restaurantes, boliche e salas de cinema de última geração.</p> <p>Shopping Central Park</p> <p>Endereço: Av. Ivo Mario Isaac Pires, 4.040, Tijuco Preto, Vargem Grande Paulista/SP</p> <p>Funcionamento:</p> <p>Lojas - Seg. a sáb. das 10h às 22h / domingos e feriados das 14h às 20h.</p> <p>Praça de Alimentação - Seg. a sáb. das 11h às 22h / domingos e feriados das 14h às 20h.</p> <p>Facebook: shoppingcentralparkcotia</p> <p>Instagram: @shoppingcentralparkcotia</p>",
+      "fonte": "E-mail de imprensa de imprensashoppingcentralpark@gmail.com recebido em 2026-04-22",
+      "imagem": {
+        "hero": "006_01_Percurso Corrida.jpeg",
+        "og": "006_01_Percurso Corrida.jpeg",
+        "card": "006_01_Percurso Corrida.jpeg",
+        "alt": "Imagem de divulgação relacionada à notícia: Últimos dias para se inscrever na Shopping Central Park Run",
+        "credito": "",
+        "galeria": [
+          "006_02_Corrida de rua - Credito - Freepik-IA.jpg",
+          "006_03_Shopping Central Park Run.jpg"
+        ]
+      },
+      "tags": [
+        "Vargem Grande Paulista",
+        "Cotia",
+        "Shopping Central Park",
+        "Corrida de rua"
+      ],
+      "seo": {
+        "meta_titulo": "Últimos dias para se inscrever na Shopping Central Park Run",
+        "meta_descricao": "Evento acontece no dia 26 de abril em dois circuitos, de 4 km e 8 km, além da Corrida Kids"
+      },
+      "destaque": "none",
+      "generateWebStory": true
+    }
+  ]
+}
