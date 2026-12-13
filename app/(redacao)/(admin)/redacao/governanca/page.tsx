@@ -25,12 +25,15 @@ export default function GovernancaPage() {
   const [filtroTipo, setFiltroTipo] = useState("pendencia");
   const [erro, setErro] = useState("");
   const [justificativa, setJustificativa] = useState<Record<string, string>>({});
+  const [selecionados, setSelecionados] = useState<string[]>([]);
+  const [saude, setSaude] = useState<Record<string, unknown> | null>(null);
 
   const carregar = useCallback(async () => {
     try {
       const r = await fetch(`/api/v1/governanca?tipo=${filtroTipo}`);
       if (!r.ok) { setErro(`Acesso negado (${r.status}) — perfil administrativo necessário.`); return; }
       setItens(((await r.json()) as { itens: Item[] }).itens);
+      fetch("/api/v1/governanca/saude").then((r2) => r2.json()).then((j) => setSaude(j as Record<string, unknown>)).catch(() => undefined);
     } catch (e) {
       setErro(String(e));
     }
@@ -63,9 +66,51 @@ export default function GovernancaPage() {
           </button>
         ))}
       </div>
+      {saude && (
+        <div className="mt-4 rounded border border-black/10 bg-surface p-3 text-sm" aria-label="Saúde do ecossistema">
+          <h2 className="font-semibold text-ink">Saúde do Ecossistema</h2>
+          <p className="text-ink-faint">
+            Coletado: {String(saude.coletado_em ?? "—")} · Disco raiz (VPS, KB usado): {String(saude.disco_raiz_kb_usado ?? "indisponível")} ·
+            Serviços: portal {String((saude.servicos as Record<string, unknown> | undefined)?.portal ?? "indisponível")} ·
+            sites {String((saude.servicos as Record<string, unknown> | undefined)?.sites ?? "indisponível")} ·
+            Conexão ID {String((saude.servicos as Record<string, unknown> | undefined)?.conexao_id ?? "indisponível")} ·
+            Pendências abertas: {String(saude.pendencias_abertas)} · Autorizações expiradas ativas: {String(saude.autorizacoes_expiradas_ativas)}
+          </p>
+        </div>
+      )}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <label className="flex items-center gap-1 text-sm">
+          <input type="checkbox" aria-label="Selecionar todos os itens visíveis"
+            checked={selecionados.length === itens.length && itens.length > 0}
+            onChange={(e) => setSelecionados(e.target.checked ? itens.map((i) => i.id) : [])} />
+          Todos
+        </label>
+        {selecionados.length > 0 && (
+          <>
+            <span className="text-xs font-semibold">{selecionados.length} selecionado(s)</span>
+            {(["HOMOLOGADA", "RESOLVIDA", "REPROVADA", "CORRECAO_SOLICITADA"] as const).map((est) => (
+              <button key={est} className="rounded bg-black px-2 py-1 text-xs font-bold text-primary"
+                onClick={async () => {
+                  await fetch("/api/v1/governanca/lote", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ ids: selecionados, estado: est }),
+                  });
+                  setSelecionados([]);
+                  await carregar();
+                }}>
+                {est} (lote)
+              </button>
+            ))}
+          </>
+        )}
+      </div>
       <ul className="mt-4 space-y-2" aria-label="Itens de governança">
         {itens.map((i) => (
           <li key={i.id} className="rounded border border-black/10 bg-surface p-3">
+            <input type="checkbox" aria-label={`Selecionar: ${i.titulo}`} className="mr-1"
+              checked={selecionados.includes(i.id)}
+              onChange={(e) => setSelecionados((sel) => e.target.checked ? [...sel, i.id] : sel.filter((x) => x !== i.id))} />
             <div className="flex flex-wrap items-center gap-2">
               <span className={`rounded px-2 py-0.5 text-xs font-bold ${COR_ESTADO[i.estado] ?? "bg-slate-100"}`}>{i.estado}</span>
               <span className="text-xs font-semibold uppercase text-ink-faint">{i.prioridade}</span>
