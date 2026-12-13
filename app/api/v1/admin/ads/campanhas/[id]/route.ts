@@ -35,7 +35,7 @@ const ACTIONS: ReadonlySet<CampaignAdminAction> = new Set([
  *   is_active — inclusive "sem prazo" (display_ends_at nulo com
  *   display_starts_at preenchido).
  */
-export async function PATCH(
+async function handleRequest(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -173,3 +173,7 @@ export async function PATCH(
 
   return adminRedirect(`/redacao/ads/campanhas?ok=${encodeURIComponent("Campanha atualizada.")}`);
 }
+
+/** Formulários do painel usam POST — mesma rota atende PATCH e POST (PRT 009 fix 405). */
+export const PATCH = handleRequest;
+export const POST = handleRequest;

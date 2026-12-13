@@ -33,7 +33,7 @@ const STATUS_ACTIONS = new Set<EditorialAction>([
  *   exibição (término vazio = sem prazo), categoria, município, destaque,
  *   imagem de capa. Histórico completo em article_versions + auditoria.
  */
-export async function PATCH(
+async function handleRequest(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -143,3 +143,7 @@ export async function PATCH(
     `/redacao/acervo?ok=${encodeURIComponent(action ? `Ação "${action}" aplicada ao conteúdo.` : "Conteúdo atualizado.")}`
   );
 }
+
+/** Formulários do painel usam POST (form method="post") — mesma rota atende PATCH e POST. */
+export const PATCH = handleRequest;
+export const POST = handleRequest;
