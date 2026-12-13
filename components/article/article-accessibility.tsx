@@ -80,7 +80,9 @@ function updatePrefsStore(updater: (prev: Prefs) => Prefs) {
 }
 
 export function ArticleAccessibility() {
-  const prefs = useSyncExternalStore(subscribePrefs, getPrefsSnapshot);
+  // getServerSnapshot: no SSR não há localStorage; servidor renderiza prefs padrão
+  // (corrige "Missing getServerSnapshot" — PRT 009 ação 12).
+  const prefs = useSyncExternalStore(subscribePrefs, getPrefsSnapshot, () => DEFAULT_PREFS);
 
   // Reaplica preferências salvas ao montar (vale para qualquer notícia)
   useEffect(() => {
