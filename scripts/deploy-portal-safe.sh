@@ -67,7 +67,16 @@ done
 echo "SMOKE: $SMOKE/6" | tee -a "$LOG"
 
 log "8/8 conclusão — VERSION"
-echo "portal-prt012-$STAMP" | sudo tee "$APP/VERSION.txt" >/dev/null
+# P18-A03 — formato canônico estrito: portal-deploy-<AAAAMMDD_HHMMSS>.
+# Parser aceita apenas o padrão reconhecido; valores ambíguos/inválidos são
+# normalizados (registrados no log), nunca propagados.
+VERSION_NOVO="portal-deploy-$STAMP"
+if [[ "$VERSION_NOVO" =~ ^portal-deploy-[0-9]{8}_[0-9]{6}$ ]]; then
+  echo "$VERSION_NOVO" | sudo tee "$APP/VERSION.txt" >/dev/null
+  log "VERSION gravado: $VERSION_NOVO"
+else
+  log "ERRO: VERSION inválido gerado — mantendo o arquivo atual"
+fi
 cat "$APP/VERSION.txt" >>"$LOG"
 log "== FIM =="
 exit 0
