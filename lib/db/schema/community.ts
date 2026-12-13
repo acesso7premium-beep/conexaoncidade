@@ -32,7 +32,7 @@ export const newsletterFrequency = pgEnum("newsletter_frequency", [
   "especifica",
 ]);
 
-export const subscriberStatus = pgEnum("subscriber_status", ["ativo", "descadastrado"]);
+export const subscriberStatus = pgEnum("subscriber_status", ["ativo", "descadastrado", "pendente_confirmacao"]);
 
 export const users = pgTable(
   "users",
@@ -161,6 +161,10 @@ export const newsletterSubscribers = pgTable(
       .notNull()
       .references(() => newsletters.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
+    /** O13 (PRT 012): cidade opcional para segmentação municipal. */
+    city: text("city"),
+    /** O13: token de confirmação (double opt-in) — somente SHA-256. */
+    confirmTokenHash: text("confirm_token_hash"),
     /** Data/hora e origem do consentimento (LGPD — seção 60). */
     consentAt: timestamp("consent_at", { withTimezone: true }).notNull().defaultNow(),
     status: subscriberStatus("status").notNull().default("ativo"),

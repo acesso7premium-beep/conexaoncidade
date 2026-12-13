@@ -275,3 +275,46 @@ describe("AD210/AD211/AD213 — inteligência comercial", () => {
     }
   });
 });
+
+describe("O13 — newsletter (reuso da estrutura existente)", () => {
+  const hasDb = Boolean(process.env.DATABASE_URL);
+  (hasDb ? it : it.skip)("inscrição → confirmação (double opt-in) → descadastro; dedup por e-mail", async () => {
+    const { subscribeNewsletter, confirmNewsletter, unsubscribeNewsletter, newsletterStats } = await import("@/lib/network/newsletter");
+    const { getDb } = await import("@/lib/db");
+    const { newsletterSubscribers } = await import("@/lib/db/schema/community");
+    const db = getDb();
+    const email = `news-${Date.now().toString(36)}@teste.com`;
+    // 1) inscrição válida gera token
+    const r1 = await subscribeNewsletter({ email, city: "Cotia" });
+    expect(r1.ok).toBe(true);
+    expect(r1.confirmToken).toMatch(/^[0-9a-f]{48}$/);
+    // 2) sem confirmar, stats mostra pendente
+    let stats = await newsletterStats();
+    expect(stats.pendentes).toBeGreaterThanOrEqual(1);
+    // 3) confirmar com token válido
+    const c = await confirmNewsletter(r1.confirmToken!);
+    expect(c.ok).toBe(true);
+    // 4) duplicado agora é "ja_cadastrado"
+    const r2 = await subscribeNewsletter({ email, city: "Cotia" });
+    expect(r2.ok).toBe(false);
+    expect(r2.reason).toBe("ja_cadastrado");
+    // 5) descadastro pelo token UUID do registro
+    const rec = await db!.query.newsletterSubscribers.findFirst({ where: eq(newsletterSubscribers.email, email) });
+    expect(rec).toBeTruthy();
+    const u = await unsubscribeNewsletter(rec!.unsubscribeToken);
+    expect(u.ok).toBe(true);
+    // 6) re-inscrição após descadastro reutiliza registro (dedup)
+    const r3 = await subscribeNewsletter({ email, city: "Cotia" });
+    expect(r3.ok).toBe(true);
+    const rec2 = await db!.query.newsletterSubscribers.findFirst({ where: eq(newsletterSubscribers.email, email) });
+    expect(rec2?.status).toBe("pendente_confirmacao");
+    // limpeza
+    await db!.delete(newsletterSubscribers).where(eq(newsletterSubscribers.email, email));
+  });
+
+  (hasDb ? it : it.skip)("e-mail inválido e token inválido são recusados", async () => {
+    const { subscribeNewsletter, confirmNewsletter } = await import("@/lib/network/newsletter");
+    expect((await subscribeNewsletter({ email: "nao-e-email" })).ok).toBe(false);
+    expect((await confirmNewsletter("token-falso")).ok).toBe(false);
+  });
+});
