@@ -128,3 +128,67 @@ describe("ctrOf (F15) — sem divisão por zero e sem 100% arbitrário", () => {
     expect(ctrOf(10, 12)).toBe(120); // reporta o dado como está — não inventa correção
   });
 });
+
+describe("AdaptationQueue — resiliência (AD220/221/222)", () => {
+  it("lease: claim define expiração; heartbeat renova; stats conta processando", async () => {
+    const q = new AdaptationQueue(new MemoryStorage());
+    const { job } = await q.enqueue(INPUT);
+    const claimed = await q.claimNext();
+    expect(claimed?.claimExpiresAt).toBeTruthy();
+    expect(new Date(claimed!.claimExpiresAt!).getTime()).toBeGreaterThan(Date.now());
+    await q.heartbeat(job.id);
+    const j = await q.get(job.id);
+    expect(new Date(j!.claimExpiresAt!).getTime()).toBeGreaterThan(Date.now());
+    const stats = await q.stats();
+    expect(stats.processando).toBe(1);
+    expect(stats.pendentes).toBe(0);
+  });
+
+  it("recuperação de worker interrompido: claim expirado volta a pendente e é reivindicável", async () => {
+    // simula interrupção expirando o lease diretamente no registro persistido
+    const storage = new MemoryStorage();
+    const qq = new AdaptationQueue(storage);
+    const { job: j1 } = await qq.enqueue(INPUT);
+    await qq.claimNext();
+    const jobFile = await storage.get(`ads/adaptacoes/fila/${j1.id}.json`);
+    const parsed = JSON.parse(jobFile!.toString("utf8"));
+    parsed.claimExpiresAt = new Date(Date.now() - 1000).toISOString();
+    await storage.put(`ads/adaptacoes/fila/${j1.id}.json`, Buffer.from(JSON.stringify(parsed)), "application/json");
+    const recovered = await qq.claimNext();
+    expect(recovered?.id).toBe(j1.id);
+    expect(recovered?.status).toBe("processando");
+    expect(new Date(recovered!.claimExpiresAt!).getTime()).toBeGreaterThan(Date.now());
+  });
+
+  it("dois claims do mesmo job: segundo runner não recebe o job com lease válido", async () => {
+    const q = new AdaptationQueue(new MemoryStorage());
+    const { job } = await q.enqueue(INPUT);
+    const first = await q.claimNext();
+    const second = await q.claimNext();
+    expect(first?.id).toBe(job.id);
+    expect(second).toBeNull(); // nada pendente enquanto o lease vale
+  });
+
+  it("histórico de tentativas é registrado nas falhas", async () => {
+    const q = new AdaptationQueue(new MemoryStorage());
+    const { job } = await q.enqueue(INPUT);
+    await q.claimNext();
+    await q.fail(job.id, "erro A");
+    const j = await q.get(job.id);
+    expect(j?.attemptHistory).toHaveLength(1);
+    expect(j?.attemptHistory[0].error).toBe("erro A");
+  });
+
+  it("interrompidos: processando sem heartbeat há muito tempo aparece em stats", async () => {
+    const storage = new MemoryStorage();
+    const q = new AdaptationQueue(storage);
+    const { job } = await q.enqueue(INPUT);
+    await q.claimNext();
+    const jobFile = await storage.get(`ads/adaptacoes/fila/${job.id}.json`);
+    const parsed = JSON.parse(jobFile!.toString("utf8"));
+    parsed.lastHeartbeatAt = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    await storage.put(`ads/adaptacoes/fila/${job.id}.json`, Buffer.from(JSON.stringify(parsed)), "application/json");
+    const stats = await q.stats();
+    expect(stats.interrompidos).toBe(1);
+  });
+});
