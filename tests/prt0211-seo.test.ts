@@ -143,6 +143,9 @@ describe("PRT 021.1 · robots.txt — Disallow (S-021.6)", () => {
     for (const path of ["/", "/noticia/", "/categoria/", "/minha-conexao/"]) {
       expect(rule.disallow).not.toContain(path);
     }
-    expect(result.sitemap).toBe(`${siteConfig.url}/sitemap.xml`);
+    expect(result.sitemap).toEqual([
+      `${siteConfig.url}/sitemap.xml`,
+      `${siteConfig.url}/sitemap-municipios.xml`,
+    ]);
   });
 });
