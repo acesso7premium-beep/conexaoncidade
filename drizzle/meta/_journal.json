@@ -141,6 +141,20 @@
       "when": 1797350000000,
       "tag": "0021_prt012_indexnow_leads",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "8",
+      "when": 1784084400000,
+      "tag": "0025_prt012_traffic_class",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "8",
+      "when": 1784084400000,
+      "tag": "0026_prt012_newsletter",
+      "breakpoints": true
     }
   ]
 }
