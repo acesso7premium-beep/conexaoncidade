@@ -8,11 +8,14 @@ import { adReservations } from "@/lib/db/schema/comercial";
 import { canManageTaxonomy } from "@/lib/auth/permissions";
 import { writeAuditEvent } from "@/lib/network/audit";
 import { canTransition, hasConfirmedConflict } from "@/lib/comercial/service";
+import { holdExpired } from "@/lib/comercial/expiry";
 
 /**
- * PRT 019 B08 — transições de reserva com CONFIRMAÇÃO HUMANA obrigatória.
- * Confirmar verifica a capacidade em TRANSAÇÃO (nenhuma outra CONFIRMADA
- * sobreposta no mesmo slot); SOLICITADA/HOLD não bloqueiam.
+ * PRT 019 B08 + PRT 020 C03 — transições de reserva com CONFIRMAÇÃO
+ * HUMANA obrigatória. Confirmar re-lê a linha FOR UPDATE dentro da
+ * transação (corrida expiração×confirmação: HOLD expirado não confirma)
+ * e checa capacidade (nenhuma outra CONFIRMADA sobreposta no mesmo
+ * slot); SOLICITADA/HOLD não bloqueiam.
  */
 export async function POST(
   request: Request,
@@ -42,6 +45,16 @@ export async function POST(
 
   try {
     await db.transaction(async (tx) => {
+      // C03 — re-leitura com lock: expiração concorrente invalida a confirmação
+      const [current] = await tx
+        .select()
+        .from(adReservations)
+        .where(eq(adReservations.id, id))
+        .for("update");
+      if (!current) throw new Error("RESERVA_INEXISTENTE");
+      if (target === "CONFIRMADA" && holdExpired(current, new Date())) {
+        throw new Error("HOLD_EXPIRADO");
+      }
       if (target === "CONFIRMADA") {
         const others = await tx.query.adReservations.findMany({
           where: (t, { ne }) => ne(t.id, id),
@@ -49,7 +62,7 @@ export async function POST(
         if (
           hasConfirmedConflict(
             others.map((r) => ({ slotId: r.slotId, status: r.status, periodStart: r.periodStart, periodEnd: r.periodEnd })),
-            { slotId: row.slotId, periodStart: row.periodStart, periodEnd: row.periodEnd }
+            { slotId: current.slotId, periodStart: current.periodStart, periodEnd: current.periodEnd }
           )
         ) {
           throw new Error("CAPACIDADE_OCUPADA");
@@ -57,12 +70,18 @@ export async function POST(
       }
       await tx
         .update(adReservations)
-        .set({ status: target, updatedAt: new Date(), confirmedBy: target === "CONFIRMADA" ? session.userId : row.confirmedBy })
+        .set({ status: target, updatedAt: new Date(), confirmedBy: target === "CONFIRMADA" ? session.userId : current.confirmedBy })
         .where(eq(adReservations.id, id));
     });
   } catch (e) {
     if (e instanceof Error && e.message === "CAPACIDADE_OCUPADA") {
       return adminRedirect(`/redacao/visibility/comercial?erro=${encodeURIComponent("Capacidade ocupada: reserva CONFIRMADA sobreposta no mesmo espaço.")}`);
+    }
+    if (e instanceof Error && e.message === "HOLD_EXPIRADO") {
+      return adminRedirect(`/redacao/visibility/comercial?erro=${encodeURIComponent("HOLD expirado: confirmação indisponível — a capacidade foi liberada.")}`);
+    }
+    if (e instanceof Error && e.message === "RESERVA_INEXISTENTE") {
+      return adminRedirect(`/redacao/visibility/comercial?erro=${encodeURIComponent("Reserva não encontrada.")}`);
     }
     throw e;
   }

@@ -1,4 +1,5 @@
 import {
+  boolean,
   index,
   integer,
   jsonb,
@@ -70,7 +71,52 @@ export const adProposals = pgTable(
     validUntil: timestamp("valid_until", { withTimezone: true }),
     idempotencyKey: text("idempotency_key"),
     acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    /** PRT 020 C05 — vínculo com o lead (tabela leads, origem LGPD). */
+    leadId: uuid("lead_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [unique("ad_proposals_idempotency_unique").on(t.idempotencyKey)]
+);
+
+/**
+ * PRT 020 C02/C03 — configuração por slot: capacidade, exclusividade e
+ * TTL de HOLD. NULL = sem valor de negócio definido (nunca escolhido
+ * pelo agente); exclusividade desativada por padrão.
+ */
+export const adSlotConfigs = pgTable(
+  "ad_slot_configs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slotId: uuid("slot_id").notNull(),
+    /** NULL = sem limite configurado → disponibilidade "indisponível/sob consulta". */
+    capacity: integer("capacity"),
+    exclusivity: boolean("exclusivity").notNull().default(false),
+    /** NULL = usa padrão do sistema. */
+    holdTtlMinutes: integer("hold_ttl_minutes"),
+    updatedBy: uuid("updated_by"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("ad_slot_configs_slot_unique").on(t.slotId)]
+);
+
+/**
+ * PRT 020 C04 — pacotes comerciais. active=false até aprovação de
+ * política comercial (G3); items = snapshot congelado na proposta.
+ */
+export const adPackages = pgTable(
+  "ad_packages",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: text("code").notNull(),
+    name: text("name").notNull(),
+    items: jsonb("items").notNull(),
+    /** Desconto em centavos (NULL = sem desconto). */
+    discountCents: integer("discount_cents"),
+    active: boolean("active").notNull().default(false),
+    validFrom: timestamp("valid_from", { withTimezone: true }),
+    validTo: timestamp("valid_to", { withTimezone: true }),
+    createdBy: uuid("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("ad_packages_code_unique").on(t.code)]
 );

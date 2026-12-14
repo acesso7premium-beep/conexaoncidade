@@ -108,6 +108,20 @@ export default async function ComercialPage({
       {/* RESERVAS */}
       <section className="rounded-xl border border-line bg-background p-4 shadow-card">
         <h2 className="font-bold text-ink">Reservas (confirmação humana obrigatória)</h2>
+        <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-ink-faint">
+          <span>
+            {reservations.filter((r) => r.status === "SOLICITADA").length} solicitadas ·{" "}
+            {reservations.filter((r) => r.status === "EM_ANALISE").length} em análise ·{" "}
+            {reservations.filter((r) => r.status === "HOLD").length} em HOLD ·{" "}
+            {reservations.filter((r) => r.status === "CONFIRMADA").length} confirmadas
+          </span>
+          <form method="post" action="/api/v1/admin/ads/reservas/expirar">
+            <CsrfInput />
+            <button type="submit" className="rounded-md bg-surface-strong px-2 py-1 font-bold text-ink-soft hover:bg-surface">
+              Expirar HOLDs vencidos
+            </button>
+          </form>
+        </div>
         <div className="mt-2 overflow-x-auto">
           <table className="w-full min-w-[860px] text-left text-sm">
             <thead>
@@ -189,7 +203,7 @@ export default async function ComercialPage({
 
       {/* PROPOSTAS */}
       <section className="rounded-xl border border-line bg-background p-4 shadow-card">
-        <h2 className="font-bold text-ink">Propostas (snapshot versionado)</h2>
+        <h2 className="font-bold text-ink">Propostas (snapshot versionado — jornada com aceite explícito)</h2>
         <ul className="mt-2 space-y-2 text-xs text-ink-soft">
           {proposals.map((p) => {
             const snap = p.items as { itens?: unknown[] };
@@ -201,7 +215,50 @@ export default async function ComercialPage({
                 </p>
                 <p className="mt-1 font-mono text-[10px] text-ink-faint">
                   itens: {snap.itens?.length ?? 0} · criada {fmt(p.createdAt)} · válida até {fmt(p.validUntil)}
+                  {p.acceptedAt ? ` · aceita ${fmt(p.acceptedAt)}` : ""}
                 </p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  {p.status === "solicitado" && (
+                    <form method="post" action={`/api/v1/admin/ads/propostas/${p.id}`}>
+                      <CsrfInput />
+                      <input type="hidden" name="action" value="em_analise" />
+                      <button type="submit" className="rounded-md bg-info/15 px-2 py-1 text-[11px] font-bold text-info hover:bg-info/25">Em análise</button>
+                    </form>
+                  )}
+                  {p.status === "em_analise" && (
+                    <>
+                      <form method="post" action={`/api/v1/admin/ads/propostas/${p.id}`}>
+                        <CsrfInput />
+                        <input type="hidden" name="action" value="enviar" />
+                        <button type="submit" className="rounded-md bg-success/15 px-2 py-1 text-[11px] font-bold text-success hover:bg-success/25">Enviar proposta</button>
+                      </form>
+                      <form method="post" action={`/api/v1/admin/ads/propostas/${p.id}`}>
+                        <CsrfInput />
+                        <input type="hidden" name="action" value="recusar" />
+                        <button type="submit" className="rounded-md bg-danger/15 px-2 py-1 text-[11px] font-bold text-danger hover:bg-danger/25">Recusar</button>
+                      </form>
+                    </>
+                  )}
+                  {p.status === "enviado" && (
+                    <>
+                      <form method="post" action={`/api/v1/admin/ads/propostas/${p.id}`}>
+                        <CsrfInput />
+                        <input type="hidden" name="action" value="aceitar" />
+                        <button type="submit" className="rounded-md bg-success/15 px-2 py-1 text-[11px] font-bold text-success hover:bg-success/25">Registrar aceite</button>
+                      </form>
+                      <form method="post" action={`/api/v1/admin/ads/propostas/${p.id}`}>
+                        <CsrfInput />
+                        <input type="hidden" name="action" value="recusar" />
+                        <button type="submit" className="rounded-md bg-danger/15 px-2 py-1 text-[11px] font-bold text-danger hover:bg-danger/25">Recusar</button>
+                      </form>
+                      <form method="post" action={`/api/v1/admin/ads/propostas/${p.id}`}>
+                        <CsrfInput />
+                        <input type="hidden" name="action" value="expirar" />
+                        <button type="submit" className="rounded-md bg-surface-strong px-2 py-1 text-[11px] font-bold text-ink-soft hover:bg-surface">Expirar</button>
+                      </form>
+                    </>
+                  )}
+                </div>
               </li>
             );
           })}

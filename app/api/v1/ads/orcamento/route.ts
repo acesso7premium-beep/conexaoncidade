@@ -93,6 +93,23 @@ export async function POST(request: Request) {
     .values({ origin, kind: "orcamento-publicidade", name, contact, message: message || null, consent: true })
     .onConflictDoNothing();
 
+  // PRT 020 C05 — vínculo lead→proposta (jornada; aditivo, sem efeito
+  // quando o lead já existia).
+  if (proposal?.id) {
+    const [lead] = await db
+      .select({ id: leads.id })
+      .from(leads)
+      .where(eq(leads.contact, contact))
+      .orderBy(desc(leads.createdAt))
+      .limit(1);
+    if (lead) {
+      await db
+        .update(adProposals)
+        .set({ leadId: lead.id })
+        .where(eq(adProposals.id, proposal.id));
+    }
+  }
+
   return ok({
     propostaId: proposal?.id ?? null,
     total: totalCents === null ? "Sob consulta" : `R$ ${(totalCents / 100).toFixed(2).replace(".", ",")}`,

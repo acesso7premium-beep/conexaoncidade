@@ -4,16 +4,46 @@
 # /tmp, faz o build isolado e só então troca o .next (com .next.prev para
 # rollback assistido). O processo ativo continua servindo o .next antigo
 # durante todo o build — indisponibilidade evitada.
+# PRT 020 B02/B03: LOCK GLOBAL DE RELEASE (release-lock.sh, heartbeat em
+# background) + PREFLIGHT (espaço, APP, node_modules, VERSION baseline).
 set -euo pipefail
 
 APP=/opt/athuss/projetos/conexao-portal
 BUILD_DIR=/tmp/build-portal-safe
 STAMP=$(date +%Y%m%d_%H%M%S)
 LOG=/opt/athuss/logs/deploy-portal-$STAMP.log
+LOCK_OWNER="deploy-$STAMP"
+LOCK_TTL=600
+HEARTBEAT_PID=""
 
 log() { echo "[$(date '+%H:%M:%S')] $*" | tee -a "$LOG"; }
 
+cleanup_lock() {
+  [ -n "$HEARTBEAT_PID" ] && kill "$HEARTBEAT_PID" 2>/dev/null || true
+  "$APP/scripts/release-lock.sh" release "$LOCK_OWNER" >>"$LOG" 2>&1 || true
+}
+trap cleanup_lock EXIT
+
 log "== DEPLOY SEGURO $STAMP =="
+
+log "0.1/8 LOCK GLOBAL DE RELEASE (B02)"
+if ! "$APP/scripts/release-lock.sh" acquire "$LOCK_OWNER" "$LOCK_TTL" >>"$LOG" 2>&1; then
+  log "ERRO: release lock não adquirido (outro deploy em andamento?) — abortando"
+  exit 1
+fi
+( while true; do "$APP/scripts/release-lock.sh" heartbeat "$LOCK_OWNER" >>"$LOG" 2>&1 || exit 0; sleep $((LOCK_TTL / 3)); done ) &
+HEARTBEAT_PID=$!
+
+log "0.2/8 PREFLIGHT (B03): espaço, APP, node_modules, VERSION baseline"
+AVAIL_KB=$(df -Pk "$APP" 2>/dev/null | awk 'NR==2 {print $4}')
+[ -n "$AVAIL_KB" ] && [ "$AVAIL_KB" -ge 5242880 ] || { log "ERRO: espaço insuficiente (<5GB) — abortando"; exit 1; }
+[ -d "$APP" ] && [ -w "$APP" ] || { log "ERRO: APP ausente/sem escrita — abortando"; exit 1; }
+[ -d "$APP/node_modules" ] || { log "ERRO: node_modules ausente — abortando"; exit 1; }
+[ -x "$APP/scripts/release-lock.sh" ] || { log "ERRO: release-lock.sh ausente — abortando"; exit 1; }
+VERSION_BASELINE=$(cat "$APP/VERSION.txt" 2>/dev/null || echo "(ausente)")
+echo "$VERSION_BASELINE" > "$BUILD_DIR.version.baseline" 2>/dev/null || true
+log "preflight OK — VERSION baseline: $VERSION_BASELINE"
+
 log "1/8 limpeza do diretório de build anterior"
 rm -rf "$BUILD_DIR"
 mkdir -p "$BUILD_DIR"
