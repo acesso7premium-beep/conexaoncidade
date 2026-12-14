@@ -76,6 +76,7 @@ const KNOWN_FIRST_SEGMENTS = new Set([
   "tv",
   "ultimas",
   "volta-as-aulas",
+  "publicidade",
 ]);
 
 /** 404 mínima (Resposta direta do proxy — fora dos layouts, CSS inline). */

@@ -17,3 +17,4 @@ export * from "@/lib/db/schema/assets";
 export * from "@/lib/db/schema/monetization";
 export * from "@/lib/db/schema/franchising";
 export * from "./indexnow";
+export * from "./comercial";
