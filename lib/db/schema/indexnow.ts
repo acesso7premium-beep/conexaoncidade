@@ -50,6 +50,10 @@ export const leads = pgTable(
     message: text("message"),
     consent: boolean("consent").notNull().default(false),
     status: text("status").notNull().default("novo"),
+    /** PRT 020 continuidade D05 — estágio do funil (padrão lead). */
+    stage: text("stage").default("lead"),
+    attributedTo: uuid("attributed_to"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("leads_origin_idx").on(t.origin, t.status)]

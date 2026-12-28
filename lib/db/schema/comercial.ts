@@ -433,3 +433,18 @@ export const adOperationApprovals = pgTable(
   },
   (t) => [index("ad_operation_approvals_job_idx").on(t.jobId, t.status)]
 );
+
+/** PRT 020 ADENDO DE CONTINUIDADE — D06: renovação interna (dedup). */
+export const adRenewalRequests = pgTable(
+  "ad_renewal_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id").notNull(),
+    status: text("status").notNull().default("rascunho"),
+    dedupKey: text("dedup_key").notNull(),
+    requestedBy: uuid("requested_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("ad_renewal_requests_dedup_unique").on(t.dedupKey)]
+);
