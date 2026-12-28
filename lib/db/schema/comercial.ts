@@ -120,3 +120,128 @@ export const adPackages = pgTable(
   },
   (t) => [unique("ad_packages_code_unique").on(t.code)]
 );
+
+/**
+ * PRT 020 ADENDO 001 — controles de exibição por escopo, com publicidade
+ * comercial e histórica INDEPENDENTES. Ausência de controle = comportamento
+ * atual preservado (nada desativado por padrão).
+ */
+export const adDisplayControls = pgTable(
+  "ad_display_controls",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    scope: text("scope").notNull(),
+    targetKey: text("target_key").notNull(),
+    kind: text("kind").notNull().default("comercial"),
+    enabled: boolean("enabled").notNull().default(true),
+    validFrom: timestamp("valid_from", { withTimezone: true }),
+    validTo: timestamp("valid_to", { withTimezone: true }),
+    createdBy: uuid("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("ad_display_controls_scope_target_kind_unique").on(t.scope, t.targetKey, t.kind)]
+);
+
+/**
+ * PRT 020 ADENDO 001 — modo de exibição de campanha histórica.
+ * Preferencial: 'original' (peças do período).
+ */
+export const adCampaignHistoryModes = pgTable(
+  "ad_campaign_history_modes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id").notNull(),
+    mode: text("mode").notNull().default("original"),
+    configuredBy: uuid("configured_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("ad_campaign_history_modes_campaign_unique").on(t.campaignId)]
+);
+
+/**
+ * PRT 020 ADENDO 001 — visualizações históricas SEPARADAS das
+ * impressões comerciais atuais (métricas independentes, imutáveis).
+ */
+export const adHistoryViews = pgTable(
+  "ad_history_views",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id"),
+    slotNumber: integer("slot_number"),
+    month: integer("month").notNull(),
+    year: integer("year").notNull(),
+    viewedAt: timestamp("viewed_at", { withTimezone: true }).notNull().defaultNow(),
+    dedupKey: text("dedup_key"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("ad_history_views_dedup_unique").on(t.dedupKey),
+    index("ad_history_views_campaign_period_idx").on(t.campaignId, t.year, t.month),
+  ]
+);
+
+/**
+ * PRT 020 ADENDO 002 — modo de gerenciamento da campanha.
+ * Padrão 'manual' (nenhuma automação implícita).
+ */
+export const adCampaignAutomation = pgTable(
+  "ad_campaign_automation",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id").notNull(),
+    mode: text("mode").notNull().default("manual"),
+    updatedBy: uuid("updated_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("ad_campaign_automation_campaign_unique").on(t.campaignId)]
+);
+
+/**
+ * PRT 020 ADENDO 002 — permissões PERMANENTES por operação do agente.
+ * Padrão: aprovacao_humana para TODAS as operações.
+ */
+export const adAgentPermissions = pgTable(
+  "ad_agent_permissions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    operation: text("operation").notNull(),
+    policy: text("policy").notNull().default("aprovacao_humana"),
+    updatedBy: uuid("updated_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [unique("ad_agent_permissions_operation_unique").on(t.operation)]
+);
+
+/** PRT 020 ADENDO 002 — lotes de importação (inventário + relatório). */
+export const adImportLotes = pgTable(
+  "ad_import_lotes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    status: text("status").notNull().default("recebido"),
+    files: jsonb("files").notNull(),
+    report: jsonb("report"),
+    createdBy: uuid("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  () => []
+);
+
+/** PRT 020 ADENDO 002 — log IMUTÁVEL de operações do agente. */
+export const adAgentOperations = pgTable(
+  "ad_agent_operations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    loteId: uuid("lote_id"),
+    operation: text("operation").notNull(),
+    decision: text("decision").notNull(),
+    detail: jsonb("detail"),
+    status: text("status").notNull().default("registrado"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("ad_agent_operations_lote_idx").on(t.loteId)]
+);
