@@ -143,17 +143,45 @@
       "breakpoints": true
     },
     {
-      "idx": 22,
-      "version": "7",
-      "when": 1797450000000,
-      "tag": "0024_prt017_slot_numbers",
+      "idx": 25,
+      "version": "8",
+      "when": 1784084400000,
+      "tag": "0025_prt012_traffic_class",
       "breakpoints": true
     },
     {
-      "idx": 23,
-      "version": "7",
-      "when": 1797550000000,
+      "idx": 26,
+      "version": "8",
+      "when": 1784084400000,
+      "tag": "0026_prt012_newsletter",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "8",
+      "when": 1797272233423,
       "tag": "0027_prt019_comercial",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "8",
+      "when": 1797282537451,
+      "tag": "0028_prt020_comercial_config",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "8",
+      "when": 1798466185202,
+      "tag": "0029_prt020a1_controle_historico",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "8",
+      "when": 1798466185202,
+      "tag": "0030_prt020a2_automacao",
       "breakpoints": true
     }
   ]
