@@ -1,6 +1,6 @@
 -- ROLLBACK 0031 (PRT 020 ADENDO 003 — JANELA 2) — reversível, idempotente.
---> statement-breakpoint
-DROP TABLE IF EXISTS "jobs";
+-- NOTA: a tabela "jobs" NÃO foi criada pela 0031 (colisão com o schema
+-- editorial) — removida deste rollback; jobs do adendo = 0032.
 --> statement-breakpoint
 DROP TABLE IF EXISTS "report_drafts";
 --> statement-breakpoint

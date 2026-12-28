@@ -394,7 +394,7 @@ export const reportDrafts = pgTable(
 );
 
 export const adJobs = pgTable(
-  "jobs",
+  "ad_processing_jobs",
   {
     id: uuid("id").primaryKey().defaultRandom(),
     kind: text("kind").notNull(),
