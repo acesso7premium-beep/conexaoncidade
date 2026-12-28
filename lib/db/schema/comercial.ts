@@ -1,5 +1,6 @@
 import {
   boolean,
+  date,
   index,
   integer,
   jsonb,
@@ -244,4 +245,169 @@ export const adAgentOperations = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("ad_agent_operations_lote_idx").on(t.loteId)]
+);
+
+/**
+ * PRT 020 ADENDO 003 (JANELA 2) — PI, canais, evidências, fiscal,
+ * relatórios e jobs. Tudo nasce rascunho; revisão humana + gates.
+ */
+
+export const insertionOrders = pgTable(
+  "insertion_orders",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    piNumber: text("pi_number").notNull(),
+    revision: text("revision"),
+    contractRef: text("contract_ref"),
+    campaignName: text("campaign_name").notNull(),
+    advertiserName: text("advertiser_name"),
+    agencyName: text("agency_name"),
+    vehicleName: text("vehicle_name"),
+    periodStart: timestamp("period_start", { withTimezone: true }),
+    periodEnd: timestamp("period_end", { withTimezone: true }),
+    competencia: text("competencia"),
+    dueDate: timestamp("due_date", { withTimezone: true }),
+    grossCents: integer("gross_cents"),
+    commissionCents: integer("commission_cents"),
+    netContractCents: integer("net_contract_cents"),
+    observations: text("observations"),
+    docSha256: text("doc_sha256"),
+    status: text("status").notNull().default("rascunho"),
+    createdBy: uuid("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("insertion_orders_pi_idx").on(t.piNumber, t.revision)]
+);
+
+export const channels = pgTable(
+  "channels",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    kind: text("kind").notNull(),
+    link: text("link"),
+    metricName: text("metric_name"),
+    metricUnit: text("metric_unit"),
+    source: text("source"),
+    refDate: date("ref_date"),
+    collectedAt: timestamp("collected_at", { withTimezone: true }).notNull().defaultNow(),
+    observations: text("observations"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  () => []
+);
+
+export const channelSnapshots = pgTable(
+  "channel_snapshots",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id"),
+    channelId: uuid("channel_id").notNull(),
+    metricValue: text("metric_value").notNull(),
+    metricUnit: text("metric_unit"),
+    source: text("source"),
+    refDate: date("ref_date"),
+    collectedAt: timestamp("collected_at", { withTimezone: true }).notNull().defaultNow(),
+    frozen: boolean("frozen").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  () => []
+);
+
+export const evidenceCaptures = pgTable(
+  "evidence_captures",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id"),
+    piId: uuid("pi_id"),
+    slotNumber: integer("slot_number"),
+    kind: text("kind").notNull(),
+    declaredAt: timestamp("declared_at", { withTimezone: true }),
+    collectedAt: timestamp("collected_at", { withTimezone: true }).notNull().defaultNow(),
+    url: text("url"),
+    device: text("device"),
+    viewport: text("viewport"),
+    fileSha256: text("file_sha256"),
+    checksumAlg: text("checksum_alg").notNull().default("sha256"),
+    classification: text("classification"),
+    observations: text("observations"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  () => []
+);
+
+export const fiscalDocuments = pgTable(
+  "fiscal_documents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    piId: uuid("pi_id"),
+    number: text("number").notNull(),
+    competencia: text("competencia"),
+    issuedAt: timestamp("issued_at", { withTimezone: true }),
+    providerName: text("provider_name"),
+    takerName: text("taker_name"),
+    description: text("description"),
+    grossCents: integer("gross_cents"),
+    netFiscalCents: integer("net_fiscal_cents"),
+    commissionCents: integer("commission_cents"),
+    docSha256: text("doc_sha256"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  () => []
+);
+
+export const documentaryChecks = pgTable(
+  "documentary_checks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    piId: uuid("pi_id"),
+    code: text("code").notNull(),
+    severity: text("severity").notNull().default("media"),
+    detail: jsonb("detail"),
+    status: text("status").notNull().default("pendente"),
+    responsible: text("responsible"),
+    dueAt: timestamp("due_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  () => []
+);
+
+export const reportDrafts = pgTable(
+  "report_drafts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id"),
+    piId: uuid("pi_id"),
+    kind: text("kind").notNull(),
+    mode: text("mode").notNull().default("manual"),
+    title: text("title"),
+    data: jsonb("data").notNull(),
+    frozen: boolean("frozen").notNull().default(false),
+    frozenAt: timestamp("frozen_at", { withTimezone: true }),
+    createdBy: uuid("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  () => []
+);
+
+export const adJobs = pgTable(
+  "jobs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    kind: text("kind").notNull(),
+    status: text("status").notNull().default("pendente"),
+    progress: integer("progress").default(0),
+    attempts: integer("attempts").notNull().default(0),
+    maxAttempts: integer("max_attempts").notNull().default(3),
+    leaseUntil: timestamp("lease_until", { withTimezone: true }),
+    deadLetter: boolean("dead_letter").notNull().default(false),
+    payload: jsonb("payload"),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  () => []
 );
