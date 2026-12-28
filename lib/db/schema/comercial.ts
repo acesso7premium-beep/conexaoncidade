@@ -411,3 +411,25 @@ export const adJobs = pgTable(
   },
   () => []
 );
+
+/** PRT 020 ADENDO 004 — aprovações de operação (execução supervisionada). */
+export const adOperationApprovals = pgTable(
+  "ad_operation_approvals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    jobId: uuid("job_id"),
+    operation: text("operation").notNull(),
+    status: text("status").notNull().default("PROPOSTA"),
+    artifactHash: text("artifact_hash"),
+    scope: jsonb("scope"),
+    environment: text("environment").notNull().default("dev"),
+    approvedBy: uuid("approved_by"),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    validUntil: timestamp("valid_until", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdBy: uuid("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("ad_operation_approvals_job_idx").on(t.jobId, t.status)]
+);
