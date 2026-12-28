@@ -448,3 +448,25 @@ export const adRenewalRequests = pgTable(
   },
   (t) => [unique("ad_renewal_requests_dedup_unique").on(t.dedupKey)]
 );
+
+/** PRT 020 ADENDO 007 — D01: vínculo pessoa↔anunciante (Conexão ID). */
+export const advertiserMemberships = pgTable(
+  "advertiser_memberships",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    advertiserId: uuid("advertiser_id").notNull(),
+    userId: text("user_id").notNull(),
+    role: text("role").notNull().default("leitor"),
+    status: text("status").notNull().default("pendente"),
+    inviteToken: text("invite_token"),
+    inviteExpiresAt: timestamp("invite_expires_at", { withTimezone: true }),
+    approvedBy: uuid("approved_by"),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("advertiser_memberships_token_unique").on(t.inviteToken),
+    unique("advertiser_memberships_adv_user_unique").on(t.advertiserId, t.userId),
+  ]
+);
