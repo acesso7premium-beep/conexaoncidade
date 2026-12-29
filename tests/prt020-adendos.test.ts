@@ -165,7 +165,10 @@ describe("ADENDO 002 — permissões do agente", () => {
     const plan = planPipelineDecisions([{ operation: "publicar", policy: "automatico" }], "automatico");
     const exc = exceptionToReview(plan.find((p) => p.operation === "publicar")!, { conflito: "espaço 11 ocupado" });
     expect(exc.decision).toBe("revisao_humana");
-    expect(plan.length).toBe(11);
+    // ADENDO 012 (Fase B) adicionou 4 operações novas (classificar_pecas,
+    // propor_alocacao, preservar_originais, detectar_duplicados) — 11 → 15,
+    // todas com padrão aprovação humana.
+    expect(plan.length).toBe(15);
   });
 });
 

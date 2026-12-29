@@ -17,6 +17,12 @@ export const AGENT_OPERATIONS = [
   "publicar",
   "arquivar_acervo",
   "reprocessar",
+  // PRT 020 ADENDO 012 (FASE B) — novas operações de ingestão inteligente
+  // (padrão: aprovação humana, como TODAS as operações).
+  "classificar_pecas",
+  "propor_alocacao",
+  "preservar_originais",
+  "detectar_duplicados",
 ] as const;
 
 export type AgentOperation = (typeof AGENT_OPERATIONS)[number];
