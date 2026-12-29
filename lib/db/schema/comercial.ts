@@ -8,6 +8,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -510,4 +511,39 @@ export const adScheduleTrail = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("ad_schedule_trail_campaign_idx").on(t.campaignId, t.createdAt)]
+);
+
+/**
+ * PRT 020 ADENDO 012 (FASE C, 0038) — eventos de métrica verificáveis.
+ * Fase SEMPRE calculada no servidor (timestamp real × janela aprovada
+ * imutável — nunca parâmetro do cliente); dedup por chave opaca única;
+ * exclusões (teste/bot/prefetch/HEAD) registradas com motivo. Sem PII.
+ */
+export const adMetricEvents = pgTable(
+  "ad_metric_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id"),
+    /** Hash/id opaco da peça (nunca nome/PII). */
+    pieceRef: text("piece_ref"),
+    slotNumber: integer("slot_number"),
+    surface: text("surface"),
+    device: text("device"),
+    citySlug: text("city_slug"),
+    /** render_servido | impressao_visivel | clique. */
+    kind: text("kind").notNull(),
+    /** CORTESIA|CONTRATUAL|HISTORICA|TESTE_PREVIEW|NAO_ATRIBUIDA. */
+    phase: text("phase").notNull(),
+    source: text("source").notNull().default("portal"),
+    dedupKey: text("dedup_key"),
+    excluded: boolean("excluded").notNull().default(false),
+    exclusionReason: text("exclusion_reason"),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("ad_metric_events_dedup_unique").on(t.dedupKey),
+    index("ad_metric_events_campaign_period_idx").on(t.campaignId, t.phase, t.occurredAt),
+    index("ad_metric_events_kind_idx").on(t.kind, t.occurredAt),
+  ]
 );
