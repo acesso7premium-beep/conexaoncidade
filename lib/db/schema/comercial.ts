@@ -484,3 +484,30 @@ export const redirectEvents = pgTable(
   },
   (t) => [index("redirect_events_slug_idx").on(t.slug, t.occurredAt)]
 );
+
+/**
+ * PRT 020 ADENDO 012 (FASE A, 0037) — trilha IMUTÁVEL de decisões de
+ * agendamento/publicação: quem, papel, snapshot do escopo aprovado,
+ * hash, horário agendado, aprovação vinculada e revogação. Revisões
+ * posteriores criam novas linhas — nada é reescrito.
+ */
+export const adScheduleTrail = pgTable(
+  "ad_schedule_trail",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    campaignId: uuid("campaign_id").notNull(),
+    action: text("action").notNull(),
+    actorUserId: text("actor_user_id"),
+    actorRole: text("actor_role"),
+    scopeSnapshot: jsonb("scope_snapshot"),
+    scopeHash: text("scope_hash"),
+    scheduledFor: timestamp("scheduled_for", { withTimezone: true }),
+    approvalId: uuid("approval_id"),
+    executedAt: timestamp("executed_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    revokedBy: text("revoked_by"),
+    reason: text("reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("ad_schedule_trail_campaign_idx").on(t.campaignId, t.createdAt)]
+);

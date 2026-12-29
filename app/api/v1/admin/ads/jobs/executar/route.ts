@@ -4,12 +4,19 @@ import { guardAdminApi } from "@/lib/auth/route-guard";
 import { apiError } from "@/lib/api/response";
 import { adminRedirect } from "@/lib/api/admin-redirect";
 import { getDb } from "@/lib/db";
-import { adJobs, adOperationApprovals, reportDrafts } from "@/lib/db/schema/comercial";
+import { adCampaigns } from "@/lib/db/schema/business";
+import { adJobs, adOperationApprovals, adScheduleTrail, reportDrafts } from "@/lib/db/schema/comercial";
 import { canManageTaxonomy } from "@/lib/auth/permissions";
 import { writeAuditEvent } from "@/lib/network/audit";
 import { approvalValid, jobExecutable, type ApprovalRow } from "@/lib/comercial/janela2/approvals";
+import { buildCurrentScope } from "@/lib/comercial/janela2/agenda-routes";
 
-const EXECUTABLE_KINDS = new Set(["gerar_pdf_comprovante"]);
+const EXECUTABLE_KINDS = new Set([
+  "gerar_pdf_comprovante",
+  // PRT 020 ADENDO 012 (FASE A) — agenda supervisionada (nunca autônoma).
+  "aplicar_agendamento",
+  "encerrar_campanha",
+]);
 
 /**
  * PRT 020 ADENDO 004 — EXECUÇÃO SUPERVISIONADA (nunca autônoma).
@@ -103,9 +110,78 @@ export async function POST(request: Request) {
       // artefato é gravado no workspace DEV/10-MODELOS pelo operador;
       // aqui o job registra a conclusão supervisionada.
     }
+
+    // PRT 020 ADENDO 012 — AGENDA SUPERVISIONADA (kinds da Fase A).
+    if (job.kind === "aplicar_agendamento" || job.kind === "encerrar_campanha") {
+      const payload = job.payload as {
+        campaignId?: string;
+        scopeHash?: string;
+        scheduledFor?: string;
+      } | null;
+      const campaignId = payload?.campaignId ?? null;
+      if (!campaignId) throw new Error("payload.campaignId ausente");
+
+      // 1) HORÁRIO: executa somente quando devido (sem antecipação).
+      const scheduledFor = payload?.scheduledFor ? new Date(payload.scheduledFor) : null;
+      if (scheduledFor && scheduledFor.getTime() > Date.now()) {
+        finalStatus = "APROVADA";
+        throw new Error("ainda_nao_devido");
+      }
+
+      // 2) REVALIDAÇÃO DO ESCOPO (A12-T09): drift invalida a execução.
+      const scope = await buildCurrentScope(db, campaignId);
+      if (!scope) throw new Error("escopo_indisponivel");
+      if (payload?.scopeHash && payload.scopeHash !== scope.hash) {
+        finalStatus = "REVISAO_NECESSARIA";
+        throw new Error("escopo_alterado_desde_aprovacao");
+      }
+
+      const campaign = await db.query.adCampaigns.findFirst({
+        where: eq(adCampaigns.id, campaignId),
+      });
+      if (!campaign) throw new Error("campanha_nao_encontrada");
+
+      const now = new Date();
+      if (job.kind === "aplicar_agendamento") {
+        // Ativação no horário: apenas muda o status — a janela de exibição
+        // já foi gravada no agendamento (sem ampliar vigência).
+        if (campaign.status !== "agendada") {
+          throw new Error(`status_inesperado:${campaign.status}`);
+        }
+        await db.update(adCampaigns)
+          .set({ status: "ativa", scheduleJobId: null })
+          .where(eq(adCampaigns.id, campaignId));
+      } else {
+        // Encerramento programado: fim exclusivo — sem retrodatação.
+        if (campaign.status !== "agendada" && campaign.status !== "ativa") {
+          throw new Error(`status_inesperado:${campaign.status}`);
+        }
+        await db.update(adCampaigns)
+          .set({ status: "encerrada", isActive: false, closedAt: now, scheduleJobId: null })
+          .where(eq(adCampaigns.id, campaignId));
+      }
+
+      // Marca a trilha do agendamento como executada (rastreável).
+      if (approval?.id) {
+        await db.update(adScheduleTrail)
+          .set({ executedAt: now })
+          .where(
+            and(
+              eq(adScheduleTrail.approvalId, approval.id),
+              isNull(adScheduleTrail.executedAt)
+            )
+          );
+      }
+    }
   } catch (e) {
-    finalStatus = "FALHA";
-    lastError = e instanceof Error ? e.message : "erro_desconhecido";
+    const message = e instanceof Error ? e.message : "erro_desconhecido";
+    // "ainda_nao_devido" não é falha: job volta a APROVADA e aguarda.
+    if (message === "ainda_nao_devido") {
+      finalStatus = "APROVADA";
+    } else if (finalStatus !== "REVISAO_NECESSARIA") {
+      finalStatus = "FALHA";
+    }
+    lastError = message;
   }
 
   await db

@@ -101,6 +101,13 @@ export const adCampaigns = pgTable(
      */
     targeting: jsonb("targeting"),
     isActive: boolean("is_active").notNull().default(true),
+    /** PRT 020 ADENDO 012 (0037) — agendamento: pausa e encerramento auditados. */
+    pausedAt: timestamp("paused_at", { withTimezone: true }),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    closedReason: text("closed_reason"),
+    /** Hash SHA-256 do snapshot aprovado em vigor (drift invalida ações). */
+    scheduleHash: text("schedule_hash"),
+    scheduleJobId: uuid("schedule_job_id"),
     /** PRT 009 B.3 — visibilidade na galeria pública /campanhas (independente do status). */
     galleryVisible: boolean("gallery_visible").notNull().default(false),
     /** PRT 009 B.1 — fixação em posição: vence a rotação nos slots vinculados. */
