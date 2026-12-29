@@ -58,6 +58,7 @@ const KNOWN_FIRST_SEGMENTS = new Set([
   "perto",
   "photos",
   "politica-de-privacidade",
+  "r",
   "redacao",
   "regiao",
   "robots.txt",

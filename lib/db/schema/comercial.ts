@@ -470,3 +470,17 @@ export const advertiserMemberships = pgTable(
     unique("advertiser_memberships_adv_user_unique").on(t.advertiserId, t.userId),
   ]
 );
+
+/** PRT 020 ADENDO 011 — eventos de redirecionamento (contingência autorizada; sem PII). */
+export const redirectEvents = pgTable(
+  "redirect_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    slug: text("slug").notNull(),
+    class: text("class").notNull().default("normal"),
+    peca: text("peca"),
+    slot: integer("slot"),
+    occurredAt: timestamp("occurred_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("redirect_events_slug_idx").on(t.slug, t.occurredAt)]
+);
