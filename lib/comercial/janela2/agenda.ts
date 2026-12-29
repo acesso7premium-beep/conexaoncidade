@@ -43,12 +43,16 @@ export function computeCampaignPhase(input: PhaseInput): CampaignPhase {
   const { now, startsAt, endsAt, displayStartsAt } = input;
   const t = now.getTime();
   if (displayStartsAt && displayStartsAt.getTime() > t) return "FORA_DE_JANELA";
-  if (startsAt && startsAt.getTime() > t) return "CORTESIA";
+  if (startsAt && startsAt.getTime() > t) {
+    // Futuro contratual: CORTESIA somente se a exibição JÁ começou
+    // (display anterior ao contrato); sem janela de exibição iniciada,
+    // a campanha ainda não veicula → FORA_DE_JANELA.
+    return displayStartsAt ? "CORTESIA" : "FORA_DE_JANELA";
+  }
   if (startsAt && t >= startsAt.getTime() && endsAt && t < endsAt.getTime()) {
     return "CONTRATUAL";
   }
   if (endsAt && t >= endsAt.getTime()) return "HISTORICA";
-  if (startsAt && t < startsAt.getTime()) return "CORTESIA";
   return "SEM_VIGENCIA";
 }
 
