@@ -95,6 +95,11 @@ export function buildPdf(pages: PdfPageContent[], meta?: { title?: string }): Ui
     return id;
   };
 
+  // OBJETO 1 = árvore de páginas (criada ANTES de tudo; /Kids patcheado
+  // ao final — página e catálogo referenciam este id, sempre consistente).
+  const pagesTreeId = addTextObj(`<< /Type /Pages /Count ${pages.length} /Kids [__KIDS__] >>\n`);
+  const treeIndex = segments.length - 1;
+
   const fontRegularId = addTextObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\n");
   const fontBoldId = addTextObj("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\n");
 
@@ -124,14 +129,17 @@ export function buildPdf(pages: PdfPageContent[], meta?: { title?: string }): Ui
     const contentId = addTextObj(`<< /Length ${content.length} >>\nstream\n${content}endstream\n`);
     pageIds.push(
       addTextObj(
-        `<< /Type /Page /Parent ${2} 0 R /MediaBox [0 0 ${dim.width} ${dim.height}] /Resources ${resources} /Contents ${contentId} 0 R >>\n`
+        `<< /Type /Page /Parent ${pagesTreeId} 0 R /MediaBox [0 0 ${dim.width} ${dim.height}] /Resources ${resources} /Contents ${contentId} 0 R >>\n`
       )
     );
   }
-  // objeto 2 = árvore de páginas (obrigatório: catálogo referencia /Pages 2 0 R)
-  addTextObj(`<< /Type /Pages /Count ${pages.length} /Kids [${pageIds.map((id) => `${id} 0 R`).join(" ")}] >>\n`);
+  // Patch do /Kids com os ids reais das páginas (objeto criado antes).
+  const treeSeg = segments[treeIndex];
+  if (treeSeg.kind === "text") {
+    treeSeg.data = treeSeg.data.replace("__KIDS__", pageIds.map((id) => `${id} 0 R`).join(" "));
+  }
   const infoId = addTextObj(`<< /Title (${escapeWinAnsi(meta?.title ?? "Relatório")}) /Producer (conexao-portal-janela2) /Creator (ATHUSS) >>\n`);
-  const catalogId = addTextObj(`<< /Type /Catalog /Pages 2 0 R >>\n`);
+  const catalogId = addTextObj(`<< /Type /Catalog /Pages ${pagesTreeId} 0 R >>\n`);
 
   // fase 2: offsets (registra o início do PRIMEIRO segmento de cada objeto)
   let running = 0;
