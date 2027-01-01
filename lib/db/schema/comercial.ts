@@ -547,3 +547,92 @@ export const adMetricEvents = pgTable(
     index("ad_metric_events_kind_idx").on(t.kind, t.occurredAt),
   ]
 );
+
+/**
+ * PORTAL MÓDULO FISCAL (0039, autorizado em DEV em 2027-01-01) —
+ * integração Portal↔ATHUSS Fiscal. Perfil fiscal de anunciantes,
+ * preparação de emissões (NUNCA emissão real nesta fase — tudo MOCK/
+ * SIMULADO), importação PRIVADA de XML/PDF, vencimentos/pagamentos e
+ * compartilhamento autorizado com contador. Dados fictícios em DEV.
+ */
+export const fiscalAdvertiserProfiles = pgTable(
+  "fiscal_advertiser_profiles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    advertiserId: uuid("advertiser_id").notNull(),
+    cnpj: text("cnpj"),
+    inscricaoMunicipal: text("inscricao_municipal"),
+    razaoSocial: text("razao_social"),
+    regime: text("regime"),
+    municipio: text("municipio"),
+    enderecoFiscal: text("endereco_fiscal"),
+    emailFiscal: text("email_fiscal"),
+    status: text("status").notNull().default("rascunho"),
+    updatedBy: uuid("updated_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("fiscal_advertiser_profiles_adv_unique").on(t.advertiserId)]
+);
+
+export const fiscalEmissions = pgTable(
+  "fiscal_emissions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    piId: uuid("pi_id"),
+    campaignId: uuid("campaign_id"),
+    status: text("status").notNull().default("preparado"),
+    chaveIdempotencia: text("chave_idempotencia").notNull(),
+    competencia: text("competencia"),
+    valorBrutoCents: integer("valor_bruto_cents"),
+    valorLiquidoCents: integer("valor_liquido_cents"),
+    comissaoCents: integer("comissao_cents"),
+    tomadorCnpj: text("tomador_cnpj"),
+    tomadorNome: text("tomador_nome"),
+    protocolo: text("protocolo"),
+    chaveAcesso: text("chave_acesso"),
+    xmlSha256: text("xml_sha256"),
+    pdfSha256: text("pdf_sha256"),
+    storageRef: text("storage_ref"),
+    marcaMock: text("marca_mock"),
+    motivo: text("motivo"),
+    emissaoEm: timestamp("emissao_em", { withTimezone: true }),
+    canceladaEm: timestamp("cancelada_em", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("fiscal_emissions_dedup_unique").on(t.chaveIdempotencia),
+    index("fiscal_emissions_pi_idx").on(t.piId, t.competencia),
+  ]
+);
+
+export const fiscalPayments = pgTable(
+  "fiscal_payments",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    emissionId: uuid("emission_id").notNull(),
+    dueAt: timestamp("due_at", { withTimezone: true }),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+    metodo: text("metodo"),
+    status: text("status").notNull().default("pendente"),
+    obs: text("obs"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("fiscal_payments_emission_idx").on(t.emissionId, t.dueAt)]
+);
+
+export const fiscalShares = pgTable(
+  "fiscal_shares",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    emissionId: uuid("emission_id").notNull(),
+    recipientUserId: text("recipient_user_id").notNull(),
+    papel: text("papel").notNull().default("contador"),
+    grantedBy: uuid("granted_by"),
+    validUntil: timestamp("valid_until", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("fiscal_shares_emission_idx").on(t.emissionId, t.recipientUserId)]
+);
