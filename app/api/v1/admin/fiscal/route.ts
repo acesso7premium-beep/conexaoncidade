@@ -22,10 +22,11 @@ import {
   conferirXmlComPi,
   extrairValoresXml,
   fiscalEmissionDedupKey,
-  mockEmitir,
   validarPerfilFiscal,
   type PiFiscalView,
 } from "@/lib/comercial/janela2/fiscal-portal";
+import { resolverClienteFiscal } from "@/lib/comercial/janela2/fiscal-client";
+import { enviarESincronizar } from "@/lib/comercial/janela2/fiscal-service";
 
 /**
  * PORTAL MÓDULO FISCAL (0039, DEV) — rotas administrativas.
@@ -163,7 +164,7 @@ export async function POST(request: Request) {
       .values({
         id: randomUUID(),
         piId,
-        campaignId: null,
+        campaignId: text("campaign_id") ?? undefined,
         status: "preparado",
         chaveIdempotencia: dedupKey,
         competencia: pi.competencia,
@@ -188,43 +189,36 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, emissionId: emission.id, aviso: "Preparação apenas — NENHUMA emissão real." });
   }
 
-  /* ---------- 3) SIMULAÇÃO MOCK DE EMISSÃO (DEV) ---------- */
-  if (action === "emitir_mock") {
+  /* ---------- 3) ENVIAR AO MOTOR FISCAL (MOCK/HTTP-mock — sincronizado) ---------- */
+  if (action === "enviar_emissor") {
     const emissionId = text("emission_id");
     if (!emissionId) return apiError("invalid_param", "Emissão obrigatória.", 400);
     const emission = await db.query.fiscalEmissions.findFirst({ where: eq(fiscalEmissions.id, emissionId) });
     if (!emission) return apiError("not_found", "Emissão não encontrada.", 404);
-    if (emission.status !== "preparado") {
-      return apiError("conflict", `Status ${emission.status} não permite emissão MOCK.`, 409);
-    }
-    const pedido = {
-      tenant_id: session.userId,
-      chave_idempotencia: emission.chaveIdempotencia,
-      dados: { valor_bruto_cents: emission.valorBrutoCents, valor_liquido_cents: emission.valorLiquidoCents, comissao_cents: emission.comissaoCents, competencia: emission.competencia, descricao: "Publicidade (DEV)", tomador_nome: emission.tomadorNome, tomador_cnpj: emission.tomadorCnpj },
-    };
-    const resultado = mockEmitir(pedido, text("cenario") === "rejeicao" ? "rejeicao" : "sucesso");
-    await db
-      .update(fiscalEmissions)
-      .set({
-        status: resultado.status,
-        protocolo: resultado.protocolo,
-        chaveAcesso: resultado.chave_acesso,
-        marcaMock: resultado.marca_mock,
-        motivo: resultado.motivo ?? undefined,
-        emissaoEm: new Date(),
-        updatedAt: new Date(),
-      })
-      .where(eq(fiscalEmissions.id, emissionId));
+
+    const client = resolverClienteFiscal();
+    const cenario = text("cenario") as "sucesso" | "rejeicao" | "indisponivel" | "timeout" | null;
+    const resultado = await enviarESincronizar(
+      db,
+      client,
+      emissionId,
+      session.userId,
+      cenario && cenario !== "sucesso" ? cenario : "sucesso"
+    );
+
     await writeAuditEvent({
       actorUserId: session.userId,
       actorRole: session.role,
       resource: "emissao_fiscal",
       resourceId: emissionId,
-      action: "emitir_mock",
-      delta: { status: resultado.status },
+      action: "enviar_emissor",
+      delta: { status: resultado.status, cliente: client.nome, retryavel: resultado.retryavel },
       origin: "web",
     });
-    return NextResponse.json({ ok: true, ...resultado, aviso: "SIMULADO — nenhuma transmissão fiscal real." });
+    if (!resultado.ok && !resultado.retryavel) {
+      return NextResponse.json({ ...resultado, aviso: "Bloqueado — ver motivo (nenhuma emissão real)." }, { status: 409 });
+    }
+    return NextResponse.json({ ...resultado, cliente: client.nome, aviso: "SIMULADO — nenhuma transmissão fiscal real." });
   }
 
   /* ---------- 4) IMPORTAR XML AUTORIZADO (privado + hash + conferência) ---------- */

@@ -203,15 +203,15 @@ export default async function FiscalPage() {
                   {e.status === "preparado" && (
                     <form method="post" action="/api/v1/admin/fiscal" className="flex gap-1">
                       <CsrfInput />
-                      <input type="hidden" name="action" value="emitir_mock" />
+                      <input type="hidden" name="action" value="enviar_emissor" />
                       <input type="hidden" name="emission_id" value={e.id} />
-                      <button type="submit" className="rounded-md bg-success px-3 py-1.5 text-xs font-bold text-white">Emitir MOCK (sucesso)</button>
+                      <button type="submit" className="rounded-md bg-success px-3 py-1.5 text-xs font-bold text-white">Enviar ao emissor (MOCK)</button>
                     </form>
                   )}
                   {e.status === "preparado" && (
                     <form method="post" action="/api/v1/admin/fiscal" className="flex gap-1">
                       <CsrfInput />
-                      <input type="hidden" name="action" value="emitir_mock" />
+                      <input type="hidden" name="action" value="enviar_emissor" />
                       <input type="hidden" name="emission_id" value={e.id} />
                       <input type="hidden" name="cenario" value="rejeicao" />
                       <button type="submit" className="rounded-md bg-danger px-3 py-1.5 text-xs font-bold text-white">MOCK (rejeição)</button>

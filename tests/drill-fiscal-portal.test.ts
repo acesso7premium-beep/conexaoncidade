@@ -170,4 +170,46 @@ maybe("DRILL-DEV Módulo Fiscal (banco isolado)", () => {
     const share2 = await db.query.fiscalShares.findFirst({ where: eq(fiscalShares.emissionId, emissionId) });
     expect(grantValido({ validUntil: share2!.validUntil, revokedAt: share2!.revokedAt }, now).reason).toBe("revogado");
   });
+
+  it("SINCRONIZAÇÃO: enviar → autorizada_mock; falha retryável volta a preparado SEM trocar a chave; retry conclui", async () => {
+    const db = getDb()!;
+    const { enviarESincronizar } = await import("@/lib/comercial/janela2/fiscal-service");
+    const { MockFiscalClient } = await import("@/lib/comercial/janela2/fiscal-client");
+
+    // Emissão FRESCA para o fluxo de sincronização (competência distinta).
+    const [sync] = await db
+      .insert(fiscalEmissions)
+      .values({
+        piId,
+        status: "preparado",
+        chaveIdempotencia: fiscalEmissionDedupKey(piId, "03/2027"),
+        competencia: "03/2027",
+        valorBrutoCents: 100000,
+        valorLiquidoCents: 80000,
+        comissaoCents: 20000,
+      })
+      .returning({ id: fiscalEmissions.id });
+    const syncId = sync.id;
+
+    // 1) falha retryável: volta a "preparado" com a MESMA chave (nunca duplicar)
+    const r1 = await enviarESincronizar(db, new MockFiscalClient(), syncId, userId, "indisponivel");
+    expect(r1.ok).toBe(false);
+    expect(r1.retryavel).toBe(true);
+    const e1 = await db.query.fiscalEmissions.findFirst({ where: eq(fiscalEmissions.id, syncId) });
+    expect(e1!.status).toBe("preparado");
+
+    // 2) retry com sucesso: autorizada_mock com a mesma chave de idempotência
+    const r2 = await enviarESincronizar(db, new MockFiscalClient(), syncId, userId, "sucesso");
+    expect(r2.ok).toBe(true);
+    const e2 = await db.query.fiscalEmissions.findFirst({ where: eq(fiscalEmissions.id, syncId) });
+    expect(e2!.status).toBe("autorizada_mock");
+    expect(e2!.marcaMock).toBe("MOCK/SIMULATED");
+
+    // 3) reenvio de status não-enviável é bloqueado (sem reemissão)
+    const r3 = await enviarESincronizar(db, new MockFiscalClient(), syncId, userId, "sucesso");
+    expect(r3.ok).toBe(false);
+    expect(r3.motivo).toContain("nao_enviavel");
+
+    await db.delete(fiscalEmissions).where(eq(fiscalEmissions.id, syncId));
+  });
 });
