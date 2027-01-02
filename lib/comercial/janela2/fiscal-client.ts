@@ -57,6 +57,7 @@ export class ErroRespostaInvalida extends Error {
 export class MockFiscalClient implements FiscalClientContract {
   readonly nome = "mock-embutido";
   private memoria = new Map<string, ResultadoEmissaoFiscal>();
+  private porChaveAcesso = new Map<string, ResultadoEmissaoFiscal>();
 
   private protocolo(chave: string): string {
     return `MOCK-PROT-${chave.slice(0, 12)}`;
@@ -95,18 +96,19 @@ export class MockFiscalClient implements FiscalClientContract {
             marca_mock: MARCA_MOCK,
           };
     this.memoria.set(chave, resultado);
+    if (resultado.chave_acesso) this.porChaveAcesso.set(resultado.chave_acesso, resultado);
     return resultado;
   }
 
-  async consultar(tenant: string, chave: string) {
-    const r = this.memoria.get(`${tenant}:${chave}`);
+  async consultar(tenant: string, chaveAcesso: string) {
+    const r = this.porChaveAcesso.get(chaveAcesso);
     if (!r) throw { codigo: "ERRO_NAO_ENCONTRADO", mensagem: "Documento não encontrado (SIMULADO)", retryavel: false } satisfies ErroFiscal;
     return { chave_acesso: r.chave_acesso, status: r.status, protocolo: r.protocolo, marca_mock: r.marca_mock };
   }
 
-  async cancelar(tenant: string, chave: string, _motivo: string) {
-    const r = await this.consultar(tenant, chave);
-    return { ...r, status: "CANCELADO_SIMULADO", protocolo: `MOCK-CANC-${chave.slice(0, 12)}` };
+  async cancelar(tenant: string, chaveAcesso: string, _motivo: string) {
+    const r = await this.consultar(tenant, chaveAcesso);
+    return { ...r, status: "CANCELADO_SIMULADO", protocolo: `MOCK-CANC-${chaveAcesso.slice(0, 12)}` };
   }
 }
 
@@ -210,10 +212,10 @@ export class HttpFiscalClient implements FiscalClientContract {
     };
   }
 
-  async cancelar(tenant: string, chave: string, motivo: string) {
+  async cancelar(tenant: string, chaveAcesso: string, motivo: string) {
     const r = await this.chamar<Record<string, unknown>>("POST", "/v1/cancelamentos", {
       tenant_id: tenant,
-      chave_idempotencia: chave,
+      chave_acesso: chaveAcesso,
       motivo,
     });
     return {

@@ -636,3 +636,23 @@ export const fiscalShares = pgTable(
   },
   (t) => [index("fiscal_shares_emission_idx").on(t.emissionId, t.recipientUserId)]
 );
+
+/**
+ * PORTAL MÓDULO FISCAL (0040) — cofre de configuração (emitente,
+ * certificado METADADOS, credenciamento, parâmetros do contador).
+ * Sensível = valor_cifrado (AES-256-GCM, chave fora do banco);
+ * não sensível = publico. Chave privada de certificado NUNCA entra aqui.
+ */
+export const fiscalConfig = pgTable(
+  "fiscal_config",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    chave: text("chave").notNull(),
+    valorCifrado: text("valor_cifrado"),
+    publico: text("publico"),
+    atualizadoPor: uuid("atualizado_por"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("fiscal_config_chave_unique").on(t.chave)]
+);

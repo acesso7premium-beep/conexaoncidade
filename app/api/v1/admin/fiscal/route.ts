@@ -13,6 +13,7 @@ import {
   fiscalEmissions,
   fiscalPayments,
   fiscalShares,
+  fiscalConfig,
   insertionOrders,
 } from "@/lib/db/schema/comercial";
 import { canManageTaxonomy } from "@/lib/auth/permissions";
@@ -27,6 +28,13 @@ import {
 } from "@/lib/comercial/janela2/fiscal-portal";
 import { resolverClienteFiscal } from "@/lib/comercial/janela2/fiscal-client";
 import { enviarESincronizar } from "@/lib/comercial/janela2/fiscal-service";
+import {
+  cifrarConfig,
+  decifrarConfig,
+  FISCAL_SENSITIVE_KEYS,
+  isFiscalConfigKey,
+  validarParametrosContador,
+} from "@/lib/comercial/janela2/fiscal-crypto";
 
 /**
  * PORTAL MÓDULO FISCAL (0039, DEV) — rotas administrativas.
@@ -58,12 +66,13 @@ export async function GET() {
   const db = getDb();
   if (!db) return apiError("database_unavailable", "Banco de dados indisponível.", 503);
 
-  const [perfis, emissoes, vencimentos, shares, pis] = await Promise.all([
+  const [perfis, emissoes, vencimentos, shares, pis, configs] = await Promise.all([
     db.query.fiscalAdvertiserProfiles.findMany({ limit: 100 }),
     db.query.fiscalEmissions.findMany({ orderBy: [desc(fiscalEmissions.createdAt)], limit: 100 }),
     db.query.fiscalPayments.findMany({ limit: 300 }),
     db.query.fiscalShares.findMany({ limit: 200 }),
     db.query.insertionOrders.findMany({ orderBy: [desc(insertionOrders.createdAt)], limit: 50 }),
+    db.query.fiscalConfig.findMany({ limit: 50 }),
   ]);
 
   return NextResponse.json({
@@ -72,6 +81,11 @@ export async function GET() {
     vencimentos,
     compartilhamentos: shares,
     pis: pis.map((p) => ({ id: p.id, piNumber: p.piNumber, competencia: p.competencia, status: p.status, grossCents: p.grossCents, netContractCents: p.netContractCents, commissionCents: p.commissionCents })),
+    config: configs.map((c) => ({
+      chave: c.chave,
+      valor: c.valorCifrado ? (decifrarConfig(c.valorCifrado) ?? null) : c.publico,
+      sensivel: c.valorCifrado !== null,
+    })),
     aviso:
       "Ambiente DEV — NENHUMA emissão/cancelamento/transmissão fiscal real. Todo resultado de emissão carrega marca MOCK/SIMULATED.",
   });
@@ -345,6 +359,46 @@ export async function POST(request: Request) {
       origin: "web",
     });
     return NextResponse.json({ ok: true });
+  }
+
+  /* ---------- 7) CONFIGURAÇÃO FISCAL (cofre cifrado) ---------- */
+  if (action === "salvar_config") {
+    const chave = text("chave");
+    if (!chave || !isFiscalConfigKey(chave)) return apiError("invalid_param", "Chave de configuração inválida.", 400);
+    const valor = text("valor");
+    if (valor === null) return apiError("invalid_param", "Valor obrigatório.", 400);
+    if (chave === "parametros_contador") {
+      const v = validarParametrosContador(valor);
+      if (!v.ok) return apiError("invalid_param", v.reason, 400);
+    }
+    const sensivel = FISCAL_SENSITIVE_KEYS.has(chave);
+    const cifrado = sensivel ? cifrarConfig(valor) : null;
+    await db
+      .insert(fiscalConfig)
+      .values({
+        chave,
+        valorCifrado: cifrado?.valor ?? null,
+        publico: sensivel ? null : valor,
+        atualizadoPor: session.userId || null,
+      })
+      .onConflictDoUpdate({
+        target: fiscalConfig.chave,
+        set: {
+          valorCifrado: cifrado?.valor ?? null,
+          publico: sensivel ? null : valor,
+          atualizadoPor: session.userId || null,
+          updatedAt: new Date(),
+        },
+      });
+    await writeAuditEvent({
+      actorUserId: session.userId,
+      actorRole: session.role,
+      resource: "config_fiscal",
+      resourceId: chave,
+      action: "salvar_config",
+      origin: "web",
+    });
+    return NextResponse.json({ ok: true, sensivel });
   }
 
   return apiError("invalid_param", "Ação desconhecida.", 400);

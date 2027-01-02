@@ -61,13 +61,11 @@ export async function enviarESincronizar(
     tenant_id: tenantId,
     chave_idempotencia: emission.chaveIdempotencia,
     dados: {
-      valor_bruto_cents: emission.valorBrutoCents,
-      valor_liquido_cents: emission.valorLiquidoCents,
-      comissao_cents: emission.comissaoCents,
-      competencia: emission.competencia,
+      // Contrato do serviço: valor como decimal em texto + descricao +
+      // tomador nomeado — os centavos vêm da emissão (nada inventado).
+      valor: emission.valorBrutoCents != null ? (emission.valorBrutoCents / 100).toFixed(2) : null,
       descricao: "Publicidade (DEV)",
-      tomador_nome: emission.tomadorNome,
-      tomador_cnpj: emission.tomadorCnpj,
+      tomador: { nome: emission.tomadorNome },
     },
   };
 

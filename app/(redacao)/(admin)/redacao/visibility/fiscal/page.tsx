@@ -7,10 +7,12 @@ import {
   fiscalEmissions,
   fiscalPayments,
   fiscalShares,
+  fiscalConfig,
   insertionOrders,
 } from "@/lib/db/schema/comercial";
 import { CsrfInput } from "@/components/admin/csrf-input";
 import { vencimentoStatus } from "@/lib/comercial/janela2/fiscal-portal";
+import { decifrarConfig, FISCAL_CONFIG_KEYS } from "@/lib/comercial/janela2/fiscal-crypto";
 
 export const metadata: Metadata = { title: "Painel Fiscal — Visibility Engine" };
 export const dynamic = "force-dynamic";
@@ -34,14 +36,18 @@ export default async function FiscalPage() {
   const db = getDb();
   if (!db) return <p className="p-6 text-sm text-ink-soft">Banco indisponível.</p>;
 
-  const [perfis, emissoes, vencs, shares, pis, anunciantes] = await Promise.all([
+  const [perfis, emissoes, vencs, shares, pis, anunciantes, configs] = await Promise.all([
     db.query.fiscalAdvertiserProfiles.findMany({ limit: 100 }),
     db.query.fiscalEmissions.findMany({ orderBy: [desc(fiscalEmissions.createdAt)], limit: 100 }),
     db.query.fiscalPayments.findMany({ limit: 300 }),
     db.query.fiscalShares.findMany({ limit: 200 }),
     db.query.insertionOrders.findMany({ orderBy: [desc(insertionOrders.createdAt)], limit: 50 }),
     db.query.advertisers.findMany({ limit: 100, columns: { id: true, name: true } }),
+    db.query.fiscalConfig.findMany({ limit: 50 }),
   ]);
+  const configByChave = new Map(
+    configs.map((c) => [c.chave, { valor: c.valorCifrado ? (decifrarConfig(c.valorCifrado) ?? null) : c.publico, sensivel: c.valorCifrado !== null }])
+  );
   const perfilByAdv = new Map(perfis.map((p) => [p.advertiserId, p]));
   const vencsByEmission = new Map<string, typeof vencs>();
   for (const v of vencs) {
@@ -279,6 +285,58 @@ export default async function FiscalPage() {
             );
           })}
         </div>
+      </section>
+      {/* CONFIGURAÇÃO FISCAL (cofre cifrado) */}
+      <section className="rounded-xl border border-line bg-background p-4 shadow-card">
+        <h2 className="font-bold text-ink">Configuração fiscal (emitente/certificado/credenciamento/contador)</h2>
+        <p className="mt-1 text-[11px] text-ink-soft">
+          Valores sensíveis são CIFRADOS (AES-256-GCM; chave fora do banco). A CHAVE PRIVADA do certificado
+          NUNCA é armazenada aqui — apenas metadados (alias/serial). Em produção, sem FISCAL_SECRET a
+          gravação de sensíveis é recusada (fail closed). Parâmetros do contador exigem forma válida.
+        </p>
+        <table className="mt-2 w-full text-sm">
+          <thead>
+            <tr className="border-b border-line text-left text-xs text-ink-faint">
+              <th className="py-1.5 pr-3">Chave</th>
+              <th className="py-1.5 pr-3">Valor atual</th>
+              <th className="py-1.5">Proteção</th>
+            </tr>
+          </thead>
+          <tbody>
+            {FISCAL_CONFIG_KEYS.map((k) => {
+              const c = configByChave.get(k);
+              const valor = c?.valor ?? null;
+              const exibido = c?.sensivel && valor ? `${valor.slice(0, 2)}•••• (mascarado)` : valor ?? "—";
+              return (
+                <tr key={k} className="border-b border-line/60">
+                  <td className="py-1.5 pr-3 font-semibold text-ink">{k}</td>
+                  <td className="py-1.5 pr-3 text-ink">{exibido}</td>
+                  <td className="py-1.5 text-ink">{c?.sensivel ? "cifrado AES-256-GCM" : "público"}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <details className="mt-3 rounded-lg border border-line bg-surface p-3">
+          <summary className="cursor-pointer text-sm font-bold text-ink">Editar configuração</summary>
+          <form method="post" action="/api/v1/admin/fiscal" className="mt-2 grid gap-2 sm:grid-cols-2">
+            <CsrfInput />
+            <input type="hidden" name="action" value="salvar_config" />
+            <label className="text-xs font-semibold text-ink">
+              Chave
+              <select name="chave" required className="mt-1 w-full rounded-md border border-line bg-background px-2 py-1.5 text-sm text-ink">
+                {FISCAL_CONFIG_KEYS.map((k) => <option key={k} value={k}>{k}</option>)}
+              </select>
+            </label>
+            <label className="text-xs font-semibold text-ink">
+              Valor {`(parametros_contador = JSON {"codigo_servico":"1706","aliquota_iss":"3.00","validado_em":"…","validado_por":"contador"})`}
+              <input type="text" name="valor" required className="mt-1 w-full rounded-md border border-line bg-background px-2 py-1.5 text-sm text-ink" />
+            </label>
+            <div className="flex items-end sm:col-span-2">
+              <button type="submit" className="rounded-md bg-primary px-3 py-1.5 text-xs font-bold text-white hover:bg-primary-dark">Salvar (cifra automaticamente o que for sensível)</button>
+            </div>
+          </form>
+        </details>
       </section>
     </div>
   );
